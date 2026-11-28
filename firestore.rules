@@ -92,6 +92,27 @@ service cloud.firestore {
 
     // Mystery Room — الإجابة الفردية خاصة بصاحبها حتى اكتمال تسليم الحسابين.
     match /mystery_solo_private/{docId} {
+      allow read: if isAllowedUser()
+        && (
+          resource.data.uid == request.auth.uid
+          || (
+            resource.data.caseId in ['mansion', 'train', 'museum', 'lighthouse']
+            && exists(/databases/$(database)/documents/mystery_solo_private/$(resource.data.caseId + '_DmbbqyG9t2SauNcV2v9LJGFXvYE3'))
+            && exists(/databases/$(database)/documents/mystery_solo_private/$(resource.data.caseId + '_eKw6zaBwDXP5g6wMyhbhoUBXf2D2'))
+          )
+        );
       allow create, update: if isAllowedUser()
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.caseId in ['mansion', 'train', 'museum', 'lighthouse']
+        && docId == request.resource.data.caseId + '_' + request.auth.uid;
+      allow delete: if false;
+    }
+
+    // لعبة الوزّة المشتركة: الحسابان يقرآن ويحدّثان حالة الوزّة نفسها.
+    // لا يُسمح بحذف بيانات الوزّة من التطبيق.
+    match /shared_pets/{petId} {
+      allow read, create, update: if isAllowedUser();
+      allow delete: if false;
+    }
+  }
+}
