@@ -1325,17 +1325,30 @@ mysteryById("mysterySubmitFinal").addEventListener("click",async()=>{
 
 // WEZTY Pet Game — one shared goose, synchronized for both authorized accounts.
 const petGameRef=doc(db,"wezty_pet_game","shared");
-const petDefaults={food:82,play:82,sleep:82,clean:82,lastCareAt:Date.now(),lastAction:"لسه وزتي مستنياكم تبدأوا تهتموا بيها 💗",lastActor:""};
-let petState=null,petUnsubscribe=null,petBusy=false;
+const petDefaultAction="لسه وزتي مستنياكم تبدأوا تهتموا بيها 💗";
+const makePetDefaults=()=>({food:82,play:82,sleep:82,clean:82,lastCareAt:Date.now(),lastAction:petDefaultAction,lastActor:""});
+let petState=null,petUnsubscribe=null,petBusy=false,petStarting=false;
 const petActionConfig={
  feed:{key:"food",amount:22,label:"قدّمت أكل لوزتي 🍓",mood:"وزتي شبعت وبقت مبسوطة!"},
  play:{key:"play",amount:22,label:"لعبت مع وزتي 🎾",mood:"وزتي فرحانة باللعب معاكي!"},
  sleep:{key:"sleep",amount:24,label:"خلّيت وزتي ترتاح 🌙",mood:"وزتي نامت وبتستعيد نشاطها"},
  clean:{key:"clean",amount:24,label:"نضّفت وزتي 🫧",mood:"وزتي بقت نضيفة وفريش!"}
 };
+function petTimestampMs(value){
+ if(value&&typeof value.toMillis==="function")return value.toMillis();
+ if(value instanceof Date)return value.getTime();
+ if(typeof value==="number"&&Number.isFinite(value))return value;
+ if(typeof value==="string"){const parsed=Date.parse(value);if(Number.isFinite(parsed))return parsed;}
+ return Date.now();
+}
 function petEffectiveState(data){
- const state={...petDefaults,...(data||{})};
- const elapsed=Math.max(0,Date.now()-(Number(state.lastCareAt)||Date.now()));
+ const defaults=makePetDefaults();
+ const raw={...defaults,...(data||{})};
+ const state={...raw};
+ ["food","play","sleep","clean"].forEach(key=>{
+  const n=Number(raw[key]);state[key]=Number.isFinite(n)?Math.max(0,Math.min(100,n)):defaults[key];
+ });
+ const elapsed=Math.max(0,Date.now()-petTimestampMs(raw.lastCareAt));
  const intervals=Math.floor(elapsed/3600000);
  if(intervals>0){
   state.food=Math.max(0,state.food-intervals*3);
@@ -1343,13 +1356,14 @@ function petEffectiveState(data){
   state.sleep=Math.max(0,state.sleep-intervals*3);
   state.clean=Math.max(0,state.clean-intervals*2);
  }
+ state.lastAction=typeof raw.lastAction==="string"&&raw.lastAction.trim()?raw.lastAction:petDefaultAction;
  return state;
 }
 function renderPetGame(){
- const state=petEffectiveState(petState||petDefaults);
+ const state=petEffectiveState(petState||makePetDefaults());
  const fields=[["food","Food"],["play","Play"],["sleep","Sleep"],["clean","Clean"]];
  fields.forEach(([key,label])=>{
-  const value=Math.max(0,Math.min(100,Math.round(Number(state[key])||0)));
+  const value=Math.round(state[key]);
   const valueEl=document.getElementById("pet"+label+"Value"),bar=document.getElementById("pet"+label+"Bar");
   if(valueEl)valueEl.textContent=value+"%";
   if(bar)bar.style.width=value+"%";
@@ -1358,20 +1372,23 @@ function renderPetGame(){
  const mood=average>=80?"وزتي مبسوطة وبتحب وجودكم! 💗":average>=55?"وزتي كويسة، بس محتاجة شوية اهتمام":average>=30?"وزتي محتاجة رعايتكم دلوقتي 🥺":"وزتي مستنياكم تهتموا بيها 💗";
  const moodEl=document.getElementById("petMood");if(moodEl)moodEl.textContent=mood;
  const goose=document.getElementById("petGoose");if(goose)goose.textContent=average<25?"🥺🪿":"🪿";
- const last=document.getElementById("petLastAction");
- if(last)last.textContent=state.lastAction||petDefaults.lastAction;
+ const last=document.getElementById("petLastAction");if(last)last.textContent=state.lastAction;
 }
 async function startPetGame(){
  const user=auth.currentUser;
- if(!user||!MYSTERY_ALLOWED_UIDS.includes(user.uid))return;
- if(petUnsubscribe){petUnsubscribe();petUnsubscribe=null;}
+ if(!user||!MYSTERY_ALLOWED_UIDS.includes(user.uid)||petStarting)return;
+ petStarting=true;
  const status=document.getElementById("petSyncStatus");
  if(status)status.textContent="جاري الاتصال ببيت وزتي المشترك…";
  try{
-  const snap=await getDoc(petGameRef);
-  if(!snap.exists())await setDoc(petGameRef,petDefaults);
+  // Initialize atomically so two first-time logins cannot overwrite each other.
+  await runTransaction(db,async tx=>{
+   const snap=await tx.get(petGameRef);
+   if(!snap.exists())tx.set(petGameRef,makePetDefaults());
+  });
+  if(petUnsubscribe){petUnsubscribe();petUnsubscribe=null;}
   petUnsubscribe=onSnapshot(petGameRef,snap=>{
-   petState=snap.exists()?snap.data():petDefaults;
+   petState=snap.exists()?snap.data():makePetDefaults();
    renderPetGame();
    if(status)status.textContent="متصل — أي اهتمام بوزتي هيتزامن عندكم أنتم الاتنين 💗";
   },error=>{
@@ -1380,9 +1397,11 @@ async function startPetGame(){
   });
  }catch(error){
   console.error("Pet game setup:",error);
-  if(status)status.textContent="تعذر تشغيل اللعبة. ممكن نحتاج نضيف صلاحيات Firestore للمجموعة الجديدة.";
- }
+  if(status)status.textContent="تعذر تشغيل اللعبة. راجعوا الاتصال وصلاحيات Firestore للمجموعة الجديدة.";
+ }finally{petStarting=false;}
 }
+// Refresh the displayed decay while the page stays open (without writing on every tick).
+const petDecayTimer=setInterval(()=>{if(petState)renderPetGame();},60000);
 document.getElementById("openPetGame")?.addEventListener("click",()=>{
  showGameCenterPanel("petGamePanel");
  startPetGame();
@@ -1396,14 +1415,13 @@ document.querySelectorAll("[data-pet-action]").forEach(button=>{
   try{
    await runTransaction(db,async tx=>{
     const snap=await tx.get(petGameRef);
-    const current=petEffectiveState(snap.exists()?snap.data():petDefaults);
-    current[action.key]=Math.min(100,(Number(current[action.key])||0)+action.amount);
+    const current=petEffectiveState(snap.exists()?snap.data():makePetDefaults());
+    current[action.key]=Math.min(100,current[action.key]+action.amount);
     current.lastCareAt=Date.now();
     current.lastAction=action.label;
     current.lastActor=user.uid===WEZTY_ADMIN_UID?"Abdelrahman":"Weza";
     tx.set(petGameRef,current);
    });
-   const moodEl=document.getElementById("petMood");if(moodEl)moodEl.textContent=action.mood;
   }catch(error){
    console.error("Pet care action:",error);
    alert("مش قادرين نحفظ الرعاية دلوقتي. اتأكدوا من الاتصال وصلاحيات Firestore.");
