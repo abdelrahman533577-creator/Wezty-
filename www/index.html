@@ -935,7 +935,7 @@ gc("openSoloCases").addEventListener("click",()=>{mysteryPlayMode="solo";gc("mys
 /* Secret-code game: each player's secret is stored in a UID-owned document. */
 const numberPublicRef=doc(db,"number_game_sessions","current");
 const numberSecretRef=uid=>doc(db,"number_game_secrets",uid);
-let numberPublicState=null,numberUnsub=null,numberProcessing=new Set();
+let numberPublicState=null,numberUnsub=null,numberSecretUnsub=null,numberOwnSecret=null,numberProcessing=new Set();
 const numberOpponent=uid=>uid===WEZTY_ADMIN_UID?WEZTY_VIEWER_UID:WEZTY_ADMIN_UID;
 const numberPlayerName=uid=>uid===WEZTY_ADMIN_UID?"Abdelrahman":"Weza";
 function validThreeDigits(v){return /^[0-9]{3}$/.test(v)&&new Set(v).size===3}
@@ -948,12 +948,21 @@ function numberFeedback(secret,guess){
 function renderNumberGame(){
  const state=numberPublicState||{},user=auth.currentUser;if(!user)return;
  const ready=state.ready||{},myReady=!!ready[user.uid],theirReady=!!ready[numberOpponent(user.uid)];
- gc("numberStatus").textContent=state.winner?("🏆 "+numberPlayerName(state.winner)+" اكتشف الرقم وفاز بالجولة!"):theirReady&&myReady?"الاتنين جاهزين — ابدأوا التخمين!":myReady?"رقمك اتسجل سرًا. مستنيين الطرف التاني يختار رقمه.":theirReady?"الطرف التاني اختار رقمه. دورك تختار رقمك السري.":"اختاروا أرقامكم السرية الأول.";
- gc("numberSecretState").textContent=myReady?"✅ رقمك السري محفوظ للجولة الحالية.":"لسه ما اخترتش رقم سري للجولة.";
+ const guesses=Array.isArray(state.guesses)?state.guesses:[],pending=guesses.find(g=>!g.feedback);
+ const firstTurn=state.turnUid||state.firstReadyUid||WEZTY_ADMIN_UID;
+ const myTurn=!!(myReady&&theirReady&&!state.winner&&!pending&&firstTurn===user.uid);
+ const ownSecret=numberOwnSecret?.roundId===state.roundId?numberOwnSecret.secret:null;
+ if(ownSecret&&gc("numberSecretInput").value!==ownSecret)gc("numberSecretInput").value=ownSecret;
+ if(!state.winner&&myReady&&numberOwnSecret&&numberOwnSecret.roundId!==state.roundId&&gc("numberSecretInput").disabled)gc("numberSecretInput").value="";
+ if(state.winner)gc("numberStatus").textContent="🏆 "+numberPlayerName(state.winner)+" اكتشف الرقم وفاز بالجولة!";
+ else if(!myReady)gc("numberStatus").textContent=theirReady?"الطرف التاني اختار رقمه. اختار رقمك السري عشان تبدأوا.":"اختاروا أرقامكم السرية الأول.";
+ else if(!theirReady)gc("numberStatus").textContent="رقمك اتسجل. مستنيين الطرف التاني يختار رقمه السري.";
+ else if(pending)gc("numberStatus").textContent=pending.fromUid===user.uid?"تم إرسال تخمينك — مستنيين تسجيل النتيجة.":"الطرف التاني خمّن — جاري حساب النتيجة.";
+ else gc("numberStatus").textContent=myTurn?"🎯 دورك دلوقتي! ابعت تخمين واحد.":"⏳ دور الطرف التاني دلوقتي — أول ما يخلص تخمينه هييجي دورك.";
+ gc("numberSecretState").textContent=ownSecret?"✅ رقمك السري: "+ownSecret+" (ظاهر عندك أنت بس)":myReady?"✅ رقمك السري محفوظ للجولة الحالية.":"لسه ما اخترتش رقم سري للجولة.";
  gc("numberSecretInput").disabled=myReady||!!state.winner;gc("numberSetSecret").disabled=myReady||!!state.winner;
- gc("numberGuessInput").disabled=!(myReady&&theirReady)||!!state.winner;gc("numberSendGuess").disabled=!(myReady&&theirReady)||!!state.winner;
- const guesses=Array.isArray(state.guesses)?state.guesses:[];
- gc("numberHistory").innerHTML=guesses.length?guesses.slice().reverse().map(g=>`<div class="number-history-row"><b>${mysteryEscape(g.guess)}</b><small>${mysteryEscape(numberPlayerName(g.fromUid))} ← ${g.feedback?`${g.feedback.exact} في مكانهم • ${g.feedback.misplaced} في مكان غلط`:"في انتظار رد صاحب الرقم"}</small></div>`).join(""):'لسه مفيش تخمينات.';
+ gc("numberGuessInput").disabled=!myTurn;gc("numberSendGuess").disabled=!myTurn;
+ gc("numberHistory").innerHTML=guesses.length?guesses.slice().reverse().map(g=>`<div class="number-history-row"><b>${mysteryEscape(g.guess)}</b><small>${mysteryEscape(numberPlayerName(g.fromUid))} ← ${g.feedback?`${g.feedback.exact} في مكانهم • ${g.feedback.misplaced} في مكان غلط`:"في انتظار تسجيل النتيجة"}</small></div>`).join(""):'لسه مفيش تخمينات.';
 }
 async function processIncomingNumberGuesses(){
  const user=auth.currentUser;if(!user||!numberPublicState)return;
@@ -970,6 +979,7 @@ async function processIncomingNumberGuesses(){
     if(!item||item.feedback||data.roundId!==round)return;
     item.feedback=numberFeedback(secret,item.guess);item.answeredAt=Date.now();
     if(item.feedback.exact===3)data.winner=user.uid;
+    else data.turnUid=item.toUid;
     tx.set(numberPublicRef,{...data,guesses:arr,updatedAt:serverTimestamp()});
    });
   }catch(e){console.warn("Number feedback:",e)}
@@ -978,10 +988,12 @@ async function processIncomingNumberGuesses(){
 }
 async function initNumberGame(){
  if(!auth.currentUser)return;
- if(numberUnsub)numberUnsub();
+ if(numberUnsub)numberUnsub();if(numberSecretUnsub)numberSecretUnsub();
+ numberOwnSecret=null;
  try{
   const snap=await getDoc(numberPublicRef);
-  if(!snap.exists())await setDoc(numberPublicRef,{roundId:"round-"+Date.now(),ready:{},guesses:[],winner:null,updatedAt:serverTimestamp()});
+  if(!snap.exists())await setDoc(numberPublicRef,{roundId:"round-"+Date.now(),ready:{},firstReadyUid:null,turnUid:null,guesses:[],winner:null,updatedAt:serverTimestamp()});
+  numberSecretUnsub=onSnapshot(numberSecretRef(auth.currentUser.uid),s=>{numberOwnSecret=s.exists()?s.data():null;renderNumberGame()},e=>console.warn("Own number secret:",e));
   numberUnsub=onSnapshot(numberPublicRef,s=>{numberPublicState=s.exists()?s.data():null;renderNumberGame();processIncomingNumberGuesses().catch(console.warn)},e=>{gc("numberStatus").textContent="تعذر الاتصال بلعبة الأرقام. راجع قواعد Firestore."});
  }catch(e){console.error(e);gc("numberStatus").textContent="تعذر بدء اللعبة. راجع صلاحيات Firestore."}
 }
@@ -991,8 +1003,14 @@ gc("numberSetSecret").addEventListener("click",async()=>{
  const round=numberPublicState?.roundId;if(!round)return;
  try{
   await setDoc(numberSecretRef(user.uid),{uid:user.uid,roundId:round,secret:value,updatedAt:serverTimestamp()});
-  await runTransaction(db,async tx=>{const snap=await tx.get(numberPublicRef);const d=snap.exists()?snap.data():{roundId:round,ready:{},guesses:[]};if(d.roundId!==round)throw new Error("بدأت جولة جديدة");const ready={...(d.ready||{}),[user.uid]:true};tx.set(numberPublicRef,{...d,ready,updatedAt:serverTimestamp()})});
-  gc("numberSecretInput").value="";
+  await runTransaction(db,async tx=>{
+   const snap=await tx.get(numberPublicRef);const d=snap.exists()?snap.data():{roundId:round,ready:{},guesses:[]};
+   if(d.roundId!==round)throw new Error("بدأت جولة جديدة");
+   const ready={...(d.ready||{}),[user.uid]:true},firstReadyUid=d.firstReadyUid||user.uid;
+   const bothReady=!!ready[WEZTY_ADMIN_UID]&&!!ready[WEZTY_VIEWER_UID];
+   tx.set(numberPublicRef,{...d,ready,firstReadyUid,turnUid:d.turnUid||(bothReady?firstReadyUid:null),updatedAt:serverTimestamp()});
+  });
+  gc("numberSecretInput").value=value;
  }catch(e){alert("ما قدرناش نحفظ الرقم. راجع اتصال وقواعد Firestore.")}
 });
 gc("numberSendGuess").addEventListener("click",async()=>{
@@ -1003,16 +1021,19 @@ gc("numberSendGuess").addEventListener("click",async()=>{
  try{
   await runTransaction(db,async tx=>{
    const snap=await tx.get(numberPublicRef);if(!snap.exists())throw new Error("لا توجد جولة");
-   const d=snap.data();if(d.winner||d.roundId!==state.roundId)throw new Error("الجولة انتهت");
-   const guesses=[...(d.guesses||[])];guesses.push({id:crypto.randomUUID(),fromUid:user.uid,toUid:numberOpponent(user.uid),guess,feedback:null,createdAt:Date.now()});
-   tx.set(numberPublicRef,{...d,guesses,updatedAt:serverTimestamp()});
+   const d=snap.data(),guesses=[...(d.guesses||[])],pending=guesses.some(g=>!g.feedback);
+   const turnUid=d.turnUid||d.firstReadyUid||WEZTY_ADMIN_UID;
+   if(d.winner||d.roundId!==state.roundId)throw new Error("الجولة انتهت");
+   if(!d.ready?.[WEZTY_ADMIN_UID]||!d.ready?.[WEZTY_VIEWER_UID]||turnUid!==user.uid||pending)throw new Error("مش دورك دلوقتي");
+   guesses.push({id:crypto.randomUUID(),fromUid:user.uid,toUid:numberOpponent(user.uid),guess,feedback:null,createdAt:Date.now()});
+   tx.set(numberPublicRef,{...d,guesses,turnUid,updatedAt:serverTimestamp()});
   });
   gc("numberGuessInput").value="";
- }catch(e){alert("التخمين ما اتحفظش. حاول تاني.")}
+ }catch(e){alert(e.message==="مش دورك دلوقتي"?"استنى دورك؛ كل لاعب ليه تخمين واحد بالتبادل.":"التخمين ما اتحفظش. حاول تاني.")}
 });
 gc("numberNewRound").addEventListener("click",async()=>{
  if(!confirm("تبدأوا جولة جديدة؟ هتحتاجوا تختاروا أرقام سرية جديدة."))return;
- try{await setDoc(numberPublicRef,{roundId:"round-"+Date.now(),ready:{},guesses:[],winner:null,updatedAt:serverTimestamp()});}
+ try{await setDoc(numberPublicRef,{roundId:"round-"+Date.now(),ready:{},firstReadyUid:null,turnUid:null,guesses:[],winner:null,updatedAt:serverTimestamp()});}
  catch(e){alert("تعذر بدء جولة جديدة.")}
 });
 /* Individual case challenge: private answer docs, shared completion flags. */
