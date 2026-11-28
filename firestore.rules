@@ -95,14 +95,3 @@ service cloud.firestore {
       allow create, update: if isAllowedUser()
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.caseId in ['mansion', 'train', 'museum', 'lighthouse']
-        && docId == request.resource.data.caseId + '_' + request.auth.uid;
-
-      allow read: if isAllowedUser()
-        && (
-          resource.data.uid == request.auth.uid
-          || get(/databases/$(database)/documents/mystery_solo_status/$(resource.data.caseId)).data.completed == true
-        );
-
-      allow delete: if false;
-    }
-
