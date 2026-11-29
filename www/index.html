@@ -38,8 +38,9 @@ h1{font-size:27px;color:#ff9cdd;margin:12px 0;text-shadow:0 0 15px #ff4fc477}
 .surprise-close{border:0;border-radius:14px;background:linear-gradient(135deg,#8739c7,#e34fae);color:white;padding:12px 25px;font-size:15px;cursor:pointer}
 .wheel-section,.game-section{overflow:hidden}
 .page-section{display:none;width:100%;max-width:500px;position:relative;z-index:2;margin:auto 0}
-.page-section.active{display:block;animation:pageIn .28s ease}
-@keyframes pageIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.page-section.active{display:block;animation:none;opacity:1}
+.page-section{opacity:0;transition:opacity .35s ease}
+@media(prefers-reduced-motion:reduce){.page-section{transition:none!important}}
 .bottom-nav{position:fixed;z-index:10000;bottom:calc(12px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(540px,calc(100% - 16px));display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;padding:9px;background:rgba(24,12,38,.94);border:1px solid #d58aff66;border-radius:22px;box-shadow:0 8px 30px #0009,0 0 20px #a855f733;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
 .nav-btn{position:relative;z-index:1;border:1px solid transparent;border-radius:15px;background:transparent;color:#d9c3ec;padding:10px 8px;display:flex;align-items:center;justify-content:center;gap:9px;font-size:15px;font-weight:bold;cursor:pointer;transform:translateY(0) scale(1);transition:transform .38s cubic-bezier(.2,.85,.25,1.25),background .28s ease,color .28s ease,box-shadow .28s ease;will-change:transform}
 .nav-btn .nav-icon{font-size:22px;line-height:1;transition:transform .38s cubic-bezier(.2,.85,.25,1.25),filter .28s ease}
@@ -1314,7 +1315,7 @@ spinButton.addEventListener("click",spinWheel);
 updateWheelStatus();
 setInterval(()=>{const daily=readWheelStorage(WHEEL_DAILY_KEY,null);if(!daily||daily.date!==cairoDateKey())updateWheelStatus()},15000);
 </script><script>
-(()=>{const buttons=[...document.querySelectorAll(".nav-btn")];buttons.forEach(button=>button.addEventListener("click",()=>{const target=button.dataset.page;document.querySelectorAll(".page-section").forEach(page=>page.classList.toggle("active",page.id===target));buttons.forEach(item=>{const isActive=item===button;item.classList.toggle("active",isActive);item.style.removeProperty("background")});window.scrollTo({top:0,behavior:"smooth"})}))})();
+(()=>{const buttons=[...document.querySelectorAll(".nav-btn")];let transitioning=false;buttons.forEach(button=>button.addEventListener("click",()=>{const target=button.dataset.page;const current=document.querySelector(".page-section.active");const next=document.getElementById(target);if(!next||!current||current===next||transitioning)return;transitioning=true;current.style.opacity="0";const finish=()=>{document.querySelectorAll(".page-section").forEach(page=>{page.classList.toggle("active",page===next);page.style.removeProperty("opacity")});next.style.opacity="0";requestAnimationFrame(()=>requestAnimationFrame(()=>{next.style.opacity="1";setTimeout(()=>{next.style.removeProperty("opacity");transitioning=false},360)}));buttons.forEach(item=>{const isActive=item===button;item.classList.toggle("active",isActive);item.style.removeProperty("background")});window.scrollTo({top:0,behavior:"smooth"})};setTimeout(finish,350)}))})();
 </script><script>
 (()=>{
  const intro=document.getElementById("introScreen"),button=document.getElementById("goHomeButton");
