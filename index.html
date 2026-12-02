@@ -41,7 +41,7 @@ h1{font-size:27px;color:#ff9cdd;margin:12px 0;text-shadow:0 0 15px #ff4fc477}
 .page-section.active{display:block;animation:none;opacity:1}
 .page-section{opacity:0;transition:opacity .35s ease}
 @media(prefers-reduced-motion:reduce){.page-section{transition:none!important}}
-.bottom-nav{position:fixed;z-index:10000;bottom:calc(12px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(540px,calc(100% - 16px));display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px;padding:9px;background:rgba(24,12,38,.94);border:1px solid #d58aff66;border-radius:22px;box-shadow:0 8px 30px #0009,0 0 20px #a855f733;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+.bottom-nav{position:fixed;z-index:10000;bottom:calc(12px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(540px,calc(100% - 16px));display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;padding:9px;background:rgba(24,12,38,.94);border:1px solid #d58aff66;border-radius:22px;box-shadow:0 8px 30px #0009,0 0 20px #a855f733;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
 .nav-btn{position:relative;z-index:1;border:1px solid transparent;border-radius:15px;background:transparent;color:#d9c3ec;padding:10px 8px;display:flex;align-items:center;justify-content:center;gap:9px;font-size:15px;font-weight:bold;cursor:pointer;transform:translateY(0) scale(1);transition:transform .38s cubic-bezier(.2,.85,.25,1.25),background .28s ease,color .28s ease,box-shadow .28s ease;will-change:transform}
 .nav-btn .nav-icon{font-size:22px;line-height:1;transition:transform .38s cubic-bezier(.2,.85,.25,1.25),filter .28s ease}
 .nav-btn.active{transform:translateY(-11px) scale(1.045);background:linear-gradient(135deg,var(--wezty-accent,#8739c7),var(--wezty-accent-2,#d94eaa));color:#fff;box-shadow:0 7px 18px #c14cff55,0 0 16px #c14cff55;border-color:var(--wezty-border,#e1a0ff66)}
@@ -166,7 +166,7 @@ body:not(.app-started) .page-section,body:not(.app-started) .bottom-nav{display:
 .memory-footer{direction:ltr;color:#e9b8ed;font-size:14px;line-height:1.7;margin:16px 4px 3px;text-shadow:0 0 12px #d46cff55}
 .memory-sparkle{color:#f4b8ff;text-shadow:0 0 12px #d98aff}
 @media screen and (max-width:600px) and (max-height:950px){
- .bottom-nav{grid-template-columns:repeat(8,minmax(0,1fr));width:calc(100% - 12px);gap:2px;padding:4px}
+ .bottom-nav{grid-template-columns:repeat(7,minmax(0,1fr));width:calc(100% - 12px);gap:2px;padding:4px}
  .nav-btn{min-width:0;padding:6px 1px;gap:3px;font-size:10px;white-space:nowrap}
  .nav-btn .nav-icon{font-size:16px}
  .memories-page{width:100%;max-height:calc(100svh - 78px);overflow-y:auto;overscroll-behavior:contain;padding:13px 10px 10px;border-radius:19px}
@@ -187,7 +187,7 @@ body:not(.app-started) .page-section,body:not(.app-started) .bottom-nav{display:
 
 /* Mobile bottom navigation: stack icon and label to prevent overlap */
 @media (max-width:600px){
- .bottom-nav{grid-template-columns:repeat(8,minmax(0,1fr));gap:3px;padding:5px;width:calc(100% - 16px)}
+ .bottom-nav{grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;padding:5px;width:calc(100% - 16px)}
  .nav-btn{min-width:0;width:100%;min-height:54px;padding:6px 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:clamp(9px,2.6vw,11px);line-height:1.15;white-space:normal;text-align:center;overflow-wrap:anywhere}
  .nav-btn .nav-icon{display:block;font-size:18px;line-height:1.1;flex:0 0 auto}
  .nav-btn span:not(.nav-icon){display:block;max-width:100%;white-space:normal;overflow-wrap:anywhere}
@@ -251,7 +251,7 @@ body::before{content:none!important;}
 .mystery-reveal{display:none;margin-top:10px;padding:11px;border-radius:12px;background:#1c3b2b55;border:1px solid #8cdbac55;color:var(--wezty-text,#f8eaff);font-size:11px;line-height:1.8;white-space:pre-wrap}
 .mystery-reveal.show{display:block}
 @media(max-width:380px){.mystery-page{padding:14px 10px}.mystery-case-grid,.mystery-clues{gap:6px}.mystery-case-card{padding:12px 7px;min-height:170px}.mystery-clue{padding:8px}.mystery-title{font-size:23px}}
-@media screen and (max-width:600px){.bottom-nav{grid-template-columns:repeat(8,minmax(0,1fr))!important}.mystery-page{max-height:calc(100svh - 82px);padding:12px 10px}.mystery-case-card{min-height:155px;padding:10px 6px}.mystery-case-icon{font-size:27px}.mystery-case-card strong{font-size:12px}.mystery-case-card>span:not(.mystery-case-icon){font-size:10px}.mystery-case-card small{font-size:9px}.mystery-section-title{margin:12px 0 6px}}
+@media screen and (max-width:600px){.bottom-nav{grid-template-columns:repeat(7,minmax(0,1fr))!important}.mystery-page{max-height:calc(100svh - 82px);padding:12px 10px}.mystery-case-card{min-height:155px;padding:10px 6px}.mystery-case-icon{font-size:27px}.mystery-case-card strong{font-size:12px}.mystery-case-card>span:not(.mystery-case-icon){font-size:10px}.mystery-case-card small{font-size:9px}.mystery-section-title{margin:12px 0 6px}}
 
 /* WEZTY Game Center */
 .game-center-page{min-height:0}
@@ -490,26 +490,6 @@ body::before{content:none!important;}
  .number-secret-box,.mystery-case-card,.game-entry{animation:none!important;transition:none!important}
 }
 </style>
-
-<style id="wezty-love-universe-styles">
-#loveUniversePage.page-section.active{display:flex;align-items:center;justify-content:center;width:100%;max-width:560px;height:calc(100svh - 100px - env(safe-area-inset-bottom));min-height:0;padding:8px 0 12px;box-sizing:border-box}
-#loveUniversePage{isolation:isolate}
-#loveUniversePage::before,#loveUniversePage::after{content:"";position:absolute;inset:-4%;z-index:-1;pointer-events:none;border-radius:30px}
-#loveUniversePage::before{background:radial-gradient(ellipse at 50% 46%,rgba(109,42,153,.25),transparent 48%),radial-gradient(ellipse at 18% 20%,rgba(36,75,153,.23),transparent 42%),radial-gradient(ellipse at 82% 78%,rgba(179,48,132,.2),transparent 40%),linear-gradient(155deg,#050714 0%,#100b27 48%,#080817 100%)}
-#loveUniversePage::after{opacity:.72;background-image:radial-gradient(1px 1px at 8% 12%,#fff 99%,transparent),radial-gradient(1.5px 1.5px at 22% 38%,#f6d8ff 99%,transparent),radial-gradient(1px 1px at 76% 16%,#fff 99%,transparent),radial-gradient(1.5px 1.5px at 91% 42%,#d6c9ff 99%,transparent),radial-gradient(1px 1px at 65% 72%,#fff 99%,transparent),radial-gradient(1px 1px at 14% 84%,#f5b9e8 99%,transparent),radial-gradient(1px 1px at 46% 8%,#fff 99%,transparent),radial-gradient(1px 1px at 84% 91%,#fff 99%,transparent);background-size:100% 100%;animation:loveStarDrift 22s linear infinite}
-@keyframes loveStarDrift{from{transform:translateY(0)}to{transform:translateY(12px)}}
-.love-universe-panel{position:relative;width:100%;height:100%;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;padding:18px 14px 14px;border:1px solid rgba(211,170,255,.45);border-radius:26px;background:radial-gradient(ellipse at 50% 45%,rgba(72,46,133,.2),transparent 60%),linear-gradient(145deg,rgba(5,9,27,.76),rgba(20,10,42,.78));box-shadow:0 0 38px rgba(129,93,255,.18),0 18px 48px #000a;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);text-align:center;box-sizing:border-box}
-.love-universe-kicker{font-size:9px;letter-spacing:3px;color:#d9c9ff;opacity:.9}
-.love-universe-title{font-size:clamp(23px,6vw,31px);margin:7px 0 3px;color:#ffb4e6;text-shadow:0 0 22px #e85dc788}
-.love-universe-subtitle{font-size:12px;line-height:1.8;color:#e2d4ff;margin:0 0 4px}
-.love-universe-stage{position:relative;flex:1 1 auto;min-height:0;width:100%;max-width:470px;display:flex;align-items:center;justify-content:center;overflow:hidden;touch-action:manipulation}
-#loveUniverseCanvas{display:block;width:100%;height:100%;min-height:220px;cursor:pointer;outline:none}
-.love-universe-hint{position:absolute;bottom:7px;left:0;right:0;pointer-events:none;font-size:10px;color:#e5d9ff;opacity:.9;text-shadow:0 1px 8px #000}
-.love-universe-footer{flex:0 0 auto;margin-top:4px;font-size:8px;letter-spacing:2px;color:#d9c9ff;opacity:.85}
-.love-universe-footer span{color:#ffb4e6;padding:0 5px}
-@media(max-width:600px){#loveUniversePage.page-section.active{height:calc(100svh - 94px - env(safe-area-inset-bottom));padding:4px 0 8px}.love-universe-panel{padding:14px 10px 12px;border-radius:22px}.love-universe-stage{max-width:100%}.love-universe-subtitle{font-size:11px}}
-@media(prefers-reduced-motion:reduce){#loveUniversePage::after{animation:none}.love-universe-hint{opacity:.95}}
-</style>
 </head><body>
 <div id="numberWinCelebration" class="number-win-celebration" aria-hidden="true">
   <div class="win-confetti" aria-hidden="true"></div>
@@ -583,18 +563,7 @@ body::before{content:none!important;}
   </div>
  </main>
 </section>
-<section class="page-section" id="secretPage"><main class="coming-page"><div class="coming-badge">🔐 Private corner</div><h2 class="coming-title" id="secretPageTitle">Secret Zone</h2><p class="coming-subtitle" id="secretPageBody">مساحة صغيرة خاصة بيكم ❤️</p></main></section><section class="page-section" id="comingPage"><main class="private-chat"><div class="coming-badge">💌 Private messages</div><h2 class="coming-title">Messages</h2><p class="coming-subtitle">أي رسالة تبعتها هتظهر عند الطرف التاني مباشرة ❤️</p><div id="privateChatStatus" class="chat-status">جاري الاتصال...</div><div id="privateChatMessages" class="private-chat-messages" aria-live="polite"></div><form id="privateChatForm" class="private-chat-form"><textarea id="privateChatInput" maxlength="2000" rows="2" placeholder="اكتب رسالتك هنا..." required></textarea><button id="privateChatSend" class="game-action" type="submit">إرسال 💌</button></form></main></section><section class="page-section" id="loveUniversePage" aria-label="Love Universe">
- <main class="love-universe-panel">
-  <div class="love-universe-kicker">A UNIVERSE MADE OF WORDS</div>
-  <h2 class="love-universe-title">Love Universe</h2>
-  <p class="love-universe-subtitle">كلمة حب من كل لغة… وقلب واحد من النور ✨</p>
-  <div class="love-universe-stage" id="loveUniverseStage">
-   <canvas id="loveUniverseCanvas" aria-label="قلب من كلمات الحب بلغات مختلفة"></canvas>
-   <div class="love-universe-hint">المسي القلب وشوفيه بيتكوّن من جديد</div>
-  </div>
-  <div class="love-universe-footer">LOVE HAS A THOUSAND LANGUAGES <span>✦</span> ONE HEART</div>
- </main>
-</section><nav class="bottom-nav" aria-label="التنقل بين أقسام الموقع"><button class="nav-btn active" type="button" data-page="messagesPage"><span class="nav-icon">💌</span><span>Chat</span></button><button class="nav-btn" type="button" data-page="wheelPage"><span class="nav-icon">🎡</span><span>Wheel</span></button><button class="nav-btn" type="button" data-page="gamePage"><span class="nav-icon">🧩</span><span>Know Me</span></button><button class="nav-btn" type="button" data-page="memoriesPage"><span class="nav-icon">💗</span><span>Memories</span></button><button class="nav-btn" type="button" data-page="comingPage"><span class="nav-icon">💌</span><span>Our Message</span></button><button class="nav-btn" type="button" data-page="mysteryPage"><span class="nav-icon">🎮</span><span>Games</span></button><button class="nav-btn" type="button" data-page="loveUniversePage"><span class="nav-icon">🌌</span><span>Love</span></button><button class="nav-btn" type="button" data-page="secretPage"><span class="nav-icon">🔐</span><span>Secret</span></button></nav><div class="touch-surprise" id="touchSurprise"><div class="surprise-box"><div class="big-heart">💗</div><p>عارفة يا وزتي؟ 🥹<br>كل لمسة منك هنا بتفكرني<br>قد إيه إنتي مميزة عندي ❤️</p><button class="surprise-close" id="closeSurprise">بحبك يا وزة 💕</button></div></div><script type="module">
+<section class="page-section" id="secretPage"><main class="coming-page"><div class="coming-badge">🔐 Private corner</div><h2 class="coming-title" id="secretPageTitle">Secret Zone</h2><p class="coming-subtitle" id="secretPageBody">مساحة صغيرة خاصة بيكم ❤️</p></main></section><section class="page-section" id="comingPage"><main class="private-chat"><div class="coming-badge">💌 Private messages</div><h2 class="coming-title">Messages</h2><p class="coming-subtitle">أي رسالة تبعتها هتظهر عند الطرف التاني مباشرة ❤️</p><div id="privateChatStatus" class="chat-status">جاري الاتصال...</div><div id="privateChatMessages" class="private-chat-messages" aria-live="polite"></div><form id="privateChatForm" class="private-chat-form"><textarea id="privateChatInput" maxlength="2000" rows="2" placeholder="اكتب رسالتك هنا..." required></textarea><button id="privateChatSend" class="game-action" type="submit">إرسال 💌</button></form></main></section><nav class="bottom-nav" aria-label="التنقل بين أقسام الموقع"><button class="nav-btn active" type="button" data-page="messagesPage"><span class="nav-icon">💌</span><span>Chat</span></button><button class="nav-btn" type="button" data-page="wheelPage"><span class="nav-icon">🎡</span><span>Wheel</span></button><button class="nav-btn" type="button" data-page="gamePage"><span class="nav-icon">🧩</span><span>Know Me</span></button><button class="nav-btn" type="button" data-page="memoriesPage"><span class="nav-icon">💗</span><span>Memories</span></button><button class="nav-btn" type="button" data-page="comingPage"><span class="nav-icon">💌</span><span>Our Message</span></button><button class="nav-btn" type="button" data-page="mysteryPage"><span class="nav-icon">🎮</span><span>Games</span></button><button class="nav-btn" type="button" data-page="secretPage"><span class="nav-icon">🔐</span><span>Secret</span></button></nav><div class="touch-surprise" id="touchSurprise"><div class="surprise-box"><div class="big-heart">💗</div><p>عارفة يا وزتي؟ 🥹<br>كل لمسة منك هنا بتفكرني<br>قد إيه إنتي مميزة عندي ❤️</p><button class="surprise-close" id="closeSurprise">بحبك يا وزة 💕</button></div></div><script type="module">
 import{initializeApp}from"https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";import{getFirestore,doc,setDoc,getDoc,serverTimestamp,onSnapshot,runTransaction,collection,addDoc,query,orderBy}from"https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";import{getAuth,signInWithEmailAndPassword,onAuthStateChanged,signOut}from"https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
 const firebaseConfig={apiKey:"AIzaSyD4I4NviTS4pNo5hxksiGDr-2SiOVaj4AI",authDomain:"zozo-41d24.firebaseapp.com",projectId:"zozo-41d24",storageBucket:"zozo-41d24.firebasestorage.app",messagingSenderId:"872003176089",appId:"1:872003176089:web:c9d522e470d6e7124b5a08",measurementId:"G-HZRTXWPJSX"};const app=initializeApp(firebaseConfig),db=getFirestore(app),auth=getAuth(app);
 // Native Android push registration (the web version safely skips this block).
@@ -1486,46 +1455,4 @@ setInterval(()=>{const daily=readWheelStorage(WHEEL_DAILY_KEY,null);if(!daily||d
  }
  updateMemoryCounters();setInterval(updateMemoryCounters,1000);
 })();
-</script><script id="weztyLoveUniverseEngine">
-(()=>{
- const canvas=document.getElementById('loveUniverseCanvas'),stage=document.getElementById('loveUniverseStage'),page=document.getElementById('loveUniversePage');
- if(!canvas||!stage||!page)return;const ctx=canvas.getContext('2d');if(!ctx)return;
- const reduced=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches||false;
- const words=['I love you','Je t’aime','Te amo','أحبك','Ti amo','Ich liebe dich','愛してる','사랑해','Я тебя люблю','Eu te amo','Ik hou van jou','Seni seviyorum','Σ’ αγαπώ','Love'];
- let particles=[],w=0,h=0,dpr=1,raf=0,last=0,active=false,visible=!document.hidden,formStart=0,scatterEnd=0,initialized=false;
- const rand=(a,b)=>a+Math.random()*(b-a);
- function heart(t){return{x:16*Math.pow(Math.sin(t),3),y:-(13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t))}}
- function makeTargets(){
-  const out=[],count=Math.max(32,Math.min(46,Math.floor(w*h/10500))),scale=Math.min(w*.021,h*.025);
-  for(let i=0;i<count;i++){const t=Math.random()*Math.PI*2,p=heart(t),r=Math.sqrt(Math.random());out.push({x:w/2+p.x*scale*r,y:h*.47+p.y*scale*r})}
-  for(let i=0;i<125;i++){const t=Math.random()*Math.PI*2,p=heart(t),r=rand(.78,1.12);out.push({x:w/2+p.x*scale*r,y:h*.47+p.y*scale*r,dot:true})}
-  return out;
- }
- function rebuild(first=false){
-  const rect=stage.getBoundingClientRect();if(!rect.width||!rect.height)return;
-  w=rect.width;h=rect.height;dpr=Math.min(devicePixelRatio||1,1.6);canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);
-  particles=makeTargets().map((p,i)=>({tx:p.x,ty:p.y,x:first?rand(-w*.25,w*1.25):p.x,y:first?rand(-h*.2,h*1.2):p.y,sx:p.x,sy:p.y,dot:!!p.dot,word:p.dot?'':words[i%words.length],size:p.dot?rand(.7,2.1):rand(8,10),alpha:p.dot?rand(.35,.9):rand(.62,.95),phase:rand(0,Math.PI*2),hue:Math.random()}));
-  if(first){formStart=performance.now();scatterEnd=0}else{formStart=performance.now();scatterEnd=0}
- }
- function paint(now){
-  if(!active||!visible)return;ctx.clearRect(0,0,w,h);const scattering=now<scatterEnd,progress=reduced?1:Math.max(0,Math.min(1,(now-formStart)/2600)),ease=1-Math.pow(1-progress,3),pulse=1+Math.sin(now*.0016)*.018;
-  for(const p of particles){
-   const tx=scattering?p.sx:p.tx,ty=scattering?p.sy:p.ty;
-   const speed=scattering?.13:(.025+ease*.17);p.x+=(tx-p.x)*speed;p.y+=(ty-p.y)*speed;
-   const px=w/2+(p.x-w/2)*pulse,py=h*.47+(p.y-h*.47)*pulse;
-   ctx.globalAlpha=p.alpha*(.84+.16*Math.sin(now*.002+p.phase));
-   if(p.dot){ctx.beginPath();ctx.fillStyle=p.hue>.5?'#ffd5f4':'#bfcaff';ctx.shadowBlur=8;ctx.shadowColor=p.hue>.5?'#ff75d5':'#9b8cff';ctx.arc(px,py,p.size,0,Math.PI*2);ctx.fill()}
-   else{ctx.font=`${p.size}px Georgia,serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle=p.hue>.5?'#ffe4f5':'#e0dcff';ctx.shadowBlur=7;ctx.shadowColor=p.hue>.5?'#ff72cf':'#9d8bff';ctx.fillText(p.word,px,py)}
-  }
-  ctx.globalAlpha=1;ctx.shadowBlur=0;if(!reduced)raf=requestAnimationFrame(paint);
- }
- function start(){cancelAnimationFrame(raf);last=0;if(reduced){drawStatic();return}raf=requestAnimationFrame(paint)}
- function drawStatic(){ctx.clearRect(0,0,w,h);for(const p of particles){ctx.globalAlpha=p.alpha; if(p.dot){ctx.beginPath();ctx.fillStyle='#f5c9ff';ctx.arc(p.tx,p.ty,p.size,0,Math.PI*2);ctx.fill()}else{ctx.font=`${p.size}px Georgia,serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#f7dff5';ctx.fillText(p.word,p.tx,p.ty)}}ctx.globalAlpha=1}
- function replay(){if(!active)return;const now=performance.now();scatterEnd=reduced?now:now+950;formStart=scatterEnd;for(const p of particles){const a=Math.random()*Math.PI*2,d=rand(Math.min(w,h)*.16,Math.min(w,h)*.48);p.sx=p.tx+Math.cos(a)*d;p.sy=p.ty+Math.sin(a)*d;if(reduced){p.x=p.tx;p.y=p.ty}else{p.x=p.tx;p.y=p.ty}}if(reduced)drawStatic()}
- canvas.addEventListener('click',replay);canvas.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();replay()}});canvas.tabIndex=0;
- const resizeObserver=new ResizeObserver(()=>{if(!active)return;rebuild(false);start()});resizeObserver.observe(stage);
- function sync(){const next=page.classList.contains('active');if(next&&!active){active=true;rebuild(true);start()}else if(!next&&active){active=false;cancelAnimationFrame(raf)}else if(next&&active&&!initialized){rebuild(true);start()}initialized=true}
- new MutationObserver(sync).observe(page,{attributes:true,attributeFilter:['class']});document.addEventListener('visibilitychange',()=>{visible=!document.hidden;if(active&&visible)start();else cancelAnimationFrame(raf)});sync();
-})();
-</script>
-</body></html>
+</script></body></html>
