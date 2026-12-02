@@ -493,17 +493,22 @@ body::before{content:none!important;}
 
 <style id="wezty-love-universe-styles">
 #loveUniversePage.page-section.active{display:flex;align-items:center;justify-content:center;width:100%;max-width:560px;height:calc(100svh - 100px - env(safe-area-inset-bottom));min-height:0;padding:8px 0 12px;box-sizing:border-box}
-.love-universe-panel{width:100%;height:100%;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;padding:18px 14px 14px;border:1px solid var(--wezty-border,#d58aff66);border-radius:26px;background:radial-gradient(ellipse at 50% 45%,rgba(99,35,112,.25),transparent 58%),var(--wezty-panel,rgba(12,8,24,.84));box-shadow:0 0 38px color-mix(in srgb,var(--wezty-accent,#d94eaa) 25%,transparent),0 18px 48px #0008;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);text-align:center;box-sizing:border-box}
-.love-universe-kicker{font-size:9px;letter-spacing:3px;color:var(--wezty-muted,#d6b5e8);opacity:.85}
-.love-universe-title{font-size:clamp(23px,6vw,31px);margin:7px 0 3px;color:var(--wezty-accent,#ff9cdd);text-shadow:0 0 22px color-mix(in srgb,var(--wezty-accent,#ff9cdd) 55%,transparent)}
-.love-universe-subtitle{font-size:12px;line-height:1.8;color:var(--wezty-muted,#d6b5e8);margin:0 0 4px}
+#loveUniversePage{isolation:isolate}
+#loveUniversePage::before,#loveUniversePage::after{content:"";position:absolute;inset:-4%;z-index:-1;pointer-events:none;border-radius:30px}
+#loveUniversePage::before{background:radial-gradient(ellipse at 50% 46%,rgba(109,42,153,.25),transparent 48%),radial-gradient(ellipse at 18% 20%,rgba(36,75,153,.23),transparent 42%),radial-gradient(ellipse at 82% 78%,rgba(179,48,132,.2),transparent 40%),linear-gradient(155deg,#050714 0%,#100b27 48%,#080817 100%)}
+#loveUniversePage::after{opacity:.72;background-image:radial-gradient(1px 1px at 8% 12%,#fff 99%,transparent),radial-gradient(1.5px 1.5px at 22% 38%,#f6d8ff 99%,transparent),radial-gradient(1px 1px at 76% 16%,#fff 99%,transparent),radial-gradient(1.5px 1.5px at 91% 42%,#d6c9ff 99%,transparent),radial-gradient(1px 1px at 65% 72%,#fff 99%,transparent),radial-gradient(1px 1px at 14% 84%,#f5b9e8 99%,transparent),radial-gradient(1px 1px at 46% 8%,#fff 99%,transparent),radial-gradient(1px 1px at 84% 91%,#fff 99%,transparent);background-size:100% 100%;animation:loveStarDrift 22s linear infinite}
+@keyframes loveStarDrift{from{transform:translateY(0)}to{transform:translateY(12px)}}
+.love-universe-panel{position:relative;width:100%;height:100%;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;padding:18px 14px 14px;border:1px solid rgba(211,170,255,.45);border-radius:26px;background:radial-gradient(ellipse at 50% 45%,rgba(72,46,133,.2),transparent 60%),linear-gradient(145deg,rgba(5,9,27,.76),rgba(20,10,42,.78));box-shadow:0 0 38px rgba(129,93,255,.18),0 18px 48px #000a;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);text-align:center;box-sizing:border-box}
+.love-universe-kicker{font-size:9px;letter-spacing:3px;color:#d9c9ff;opacity:.9}
+.love-universe-title{font-size:clamp(23px,6vw,31px);margin:7px 0 3px;color:#ffb4e6;text-shadow:0 0 22px #e85dc788}
+.love-universe-subtitle{font-size:12px;line-height:1.8;color:#e2d4ff;margin:0 0 4px}
 .love-universe-stage{position:relative;flex:1 1 auto;min-height:0;width:100%;max-width:470px;display:flex;align-items:center;justify-content:center;overflow:hidden;touch-action:manipulation}
 #loveUniverseCanvas{display:block;width:100%;height:100%;min-height:220px;cursor:pointer;outline:none}
-.love-universe-hint{position:absolute;bottom:7px;left:0;right:0;pointer-events:none;font-size:10px;color:var(--wezty-muted,#d6b5e8);opacity:.8;text-shadow:0 1px 8px #000}
-.love-universe-footer{flex:0 0 auto;margin-top:4px;font-size:8px;letter-spacing:2px;color:var(--wezty-muted,#d6b5e8);opacity:.75}
-.love-universe-footer span{color:var(--wezty-accent,#ff9cdd);padding:0 5px}
+.love-universe-hint{position:absolute;bottom:7px;left:0;right:0;pointer-events:none;font-size:10px;color:#e5d9ff;opacity:.9;text-shadow:0 1px 8px #000}
+.love-universe-footer{flex:0 0 auto;margin-top:4px;font-size:8px;letter-spacing:2px;color:#d9c9ff;opacity:.85}
+.love-universe-footer span{color:#ffb4e6;padding:0 5px}
 @media(max-width:600px){#loveUniversePage.page-section.active{height:calc(100svh - 94px - env(safe-area-inset-bottom));padding:4px 0 8px}.love-universe-panel{padding:14px 10px 12px;border-radius:22px}.love-universe-stage{max-width:100%}.love-universe-subtitle{font-size:11px}}
-@media(prefers-reduced-motion:reduce){.love-universe-hint{opacity:.95}}
+@media(prefers-reduced-motion:reduce){#loveUniversePage::after{animation:none}.love-universe-hint{opacity:.95}}
 </style>
 </head><body>
 <div id="numberWinCelebration" class="number-win-celebration" aria-hidden="true">
@@ -589,7 +594,7 @@ body::before{content:none!important;}
   </div>
   <div class="love-universe-footer">LOVE HAS A THOUSAND LANGUAGES <span>✦</span> ONE HEART</div>
  </main>
-</section><nav class="bottom-nav" aria-label="التنقل بين أقسام الموقع"><button class="nav-btn active" type="button" data-page="messagesPage"><span class="nav-icon">💌</span><span>Chat</span></button><button class="nav-btn" type="button" data-page="wheelPage"><span class="nav-icon">🎡</span><span>Wheel</span></button><button class="nav-btn" type="button" data-page="gamePage"><span class="nav-icon">🧩</span><span>Know Me</span></button><button class="nav-btn" type="button" data-page="memoriesPage"><span class="nav-icon">💗</span><span>Memories</span></button><button class="nav-btn" type="button" data-page="comingPage"><span class="nav-icon">💌</span><span>Our Message</span></button><button class="nav-btn" type="button" data-page="mysteryPage"><span class="nav-icon">🎮</span><span>Games</span></button><button class="nav-btn" type="button" data-page="secretPage"><span class="nav-icon">🔐</span><span>Secret</span></button><button class="nav-btn" type="button" data-page="loveUniversePage"><span class="nav-icon">🌌</span><span>Love</span></button></nav><div class="touch-surprise" id="touchSurprise"><div class="surprise-box"><div class="big-heart">💗</div><p>عارفة يا وزتي؟ 🥹<br>كل لمسة منك هنا بتفكرني<br>قد إيه إنتي مميزة عندي ❤️</p><button class="surprise-close" id="closeSurprise">بحبك يا وزة 💕</button></div></div><script type="module">
+</section><nav class="bottom-nav" aria-label="التنقل بين أقسام الموقع"><button class="nav-btn active" type="button" data-page="messagesPage"><span class="nav-icon">💌</span><span>Chat</span></button><button class="nav-btn" type="button" data-page="wheelPage"><span class="nav-icon">🎡</span><span>Wheel</span></button><button class="nav-btn" type="button" data-page="gamePage"><span class="nav-icon">🧩</span><span>Know Me</span></button><button class="nav-btn" type="button" data-page="memoriesPage"><span class="nav-icon">💗</span><span>Memories</span></button><button class="nav-btn" type="button" data-page="comingPage"><span class="nav-icon">💌</span><span>Our Message</span></button><button class="nav-btn" type="button" data-page="mysteryPage"><span class="nav-icon">🎮</span><span>Games</span></button><button class="nav-btn" type="button" data-page="loveUniversePage"><span class="nav-icon">🌌</span><span>Love</span></button><button class="nav-btn" type="button" data-page="secretPage"><span class="nav-icon">🔐</span><span>Secret</span></button></nav><div class="touch-surprise" id="touchSurprise"><div class="surprise-box"><div class="big-heart">💗</div><p>عارفة يا وزتي؟ 🥹<br>كل لمسة منك هنا بتفكرني<br>قد إيه إنتي مميزة عندي ❤️</p><button class="surprise-close" id="closeSurprise">بحبك يا وزة 💕</button></div></div><script type="module">
 import{initializeApp}from"https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";import{getFirestore,doc,setDoc,getDoc,serverTimestamp,onSnapshot,runTransaction,collection,addDoc,query,orderBy}from"https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";import{getAuth,signInWithEmailAndPassword,onAuthStateChanged,signOut}from"https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
 const firebaseConfig={apiKey:"AIzaSyD4I4NviTS4pNo5hxksiGDr-2SiOVaj4AI",authDomain:"zozo-41d24.firebaseapp.com",projectId:"zozo-41d24",storageBucket:"zozo-41d24.firebasestorage.app",messagingSenderId:"872003176089",appId:"1:872003176089:web:c9d522e470d6e7124b5a08",measurementId:"G-HZRTXWPJSX"};const app=initializeApp(firebaseConfig),db=getFirestore(app),auth=getAuth(app);
 // Native Android push registration (the web version safely skips this block).
@@ -1483,71 +1488,44 @@ setInterval(()=>{const daily=readWheelStorage(WHEEL_DAILY_KEY,null);if(!daily||d
 })();
 </script><script id="weztyLoveUniverseEngine">
 (()=>{
- const canvas=document.getElementById('loveUniverseCanvas');
- const stage=document.getElementById('loveUniverseStage');
- if(!canvas||!stage)return;
- const ctx=canvas.getContext('2d');
- if(!ctx)return;
- const reducedMotion=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
- const words=['I love you','Je t’aime','Te amo','أحبك','Ti amo','Ich liebe dich','愛してる','사랑해','Я тебя люблю','Eu te amo','Ik hou van jou','Seni seviyorum','Σ’ αγαπώ','愛してるよ','Love'];
- const particles=[];let width=0,height=0,dpr=1,formedAt=0,scatterUntil=0,raf=0,lastTime=0,visible=!document.hidden,pageActive=false;
+ const canvas=document.getElementById('loveUniverseCanvas'),stage=document.getElementById('loveUniverseStage'),page=document.getElementById('loveUniversePage');
+ if(!canvas||!stage||!page)return;const ctx=canvas.getContext('2d');if(!ctx)return;
+ const reduced=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches||false;
+ const words=['I love you','Je t’aime','Te amo','أحبك','Ti amo','Ich liebe dich','愛してる','사랑해','Я тебя люблю','Eu te amo','Ik hou van jou','Seni seviyorum','Σ’ αγαπώ','Love'];
+ let particles=[],w=0,h=0,dpr=1,raf=0,last=0,active=false,visible=!document.hidden,formStart=0,scatterEnd=0,initialized=false;
  const rand=(a,b)=>a+Math.random()*(b-a);
- function heartPoint(t){const x=16*Math.pow(Math.sin(t),3);const y=-(13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t));return{x,y}}
- function targetPoints(){
-  const pts=[];const count=Math.max(95,Math.min(175,Math.floor(width*height/2500)));
-  for(let i=0;i<count;i++){
-   const t=Math.random()*Math.PI*2;const p=heartPoint(t);const fill=Math.sqrt(Math.random());
-   pts.push({x:width/2+p.x*width*.018*fill,y:height*.46+p.y*height*.018*fill});
-  }
-  return pts;
+ function heart(t){return{x:16*Math.pow(Math.sin(t),3),y:-(13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t))}}
+ function makeTargets(){
+  const out=[],count=Math.max(32,Math.min(46,Math.floor(w*h/10500))),scale=Math.min(w*.021,h*.025);
+  for(let i=0;i<count;i++){const t=Math.random()*Math.PI*2,p=heart(t),r=Math.sqrt(Math.random());out.push({x:w/2+p.x*scale*r,y:h*.47+p.y*scale*r})}
+  for(let i=0;i<125;i++){const t=Math.random()*Math.PI*2,p=heart(t),r=rand(.78,1.12);out.push({x:w/2+p.x*scale*r,y:h*.47+p.y*scale*r,dot:true})}
+  return out;
  }
- function resize(){
+ function rebuild(first=false){
   const rect=stage.getBoundingClientRect();if(!rect.width||!rect.height)return;
-  width=rect.width;height=rect.height;dpr=Math.min(window.devicePixelRatio||1,1.5);
-  canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);
-  const pts=targetPoints();particles.length=0;
-  pts.forEach((pt,i)=>particles.push({x:rand(-width*.2,width*1.2),y:rand(-height*.2,height*1.2),tx:pt.x,ty:pt.y,size:rand(8,11),word:words[i%words.length],alpha:rand(.55,.95),phase:rand(0,Math.PI*2),speed:rand(.6,1.4),hue:rand(0,1)}));
-  for(let i=0;i<90;i++){const t=Math.random()*Math.PI*2,p=heartPoint(t),f=rand(.72,1.08);particles.push({x:rand(-width,width*2),y:rand(-height,height*2),tx:width/2+p.x*width*.018*f,ty:height*.46+p.y*height*.018*f,size:rand(1,2.5),word:'',alpha:rand(.35,.9),phase:rand(0,Math.PI*2),speed:rand(.6,1.5),hue:rand(0,1),dot:true})}
-  formedAt=performance.now();
+  w=rect.width;h=rect.height;dpr=Math.min(devicePixelRatio||1,1.6);canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);
+  particles=makeTargets().map((p,i)=>({tx:p.x,ty:p.y,x:first?rand(-w*.25,w*1.25):p.x,y:first?rand(-h*.2,h*1.2):p.y,sx:p.x,sy:p.y,dot:!!p.dot,word:p.dot?'':words[i%words.length],size:p.dot?rand(.7,2.1):rand(8,10),alpha:p.dot?rand(.35,.9):rand(.62,.95),phase:rand(0,Math.PI*2),hue:Math.random()}));
+  if(first){formStart=performance.now();scatterEnd=0}else{formStart=performance.now();scatterEnd=0}
  }
- function draw(now){
-  if(!visible||!pageActive)return;
-  const dt=Math.min(32,now-(lastTime||now));lastTime=now;
-  ctx.clearRect(0,0,width,height);
-  const forming=Math.min(1,Math.max(0,(now-formedAt)/(reducedMotion?50:2100)));
-  const scattered=now<scatterUntil;
-  const pulse=scattered?1:1+Math.sin(now*.0018)*.025;
+ function paint(now){
+  if(!active||!visible)return;ctx.clearRect(0,0,w,h);const scattering=now<scatterEnd,progress=reduced?1:Math.max(0,Math.min(1,(now-formStart)/2600)),ease=1-Math.pow(1-progress,3),pulse=1+Math.sin(now*.0016)*.018;
   for(const p of particles){
-   const gather=scattered?0:forming;
-   const scatterX=scattered?p.sx:p.tx,scatterY=scattered?p.sy:p.ty;
-   const tx=scatterX,ty=scatterY;
-   const ease=1-Math.pow(1-gather,3);
-   p.x+=(tx-p.x)*(.045+ease*.14);p.y+=(ty-p.y)*(.045+ease*.14);
-   const wobble=(1-forming)*Math.sin(now*.002+p.phase)*10;
-   const x=width/2+(p.x-width/2)*pulse+wobble*.15;
-   const y=height*.46+(p.y-height*.46)*pulse+wobble*.15;
-   const glow=p.dot?10:8;
-   ctx.globalAlpha=p.alpha*(.78+.22*Math.sin(now*.002*p.speed+p.phase));
-   if(p.dot){ctx.beginPath();ctx.fillStyle=p.hue>.5?'#ffd5f4':'#c9b8ff';ctx.shadowBlur=glow;ctx.shadowColor=p.hue>.5?'#ff74d5':'#a78bfa';ctx.arc(x,y,p.size,0,Math.PI*2);ctx.fill();}
-   else{ctx.font=`${p.size}px Georgia,serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle=p.hue>.5?'#ffe0f4':'#e5d9ff';ctx.shadowBlur=glow;ctx.shadowColor=p.hue>.5?'#ff6bc8':'#a78bfa';ctx.fillText(p.word,x,y)}
+   const tx=scattering?p.sx:p.tx,ty=scattering?p.sy:p.ty;
+   const speed=scattering?.13:(.025+ease*.17);p.x+=(tx-p.x)*speed;p.y+=(ty-p.y)*speed;
+   const px=w/2+(p.x-w/2)*pulse,py=h*.47+(p.y-h*.47)*pulse;
+   ctx.globalAlpha=p.alpha*(.84+.16*Math.sin(now*.002+p.phase));
+   if(p.dot){ctx.beginPath();ctx.fillStyle=p.hue>.5?'#ffd5f4':'#bfcaff';ctx.shadowBlur=8;ctx.shadowColor=p.hue>.5?'#ff75d5':'#9b8cff';ctx.arc(px,py,p.size,0,Math.PI*2);ctx.fill()}
+   else{ctx.font=`${p.size}px Georgia,serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle=p.hue>.5?'#ffe4f5':'#e0dcff';ctx.shadowBlur=7;ctx.shadowColor=p.hue>.5?'#ff72cf':'#9d8bff';ctx.fillText(p.word,px,py)}
   }
-  ctx.globalAlpha=1;ctx.shadowBlur=0;
-  if(!reducedMotion)raf=requestAnimationFrame(draw);
+  ctx.globalAlpha=1;ctx.shadowBlur=0;if(!reduced)raf=requestAnimationFrame(paint);
  }
- function scatterAndReform(){
-  const now=performance.now();scatterUntil=now+(reducedMotion?0:850);
-  particles.forEach(p=>{const a=Math.random()*Math.PI*2,d=rand(35,Math.min(width,height)*.42);p.sx=p.tx+Math.cos(a)*d;p.sy=p.ty+Math.sin(a)*d;p.x=p.tx;p.y=p.ty});
-  formedAt=scatterUntil;
-  if(reducedMotion){particles.forEach(p=>{p.x=p.tx;p.y=p.ty});renderStatic();}
- }
- function renderStatic(){ctx.clearRect(0,0,width,height);particles.forEach(p=>{ctx.globalAlpha=p.alpha;if(p.dot){ctx.beginPath();ctx.fillStyle='#f5c9ff';ctx.arc(p.tx,p.ty,p.size,0,Math.PI*2);ctx.fill()}else{ctx.font=`${p.size}px Georgia,serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#f7dff5';ctx.fillText(p.word,p.tx,p.ty)}});ctx.globalAlpha=1}
- canvas.addEventListener('click',scatterAndReform);
- const observer=new ResizeObserver(()=>{resize();if(reducedMotion)renderStatic()});observer.observe(stage);
- const page=document.getElementById('loveUniversePage');
- function syncPageState(){pageActive=!!(page&&page.classList.contains('active'));if(pageActive){resize();if(reducedMotion)renderStatic();else if(visible){lastTime=0;cancelAnimationFrame(raf);raf=requestAnimationFrame(draw)}}else{cancelAnimationFrame(raf)}}
- const pageObserver=new MutationObserver(syncPageState);if(page)pageObserver.observe(page,{attributes:true,attributeFilter:['class']});
- document.addEventListener('visibilitychange',()=>{visible=!document.hidden;if(visible&&pageActive&&!reducedMotion){lastTime=0;cancelAnimationFrame(raf);raf=requestAnimationFrame(draw)}else if(!visible)cancelAnimationFrame(raf)});
- syncPageState();
+ function start(){cancelAnimationFrame(raf);last=0;if(reduced){drawStatic();return}raf=requestAnimationFrame(paint)}
+ function drawStatic(){ctx.clearRect(0,0,w,h);for(const p of particles){ctx.globalAlpha=p.alpha; if(p.dot){ctx.beginPath();ctx.fillStyle='#f5c9ff';ctx.arc(p.tx,p.ty,p.size,0,Math.PI*2);ctx.fill()}else{ctx.font=`${p.size}px Georgia,serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#f7dff5';ctx.fillText(p.word,p.tx,p.ty)}}ctx.globalAlpha=1}
+ function replay(){if(!active)return;const now=performance.now();scatterEnd=reduced?now:now+950;formStart=scatterEnd;for(const p of particles){const a=Math.random()*Math.PI*2,d=rand(Math.min(w,h)*.16,Math.min(w,h)*.48);p.sx=p.tx+Math.cos(a)*d;p.sy=p.ty+Math.sin(a)*d;if(reduced){p.x=p.tx;p.y=p.ty}else{p.x=p.tx;p.y=p.ty}}if(reduced)drawStatic()}
+ canvas.addEventListener('click',replay);canvas.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();replay()}});canvas.tabIndex=0;
+ const resizeObserver=new ResizeObserver(()=>{if(!active)return;rebuild(false);start()});resizeObserver.observe(stage);
+ function sync(){const next=page.classList.contains('active');if(next&&!active){active=true;rebuild(true);start()}else if(!next&&active){active=false;cancelAnimationFrame(raf)}else if(next&&active&&!initialized){rebuild(true);start()}initialized=true}
+ new MutationObserver(sync).observe(page,{attributes:true,attributeFilter:['class']});document.addEventListener('visibilitychange',()=>{visible=!document.hidden;if(active&&visible)start();else cancelAnimationFrame(raf)});sync();
 })();
 </script>
 </body></html>
