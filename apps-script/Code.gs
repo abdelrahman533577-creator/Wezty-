@@ -1,0 +1,412 @@
+/**
+ * WEZTY — إشعارات FCM عبر Google Apps Script (مجاني، بدون Cloud Functions)
+ * ==========================================================================
+ * مشروع Firebase: zozo-41d24
+ * التطبيق: WEZTY — تطبيق خاص لشخصين فقط (Admin + Viewer).
+ *
+ * كيف يعمل:
+ *  1. التطبيق (Android فقط) يسجّل توكن FCM لكل حساب في
+ *     Firestore: wezty_push_tokens/{uid} — راجع setupWeztyPush() في index.html
+ *     وقاعدة firestore.rules الخاصة بهذه المجموعة.
+ *  2. هذا السكربت يعمل كل دقيقة (Time-driven trigger) ويفحص Firestore
+ *     عبر REST API باستخدام ScriptApp.getOAuthToken() — لا يوجد أي
+ *     Service Account JSON هنا، ولا يُخزَّن أي مفتاح في الكود.
+ *  3. عند حدث جديد يرسل إشعار FCM HTTP v1 إلى الطرف الآخر فقط:
+ *     - رسالة جديدة في الشات الخاص (private_messages)
+ *     - تغيير الرسالة اليومية (wezty_admin/content) أو دخول يوم جديد
+ *     - جولة جديدة أو إجابة جديدة في لعبة "اعرفيني أكتر"
+ *       (shared_games/zozo_know_game)
+ *  4. منع التكرار يتم عبر PropertiesService (Script Properties):
+ *     آخر رسالة شات شوهدت، وآخر hash للرسائل اليومية، وآخر حالة للعبة.
+ *
+ * التثبيت والاختبار: راجع apps-script/README_AR.md في نفس المجلد.
+ * لا تشغّل نسختين من هذا السكربت (ولا Trigger مكرر) وإلا وصلت
+ * الإشعارات مرتين.
+ */
+
+var PROJECT_ID = 'zozo-41d24';
+var ADMIN_UID = 'DmbbqyG9t2SauNcV2v9LJGFXvYE3';
+var VIEWER_UID = 'eKw6zaBwDXP5g6wMyhbhoUBXf2D2';
+var ADMIN_NAME = 'عبدالرحمن';
+var VIEWER_NAME = 'وزتي';
+
+// بداية عدّاد الرسائل اليومية في التطبيق (new Date(2026, 9, 16) في index.html).
+var DAILY_START = new Date(2026, 9, 16);
+var FIRESTORE_BASE = 'https://firestore.googleapis.com/v1/projects/' + PROJECT_ID + '/databases/(default)/documents';
+var FCM_URL = 'https://fcm.googleapis.com/v1/projects/' + PROJECT_ID + '/messages:send';
+var CHANNEL_ID = 'wezty_updates';
+
+function otherUid(uid) {
+  return uid === ADMIN_UID ? VIEWER_UID : ADMIN_UID;
+}
+
+function displayName(uid) {
+  return uid === ADMIN_UID ? ADMIN_NAME : VIEWER_NAME;
+}
+
+function props() {
+  return PropertiesService.getScriptProperties();
+}
+
+function getProp(key, fallback) {
+  var v = props().getProperty(key);
+  return v === null || v === undefined ? fallback : v;
+}
+
+function setProp(key, value) {
+  props().setProperty(key, value);
+}
+
+/** طلب HTTP موحّد إلى Google APIs بتوكن صاحب السكربت. */
+function googleFetch(url, method, payload) {
+  var options = {
+    method: method,
+    muteHttpExceptions: true,
+    headers: {
+      Authorization: 'Bearer ' + ScriptApp.getOAuthToken(),
+      'Content-Type': 'application/json'
+    }
+  };
+  if (payload) options.payload = JSON.stringify(payload);
+  var res = UrlFetchApp.fetch(url, options);
+  return { code: res.getResponseCode(), body: res.getContentText() };
+}
+
+function parseJson(text) {
+  try { return JSON.parse(text); } catch (e) { return null; }
+}
+
+/** فكّ قيمة Firestore REST (stringValue / timestampValue / integerValue / arrayValue / mapValue / booleanValue). */
+function fsValue(v) {
+  if (!v || typeof v !== 'object') return null;
+  if ('stringValue' in v) return v.stringValue;
+  if ('integerValue' in v) return parseInt(v.integerValue, 10);
+  if ('doubleValue' in v) return Number(v.doubleValue);
+  if ('booleanValue' in v) return v.booleanValue === true;
+  if ('timestampValue' in v) return v.timestampValue;
+  if ('nullValue' in v) return null;
+  if ('arrayValue' in v) {
+    var out = [];
+    (v.arrayValue.values || []).forEach(function (item) { out.push(fsValue(item)); });
+    return out;
+  }
+  if ('mapValue' in v) return fsFields(v.mapValue.fields || {});
+  return null;
+}
+
+function fsFields(fields) {
+  var out = {};
+  Object.keys(fields || {}).forEach(function (k) { out[k] = fsValue(fields[k]); });
+  return out;
+}
+
+/** قراءة مستند Firestore واحد. ترجع كائن الحقول أو null لو غير موجود. */
+function getDocument(path) {
+  var res = googleFetch(FIRESTORE_BASE + '/' + path, 'get');
+  if (res.code === 404) return null;
+  if (res.code !== 200) {
+    Logger.log('Firestore GET ' + path + ' failed: ' + res.code + ' ' + res.body);
+    return null;
+  }
+  var doc = parseJson(res.body);
+  if (!doc || !doc.fields) return {};
+  return fsFields(doc.fields);
+}
+
+/** قراءة توكن FCM لحساب معيّن. لا تطبع التوكن أبداً في السجلات. */
+function getToken(uid) {
+  var doc = getDocument('wezty_push_tokens/' + uid);
+  if (!doc || typeof doc.token !== 'string' || !doc.token) {
+    Logger.log('No FCM token for uid ' + uid + ' — افتح التطبيق على جهازه واسمح بالإشعارات، ثم تأكد من مستند wezty_push_tokens/' + uid);
+    return null;
+  }
+  return doc.token;
+}
+
+/** إرسال إشعار FCM واحد. data بدون أي بيانات حساسة. */
+function sendFcm(token, title, body, data) {
+  var payload = {
+    message: {
+      token: token,
+      notification: { title: title, body: body },
+      data: data || {},
+      android: {
+        priority: 'high',
+        notification: { channelId: CHANNEL_ID, sound: 'default' }
+      }
+    }
+  };
+  var res = googleFetch(FCM_URL, 'post', payload);
+  if (res.code === 200 || res.code === 201) {
+    Logger.log('FCM sent: ' + title);
+    return true;
+  }
+  Logger.log('FCM send failed: ' + res.code + ' ' + res.body);
+  return false;
+}
+
+function snippet(text, maxLen) {
+  var t = String(text || '').replace(/\s+/g, ' ').trim();
+  if (t.length > maxLen) t = t.substring(0, maxLen - 1) + '…';
+  return t;
+}
+
+function sha256Hex(text) {
+  var digest = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, text, Utilities.Charset.UTF_8);
+  return digest.map(function (b) {
+    var v = (b < 0 ? b + 256 : b).toString(16);
+    return v.length === 1 ? '0' + v : v;
+  }).join('');
+}
+
+function cairoDateString(date) {
+  return Utilities.formatDate(date, 'Africa/Cairo', 'yyyy-MM-dd');
+}
+
+function daysSince(date, start) {
+  var utcDay = function (d) {
+    return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000);
+  };
+  return utcDay(date) - utcDay(start);
+}
+
+/* ------------------------------------------------------------------ */
+/* 1) الشات الخاص: private_messages                                     */
+/* ------------------------------------------------------------------ */
+
+function checkPrivateMessages() {
+  var res = googleFetch(
+    FIRESTORE_BASE + '/private_messages?pageSize=25&orderBy=' + encodeURIComponent('createdAt desc'),
+    'get'
+  );
+  if (res.code !== 200) {
+    Logger.log('List private_messages failed: ' + res.code + ' ' + res.body);
+    return;
+  }
+  var list = parseJson(res.body);
+  var docs = (list && list.documents) || [];
+  if (!docs.length) return;
+
+  // أول تشغيل: لا نرسل عن رسائل قديمة، نبدأ المراقبة من أحدث رسالة فقط.
+  var watermark = getProp('wezty_last_private_created_at', '');
+  var notified = [];
+  try { notified = JSON.parse(getProp('wezty_notified_private_ids', '[]')); } catch (e) { notified = []; }
+
+  var parsed = docs.map(function (d) {
+    var fields = fsFields(d.fields || {});
+    var id = String(d.name || '').split('/').pop();
+    return { id: id, senderUid: fields.senderUid, text: fields.text, createdAt: fields.createdAt || '' };
+  }).filter(function (m) { return m.id && m.senderUid && m.text; });
+
+  parsed.sort(function (a, b) { return String(a.createdAt).localeCompare(String(b.createdAt)); });
+
+  if (!watermark) {
+    var latest = parsed[parsed.length - 1];
+    setProp('wezty_last_private_created_at', latest.createdAt);
+    setProp('wezty_notified_private_ids', JSON.stringify(parsed.map(function (m) { return m.id; }).slice(-50)));
+    Logger.log('Private chat: first run, baseline set at ' + latest.createdAt + ', no old messages notified.');
+    return;
+  }
+
+  var maxSeen = watermark;
+  var changed = false;
+  parsed.forEach(function (m) {
+    if (String(m.createdAt) <= watermark) return;
+    if (notified.indexOf(m.id) !== -1) return;
+    var recipient = otherUid(m.senderUid);
+    var token = getToken(recipient);
+    var senderName = displayName(m.senderUid);
+    var ok = false;
+    if (token) {
+      ok = sendFcm(token, 'رسالة جديدة من ' + senderName + ' 💌', snippet(m.text, 120), {
+        type: 'private_message',
+        messageId: m.id,
+        senderUid: m.senderUid
+      });
+    }
+    if (ok || !token) {
+      // لو لا يوجد توكن لا نعلّم الرسالة كمُبلَّغ عنها، لنعيد المحاولة
+      // في الدقيقة التالية بعد أن يفتح الطرف الآخر التطبيق.
+      if (ok) {
+        notified.push(m.id);
+        changed = true;
+      }
+    }
+    if (String(m.createdAt) > maxSeen) maxSeen = String(m.createdAt);
+  });
+
+  if (changed) {
+    setProp('wezty_last_private_created_at', maxSeen);
+    setProp('wezty_notified_private_ids', JSON.stringify(notified.slice(-50)));
+  } else if (String(maxSeen) > watermark) {
+    // رسائل شوهدت لكن لم يُرسل لها إشعار (لا توكن): لا نتقدم بالـ watermark.
+    Logger.log('Private chat: new messages found but recipient has no FCM token yet.');
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* 2) الرسالة اليومية: wezty_admin/content                             */
+/* ------------------------------------------------------------------ */
+
+function checkDailyMessage() {
+  var content = getDocument('wezty_admin/content');
+  if (!content || !Array.isArray(content.messages) || !content.messages.length) {
+    Logger.log('Daily message: wezty_admin/content has no messages array.');
+    return;
+  }
+  var messages = content.messages;
+  var today = new Date();
+  var dateKey = cairoDateString(today);
+  var cairoToday = new Date(Utilities.formatDate(today, 'Africa/Cairo', 'yyyy-MM-dd') + 'T12:00:00');
+  var index = Math.max(0, daysSince(cairoToday, DAILY_START)) % messages.length;
+  var todaysMessage = messages[index];
+  var hash = sha256Hex(JSON.stringify(messages));
+
+  var storedHash = getProp('wezty_daily_hash', '');
+  var storedDate = getProp('wezty_daily_date', '');
+  var storedIndex = getProp('wezty_daily_index', '');
+
+  if (!storedHash) {
+    // أول تشغيل: ثبّت الحالة الحالية بدون إشعار عن رسائل قديمة.
+    setProp('wezty_daily_hash', hash);
+    setProp('wezty_daily_date', dateKey);
+    setProp('wezty_daily_index', String(index));
+    Logger.log('Daily message: first run, baseline set for ' + dateKey + ' (message ' + (index + 1) + '/' + messages.length + ').');
+    return;
+  }
+
+  var hashChanged = hash !== storedHash;
+  var dayChanged = dateKey !== storedDate;
+  if (!hashChanged && !dayChanged) return;
+
+  // أُرسل إشعار واحد فقط حتى لو تغيّر الـ hash واليوم معاً.
+  var reason = hashChanged ? 'تغيّرت قائمة الرسائل' : 'رسالة يوم جديد';
+  var token = getToken(VIEWER_UID);
+  if (!token) return; // الحالة لا تتقدم، لنعيد المحاولة في الدقيقة التالية.
+  var ok = sendFcm(
+    token,
+    'رسالة النهارده 💗',
+    'رسالة رقم ' + (index + 1) + ' من ' + messages.length + ': ' + snippet(todaysMessage, 100),
+    { type: 'daily_message', date: dateKey, index: String(index), reason: hashChanged ? 'messages_changed' : 'new_day' }
+  );
+  if (ok) {
+    setProp('wezty_daily_hash', hash);
+    setProp('wezty_daily_date', dateKey);
+    setProp('wezty_daily_index', String(index));
+    Logger.log('Daily message notified (' + reason + ') for ' + dateKey + '.');
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* 3) لعبة "اعرفيني أكتر": shared_games/zozo_know_game                */
+/* ------------------------------------------------------------------ */
+
+function checkKnowGame() {
+  var game = getDocument('shared_games/zozo_know_game');
+  if (!game || !game.status) return;
+
+  var answers = Array.isArray(game.answers) ? game.answers : [];
+  var state = {
+    status: game.status,
+    turn: typeof game.turn === 'number' ? game.turn : 0,
+    answersCount: answers.length,
+    updatedAt: game.updatedAt || ''
+  };
+  var storedRaw = getProp('wezty_game_state', '');
+  if (!storedRaw) {
+    // أول تشغيل: ثبّت الحالة الحالية بدون إشعار عن جولة قديمة.
+    setProp('wezty_game_state', JSON.stringify(state));
+    Logger.log('Know game: first run, baseline set: ' + JSON.stringify(state));
+    return;
+  }
+  var prev = {};
+  try { prev = JSON.parse(storedRaw); } catch (e) { prev = {}; }
+  if (prev.status === state.status && prev.turn === state.turn && prev.answersCount === state.answersCount) return;
+
+  var recipient = null;
+  var title = 'اعرفيني أكتر 🧩';
+  var body = '';
+
+  var isNewRound = state.status === 'active' && state.turn === 0 && state.answersCount === 0 &&
+    (prev.status !== 'active' || prev.answersCount > 0);
+  if (isNewRound) {
+    // الدور الأول دائماً للطرف الآخر ("her" = Viewer) حسب التطبيق.
+    recipient = VIEWER_UID;
+    body = 'جولة جديدة بدأت — دورك تجاوبي أول سؤال 💗';
+  } else if (state.answersCount > (prev.answersCount || 0)) {
+    var last = answers[answers.length - 1] || {};
+    var lastUid = last.who === 'عبدالرحمن' ? ADMIN_UID : VIEWER_UID;
+    recipient = otherUid(lastUid);
+    if (state.status === 'done') {
+      body = displayName(lastUid) + ' جاوب وخلّصت الجولة! شوفوا إجابات بعض 🎉';
+    } else {
+      body = displayName(lastUid) + ' جاوب — دورك دلوقتي 💗';
+    }
+  } else {
+    // تغيير آخر (مثلاً بدء جولة بعد انتهاء السابقة بدون إجابات جديدة):
+    // حدّث الحالة فقط بدون إشعار.
+    setProp('wezty_game_state', JSON.stringify(state));
+    return;
+  }
+
+  if (!recipient) return;
+  var token = getToken(recipient);
+  if (!token) return; // الحالة لا تتقدم، لنعيد المحاولة في الدقيقة التالية.
+  var ok = sendFcm(token, title, body, {
+    type: 'know_game',
+    status: state.status,
+    turn: String(state.turn),
+    answersCount: String(state.answersCount)
+  });
+  if (ok) setProp('wezty_game_state', JSON.stringify(state));
+}
+
+/* ------------------------------------------------------------------ */
+/* نقطة الدخول + أدوات يدوية                                           */
+/* ------------------------------------------------------------------ */
+
+/** تُستدعى كل دقيقة من الـ Trigger. كل فحص معزول عن الآخر. */
+function checkWeztyNotifications() {
+  try { checkPrivateMessages(); } catch (e) { Logger.log('checkPrivateMessages error: ' + e); }
+  try { checkDailyMessage(); } catch (e) { Logger.log('checkDailyMessage error: ' + e); }
+  try { checkKnowGame(); } catch (e) { Logger.log('checkKnowGame error: ' + e); }
+}
+
+/** إرسال إشعار تجريبي إلى Viewer. شغّلها يدوياً من محرر Apps Script. */
+function sendTestNotification() {
+  sendTestNotificationTo(VIEWER_UID);
+}
+
+/** إرسال إشعار تجريبي إلى Admin. شغّلها يدوياً من محرر Apps Script. */
+function sendTestNotificationToAdmin() {
+  sendTestNotificationTo(ADMIN_UID);
+}
+
+function sendTestNotificationTo(uid) {
+  var token = getToken(uid);
+  if (!token) {
+    Logger.log('Test: no token for ' + uid);
+    return;
+  }
+  var ok = sendFcm(token, 'WEZTY — اختبار الإشعارات 💗', 'لو وصلتك دي، الإشعارات شغالة.', { type: 'test' });
+  Logger.log('Test notification to ' + uid + ': ' + (ok ? 'sent' : 'failed'));
+}
+
+/**
+ * إنشاء Trigger كل دقيقة (بديل لإنشائه من واجهة Triggers).
+ * شغّلها مرة واحدة فقط؛ تحذف أي Trigger سابق لنفس الدالة أولاً.
+ */
+function createMinuteTrigger() {
+  ScriptApp.getProjectTriggers().forEach(function (t) {
+    if (t.getHandlerFunction() === 'checkWeztyNotifications') ScriptApp.deleteTrigger(t);
+  });
+  ScriptApp.newTrigger('checkWeztyNotifications').timeBased().everyMinutes(1).create();
+  Logger.log('Minute trigger created for checkWeztyNotifications.');
+}
+
+/** مسح حالة منع التكرار (للاختبار فقط). بعدها ستُعامل الرسائل الحالية كقديمة ولن يُرسل عنها. */
+function resetWeztyState() {
+  ['wezty_last_private_created_at', 'wezty_notified_private_ids', 'wezty_daily_hash', 'wezty_daily_date', 'wezty_daily_index', 'wezty_game_state']
+    .forEach(function (k) { props().deleteProperty(k); });
+  Logger.log('WEZTY dedupe state cleared.');
+}

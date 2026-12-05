@@ -569,15 +569,21 @@ const firebaseConfig={apiKey:"AIzaSyD4I4NviTS4pNo5hxksiGDr-2SiOVaj4AI",authDomai
 // Native Android push registration (the web version safely skips this block).
 let weztyPushListenersReady=false;
 async function setupWeztyPush(user){
+ // Hardened 2026-12-05: push setup must NEVER block login or throw uncaught.
+ // The caller does not await this function, and every step below is guarded.
+ // A slow or unreachable CDN import used to hang this setup; it now races
+ // against a 5s timeout and gives up quietly instead of stalling the app.
  try{
   if(!window.Capacitor?.isNativePlatform?.()||!user||![WEZTY_ADMIN_UID,WEZTY_VIEWER_UID].includes(user.uid))return;
-  const {PushNotifications:nativePush}=await import("https://cdn.jsdelivr.net/npm/@capacitor/push-notifications@7.0.2/dist/esm/index.js");
+  const pushImport=import("https://cdn.jsdelivr.net/npm/@capacitor/push-notifications@7.0.2/dist/esm/index.js");
+  const importTimeout=new Promise((_,reject)=>setTimeout(()=>reject(new Error('WEZTY push import timed out after 5s')),5000));
+  const {PushNotifications:nativePush}=await Promise.race([pushImport,importTimeout]);
   if(!weztyPushListenersReady){
    weztyPushListenersReady=true;
    await nativePush.addListener('registration',async tokenEvent=>{
     const activeUser=auth.currentUser;
     if(!activeUser||![WEZTY_ADMIN_UID,WEZTY_VIEWER_UID].includes(activeUser.uid))return;
-    try{await setDoc(doc(db,'wezty_push_tokens',activeUser.uid),{token:tokenEvent.value,uid:activeUser.uid,platform:'android',updatedAt:serverTimestamp()},{merge:true});}
+    try{await setDoc(doc(db,'wezty_push_tokens',activeUser.uid),{token:tokenEvent.value,uid:activeUser.uid,platform:'android',updatedAt:serverTimestamp()},{merge:true});console.info('WEZTY push token saved');}
     catch(error){console.error('WEZTY push token save failed:',error);}
    });
    await nativePush.addListener('registrationError',error=>console.error('WEZTY push registration failed:',error));
