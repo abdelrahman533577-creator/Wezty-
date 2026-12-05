@@ -563,39 +563,93 @@ body::before{content:none!important;}
   </div>
  </main>
 </section>
-<section class="page-section" id="secretPage"><main class="coming-page"><div class="coming-badge">🔐 Private corner</div><h2 class="coming-title" id="secretPageTitle">Secret Zone</h2><p class="coming-subtitle" id="secretPageBody">مساحة صغيرة خاصة بيكم ❤️</p></main></section><section class="page-section" id="comingPage"><main class="private-chat"><div class="coming-badge">💌 Private messages</div><h2 class="coming-title">Messages</h2><p class="coming-subtitle">أي رسالة تبعتها هتظهر عند الطرف التاني مباشرة ❤️</p><div id="privateChatStatus" class="chat-status">جاري الاتصال...</div><div id="privateChatMessages" class="private-chat-messages" aria-live="polite"></div><form id="privateChatForm" class="private-chat-form"><textarea id="privateChatInput" maxlength="2000" rows="2" placeholder="اكتب رسالتك هنا..." required></textarea><button id="privateChatSend" class="game-action" type="submit">إرسال 💌</button></form></main></section><nav class="bottom-nav" aria-label="التنقل بين أقسام الموقع"><button class="nav-btn active" type="button" data-page="messagesPage"><span class="nav-icon">💌</span><span>Chat</span></button><button class="nav-btn" type="button" data-page="wheelPage"><span class="nav-icon">🎡</span><span>Wheel</span></button><button class="nav-btn" type="button" data-page="gamePage"><span class="nav-icon">🧩</span><span>Know Me</span></button><button class="nav-btn" type="button" data-page="memoriesPage"><span class="nav-icon">💗</span><span>Memories</span></button><button class="nav-btn" type="button" data-page="comingPage"><span class="nav-icon">💌</span><span>Our Message</span></button><button class="nav-btn" type="button" data-page="mysteryPage"><span class="nav-icon">🎮</span><span>Games</span></button><button class="nav-btn" type="button" data-page="secretPage"><span class="nav-icon">🔐</span><span>Secret</span></button></nav><div class="touch-surprise" id="touchSurprise"><div class="surprise-box"><div class="big-heart">💗</div><p>عارفة يا وزتي؟ 🥹<br>كل لمسة منك هنا بتفكرني<br>قد إيه إنتي مميزة عندي ❤️</p><button class="surprise-close" id="closeSurprise">بحبك يا وزة 💕</button></div></div><script type="module">
+<section class="page-section" id="secretPage"><main class="coming-page"><div class="coming-badge">🔐 Private corner</div><h2 class="coming-title" id="secretPageTitle">Secret Zone</h2><p class="coming-subtitle" id="secretPageBody">مساحة صغيرة خاصة بيكم ❤️</p></main></section><section class="page-section" id="comingPage"><main class="private-chat"><div class="coming-badge">💌 Private messages</div><h2 class="coming-title">Messages</h2><p class="coming-subtitle">أي رسالة تبعتها هتظهر عند الطرف التاني مباشرة ❤️</p><div id="privateChatStatus" class="chat-status">جاري الاتصال...</div><div id="weztyPushStatus" class="chat-status">الإشعارات: جاري التحقق...</div><button id="weztyPushRetry" class="game-action" type="button" style="margin:4px 0 8px;padding:6px 10px;font-size:12px">إعادة تسجيل الإشعارات 🔔</button><div id="privateChatMessages" class="private-chat-messages" aria-live="polite"></div><form id="privateChatForm" class="private-chat-form"><textarea id="privateChatInput" maxlength="2000" rows="2" placeholder="اكتب رسالتك هنا..." required></textarea><button id="privateChatSend" class="game-action" type="submit">إرسال 💌</button></form></main></section><nav class="bottom-nav" aria-label="التنقل بين أقسام الموقع"><button class="nav-btn active" type="button" data-page="messagesPage"><span class="nav-icon">💌</span><span>Chat</span></button><button class="nav-btn" type="button" data-page="wheelPage"><span class="nav-icon">🎡</span><span>Wheel</span></button><button class="nav-btn" type="button" data-page="gamePage"><span class="nav-icon">🧩</span><span>Know Me</span></button><button class="nav-btn" type="button" data-page="memoriesPage"><span class="nav-icon">💗</span><span>Memories</span></button><button class="nav-btn" type="button" data-page="comingPage"><span class="nav-icon">💌</span><span>Our Message</span></button><button class="nav-btn" type="button" data-page="mysteryPage"><span class="nav-icon">🎮</span><span>Games</span></button><button class="nav-btn" type="button" data-page="secretPage"><span class="nav-icon">🔐</span><span>Secret</span></button></nav><div class="touch-surprise" id="touchSurprise"><div class="surprise-box"><div class="big-heart">💗</div><p>عارفة يا وزتي؟ 🥹<br>كل لمسة منك هنا بتفكرني<br>قد إيه إنتي مميزة عندي ❤️</p><button class="surprise-close" id="closeSurprise">بحبك يا وزة 💕</button></div></div><script type="module">
 import{initializeApp}from"https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";import{getFirestore,doc,setDoc,getDoc,serverTimestamp,onSnapshot,runTransaction,collection,addDoc,query,orderBy}from"https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";import{getAuth,signInWithEmailAndPassword,onAuthStateChanged,signOut}from"https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
 const firebaseConfig={apiKey:"AIzaSyD4I4NviTS4pNo5hxksiGDr-2SiOVaj4AI",authDomain:"zozo-41d24.firebaseapp.com",projectId:"zozo-41d24",storageBucket:"zozo-41d24.firebasestorage.app",messagingSenderId:"872003176089",appId:"1:872003176089:web:c9d522e470d6e7124b5a08",measurementId:"G-HZRTXWPJSX"};const app=initializeApp(firebaseConfig),db=getFirestore(app),auth=getAuth(app);
 // Native Android push registration (the web version safely skips this block).
 let weztyPushListenersReady=false;
+let weztyPushLastPermission='';
+function weztyPushShortError(error){try{return String(error&&error.message?error.message:error||'').slice(0,200);}catch(e){return 'unknown error';}}
+function weztyPushSetStatus(text){try{const el=document.getElementById('weztyPushStatus');if(el)el.textContent=text;}catch(e){}}
+function weztyPushWriteDebug(uid,fields){try{if(!uid)return;setDoc(doc(db,'wezty_push_debug',uid),Object.assign({uid:uid,platform:'android',updatedAt:serverTimestamp()},fields),{merge:true}).catch(function(err){console.error('WEZTY push debug save failed:',err);});}catch(e){console.error('WEZTY push debug save failed:',e);}}
 async function setupWeztyPush(user){
- // Hardened 2026-12-05: push setup must NEVER block login or throw uncaught.
- // The caller does not await this function, and every step below is guarded.
- // A slow or unreachable CDN import used to hang this setup; it now races
- // against a 5s timeout and gives up quietly instead of stalling the app.
+ // Fixed 2026-12-05: the app never asked for notification permission, even
+ // though permission was granted in Android Settings. That means setup
+ // very likely never reached the permission/register step, or register()
+ // failed silently. The old code only loaded the push plugin from a CDN
+ // (jsdelivr) and logged failures to the device console only, so the
+ // failure was invisible. Now: (1) try the plugin already registered in
+ // the native Capacitor bridge first (window.Capacitor.Plugins), CDN only
+ // as a fallback; (2) record every step in Firestore
+ // wezty_push_debug/{uid} and in a visible on-screen status line, so the
+ // exact stopping point can be seen without a device console.
+ // Push setup must NEVER block login or throw uncaught: the caller does
+ // not await this function, and every step below is guarded.
+ if(!user||![WEZTY_ADMIN_UID,WEZTY_VIEWER_UID].includes(user.uid))return;
+ if(!window.Capacitor?.isNativePlatform?.()){
+  weztyPushSetStatus('الإشعارات: نسخة الويب — الإشعارات تعمل في التطبيق فقط');
+  weztyPushWriteDebug(user.uid,{status:'web_skipped',error:'not a native platform',permission:'',source:'none',registerCalled:false,registrationFired:false});
+  return;
+ }
+ weztyPushSetStatus('الإشعارات: جاري التسجيل...');
+ let nativePush=null,source='none';
  try{
-  if(!window.Capacitor?.isNativePlatform?.()||!user||![WEZTY_ADMIN_UID,WEZTY_VIEWER_UID].includes(user.uid))return;
-  const pushImport=import("https://cdn.jsdelivr.net/npm/@capacitor/push-notifications@7.0.2/dist/esm/index.js");
-  const importTimeout=new Promise((_,reject)=>setTimeout(()=>reject(new Error('WEZTY push import timed out after 5s')),5000));
-  const {PushNotifications:nativePush}=await Promise.race([pushImport,importTimeout]);
+  const pluginsPush=window.Capacitor?.Plugins?.PushNotifications;
+  if(pluginsPush){
+   nativePush=pluginsPush;source='plugins';
+  }else{
+   const pushImport=import("https://cdn.jsdelivr.net/npm/@capacitor/push-notifications@7.0.2/dist/esm/index.js");
+   const importTimeout=new Promise((_,reject)=>setTimeout(()=>reject(new Error('WEZTY push import timed out after 5s')),5000));
+   const mod=await Promise.race([pushImport,importTimeout]);
+   nativePush=mod.PushNotifications;source='cdn';
+  }
+  if(!nativePush)throw new Error('PushNotifications plugin not available (no native plugin, CDN fallback empty)');
   if(!weztyPushListenersReady){
    weztyPushListenersReady=true;
    await nativePush.addListener('registration',async tokenEvent=>{
     const activeUser=auth.currentUser;
     if(!activeUser||![WEZTY_ADMIN_UID,WEZTY_VIEWER_UID].includes(activeUser.uid))return;
-    try{await setDoc(doc(db,'wezty_push_tokens',activeUser.uid),{token:tokenEvent.value,uid:activeUser.uid,platform:'android',updatedAt:serverTimestamp()},{merge:true});console.info('WEZTY push token saved');}
-    catch(error){console.error('WEZTY push token save failed:',error);}
+    try{
+     await setDoc(doc(db,'wezty_push_tokens',activeUser.uid),{token:tokenEvent.value,uid:activeUser.uid,platform:'android',updatedAt:serverTimestamp()},{merge:true});
+     console.info('WEZTY push token saved');
+     weztyPushSetStatus('الإشعارات: مسجلة ✅');
+     weztyPushWriteDebug(activeUser.uid,{status:'token_saved',error:'',permission:weztyPushLastPermission,source:source,registerCalled:true,registrationFired:true});
+    }catch(error){
+     console.error('WEZTY push token save failed:',error);
+     weztyPushSetStatus('الإشعارات: التوكن لم يُحفظ — '+weztyPushShortError(error));
+     weztyPushWriteDebug(activeUser.uid,{status:'token_save_failed',error:weztyPushShortError(error),permission:weztyPushLastPermission,source:source,registerCalled:true,registrationFired:true});
+    }
    });
-   await nativePush.addListener('registrationError',error=>console.error('WEZTY push registration failed:',error));
+   await nativePush.addListener('registrationError',error=>{
+    console.error('WEZTY push registration failed:',error);
+    const activeUser=auth.currentUser;if(!activeUser)return;
+    weztyPushSetStatus('الإشعارات: فشل التسجيل — '+weztyPushShortError(error));
+    weztyPushWriteDebug(activeUser.uid,{status:'registration_error',error:weztyPushShortError(error),permission:weztyPushLastPermission,source:source,registerCalled:true,registrationFired:false});
+   });
    await nativePush.addListener('pushNotificationReceived',notification=>console.info('WEZTY notification received:',notification));
    await nativePush.addListener('pushNotificationActionPerformed',action=>console.info('WEZTY notification opened:',action));
   }
   try{await nativePush.createChannel({id:'wezty_updates',name:'WEZTY Updates',description:'WEZTY messages and game updates',importance:5,visibility:1});}catch(channelError){console.warn('WEZTY notification channel:',channelError)}
   let permission=await nativePush.checkPermissions();
+  weztyPushLastPermission=permission.receive||'';
   if(permission.receive!=='granted')permission=await nativePush.requestPermissions();
-  if(permission.receive==='granted')await nativePush.register();
- }catch(error){console.error('WEZTY push setup:',error);}
+  weztyPushLastPermission=permission.receive||'';
+  if(permission.receive!=='granted'){
+   weztyPushSetStatus('الإشعارات: الإذن غير ممنوح — فعّله من إعدادات التطبيق');
+   weztyPushWriteDebug(user.uid,{status:'permission_denied',error:'permission.receive='+weztyPushLastPermission,permission:weztyPushLastPermission,source:source,registerCalled:false,registrationFired:false});
+   return;
+  }
+  weztyPushWriteDebug(user.uid,{status:'register_called',error:'',permission:weztyPushLastPermission,source:source,registerCalled:true,registrationFired:false});
+  weztyPushSetStatus('الإشعارات: تم طلب التسجيل، بانتظار التوكن...');
+  await nativePush.register();
+ }catch(error){
+  console.error('WEZTY push setup:',error);
+  const step=source==='none'?'import_failed':'register_failed';
+  weztyPushSetStatus('الإشعارات: تعذّر التسجيل — '+weztyPushShortError(error));
+  weztyPushWriteDebug(user.uid,{status:step,error:weztyPushShortError(error),permission:weztyPushLastPermission,source:source,registerCalled:source!=='none',registrationFired:false});
+ }
 }
+try{document.getElementById('weztyPushRetry')?.addEventListener('click',function(){if(auth.currentUser)setupWeztyPush(auth.currentUser);});}catch(e){}
 
 const messages=[
 `يا وزتي يا حتة من قلبي ❤️
