@@ -114,5 +114,20 @@ service cloud.firestore {
       allow read, create, update: if isAllowedUser();
       allow delete: if false;
     }
+
+    // توكنات إشعارات FCM: كل حساب يقرأ ويكتب مستند التوكن الخاص به فقط.
+    // بدون هذه القاعدة كان حفظ التوكن من setupWeztyPush() في index.html
+    // يترفض بقواعد Firestore، فلا يوجد توكن يُرسَل إليه أي إشعار.
+    // لا حذف، ولا وصول لتوكن الحساب الآخر.
+    match /wezty_push_tokens/{uid} {
+      allow read: if isAllowedUser() && request.auth.uid == uid;
+      allow create, update: if isAllowedUser()
+        && request.auth.uid == uid
+        && request.resource.data.uid == uid
+        && request.resource.data.token is string
+        && request.resource.data.token.size() > 0
+        && request.resource.data.token.size() <= 4096;
+      allow delete: if false;
+    }
   }
 }

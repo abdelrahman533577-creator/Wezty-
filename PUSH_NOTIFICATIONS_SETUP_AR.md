@@ -7,8 +7,17 @@
 - إعداد GitHub Actions لنسخ `google-services.json` إلى `android/app/` وتفعيل Google Services Gradle plugin أثناء البناء.
 - إبقاء نسخة الموقع في الجذر ونسخة التطبيق المحلية في `www/index.html` متطابقتين.
 
-## قرار معماري مهم
-تمت إزالة `server.url` من `capacitor.config.json` عمداً. التطبيق كان يفتح صفحة GitHub Pages خارج حزمة التطبيق؛ هذا يجعل توافر جسر Capacitor والإضافات الأصلية غير مضمون. الآن سيستخدم APK ملفات `www/` المرفقة داخله، بينما يظل موقع GitHub Pages متاحاً من ملف الجذر `index.html`. أي تحديث لاحق لواجهة APK يحتاج إعادة بناء APK.
+## قرار معماري مهم — تصحيح 2026-12-05
+الفقرة السابقة في هذا الملف كانت تقول إن `server.url` أُزيل عمداً،
+وهذا غير صحيح بالنسبة للملف الحالي: `capacitor.config.json` ما زال
+يحتوي على `server.url` إلى GitHub Pages، و الـ Workflow يتحقق منه.
+القرار الحالي: **يبقى `server.url` كما هو**، لأن التحديث الفوري
+أولوية — أي تعديل على `index.html` في GitHub يظهر في التطبيق
+فوراً بدون بناء APK جديد. تسجيل توكن الإشعارات يتم بعد تسجيل
+الدخول فقط عندما يكون جسر Capacitor متاحاً (`isNativePlatform`)،
+وإن لم يكن متاحاً يُتخطى التسجيل بهدوء دون منع الدخول.
+راجع `apps-script/README_AR.md` لطريقة الإشعارات الحالية
+(Apps Script كل دقيقة، بدون Cloud Functions).
 
 ## قبل التثبيت
 1. انشر قواعد `firestore.rules` في Firebase Console > Firestore Database > Rules بعد مراجعتها.
