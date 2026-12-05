@@ -30,8 +30,8 @@ var VIEWER_UID = 'eKw6zaBwDXP5g6wMyhbhoUBXf2D2';
 var ADMIN_NAME = 'عبدالرحمن';
 var VIEWER_NAME = 'وزتي';
 
-// بداية عدّاد الرسائل اليومية في التطبيق (new Date(2026, 9, 16) في index.html).
-var DAILY_START = new Date(2026, 9, 16);
+// بداية عدّاد الرسائل اليومية في التطبيق (new Date(2026, 11, 5) في index.html).
+var DAILY_START = new Date(2026, 11, 5);
 var FIRESTORE_BASE = 'https://firestore.googleapis.com/v1/projects/' + PROJECT_ID + '/databases/(default)/documents';
 var FCM_URL = 'https://fcm.googleapis.com/v1/projects/' + PROJECT_ID + '/messages:send';
 var CHANNEL_ID = 'wezty_updates';
