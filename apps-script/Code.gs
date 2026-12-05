@@ -16,6 +16,8 @@
  *     - تغيير الرسالة اليومية (wezty_admin/content) أو دخول يوم جديد
  *     - جولة جديدة أو إجابة جديدة في لعبة "اعرفيني أكتر"
  *       (shared_games/zozo_know_game)
+ *     - تسجيل قراءة رسالة النهارده (message_reads) — يُرسل للطرف
+ *       الآخر اسم القارئ ورقم الرسالة ووقت تسجيل القراءة بتوقيت القاهرة
  *  4. منع التكرار يتم عبر PropertiesService (Script Properties):
  *     آخر رسالة شات شوهدت، وآخر hash للرسائل اليومية، وآخر حالة للعبة.
  *
@@ -298,6 +300,66 @@ function checkDailyMessage() {
 }
 
 /* ------------------------------------------------------------------ */
+/* 2ب) تسجيل قراءة رسالة النهارده: message_reads                      */
+/* ------------------------------------------------------------------ */
+
+/** عند تسجيل أحد الطرفين قراءة رسالة النهارده، يُرسل للطرف الآخر
+ *  اسم القارئ ورقم الرسالة ووقت تسجيل القراءة بتوقيت القاهرة.
+ *  المستندات: message_reads/{yyyy-MM-dd}_her و {yyyy-MM-dd}_me
+ *  (person, messageNumber, read=true, updatedAt=serverTimestamp).
+ *  أول تشغيل يثبّت قراءات النهارده الحالية بدون إشعار عنها. */
+function checkReadReceipts() {
+  var dateKey = cairoDateString(new Date());
+  var persons = ['her', 'me'];
+  var storedRaw = getProp('wezty_read_notified', '');
+  var notified = [];
+  var isFirstRun = !storedRaw;
+  if (!isFirstRun) {
+    try { notified = JSON.parse(storedRaw); } catch (e) { notified = []; }
+  }
+  var changed = false;
+  persons.forEach(function (person) {
+    var docId = dateKey + '_' + person;
+    var readDoc = getDocument('message_reads/' + docId);
+    if (!readDoc || readDoc.read !== true) return;
+    if (notified.indexOf(docId) !== -1) return;
+    if (isFirstRun) {
+      // قراءة مسجلة قبل تفعيل هذه الميزة: ثبّتها بدون إشعار.
+      notified.push(docId);
+      changed = true;
+      Logger.log('Read receipt: first run, baselined ' + docId + ' without notification.');
+      return;
+    }
+    var readerUid = person === 'her' ? VIEWER_UID : ADMIN_UID;
+    var recipient = otherUid(readerUid);
+    var token = getToken(recipient);
+    if (!token) return; // لا نعلّمها كمُبلَّغ عنها، لنعيد المحاولة في الدقيقة التالية.
+    var readTime = '';
+    if (readDoc.updatedAt) {
+      try { readTime = Utilities.formatDate(new Date(readDoc.updatedAt), 'Africa/Cairo', 'h:mm a'); } catch (e) { readTime = ''; }
+    }
+    var msgNo = typeof readDoc.messageNumber === 'number' ? readDoc.messageNumber : '';
+    var body = displayName(readerUid) + ' سجّل قراءة رسالة النهارده' +
+      (msgNo ? ' (رقم ' + msgNo + ')' : '') +
+      (readTime ? ' الساعة ' + readTime : '') + ' \u2764\ufe0f';
+    var ok = sendFcm(token, 'قراءة رسالة النهارده \u2764\ufe0f', body, {
+      type: 'daily_read',
+      date: dateKey,
+      person: person,
+      readerUid: readerUid,
+      messageNumber: String(msgNo),
+      readTime: readTime
+    });
+    if (ok) {
+      notified.push(docId);
+      changed = true;
+      Logger.log('Read receipt notified: ' + docId + ' at ' + readTime + '.');
+    }
+  });
+  if (changed) setProp('wezty_read_notified', JSON.stringify(notified.slice(-100)));
+}
+
+/* ------------------------------------------------------------------ */
 /* 3) لعبة "اعرفيني أكتر": shared_games/zozo_know_game                */
 /* ------------------------------------------------------------------ */
 
@@ -369,6 +431,7 @@ function checkKnowGame() {
 function checkWeztyNotifications() {
   try { checkPrivateMessages(); } catch (e) { Logger.log('checkPrivateMessages error: ' + e); }
   try { checkDailyMessage(); } catch (e) { Logger.log('checkDailyMessage error: ' + e); }
+  try { checkReadReceipts(); } catch (e) { Logger.log('checkReadReceipts error: ' + e); }
   try { checkKnowGame(); } catch (e) { Logger.log('checkKnowGame error: ' + e); }
 }
 
@@ -406,7 +469,7 @@ function createMinuteTrigger() {
 
 /** مسح حالة منع التكرار (للاختبار فقط). بعدها ستُعامل الرسائل الحالية كقديمة ولن يُرسل عنها. */
 function resetWeztyState() {
-  ['wezty_last_private_created_at', 'wezty_notified_private_ids', 'wezty_daily_hash', 'wezty_daily_date', 'wezty_daily_index', 'wezty_game_state']
+  ['wezty_last_private_created_at', 'wezty_notified_private_ids', 'wezty_daily_hash', 'wezty_daily_date', 'wezty_daily_index', 'wezty_game_state', 'wezty_read_notified']
     .forEach(function (k) { props().deleteProperty(k); });
   Logger.log('WEZTY dedupe state cleared.');
 }
