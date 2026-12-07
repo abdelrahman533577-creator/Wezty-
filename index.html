@@ -582,9 +582,11 @@ async function setupWeztyPush(user){
  // very likely never reached the permission/register step, or register()
  // failed silently. The old code only loaded the push plugin from a CDN
  // (jsdelivr) and logged failures to the device console only, so the
- // failure was invisible. Now: (1) try the plugin already registered in
- // the native Capacitor bridge first (window.Capacitor.Plugins), CDN only
- // as a fallback; (2) record every step in Firestore
+ // failure was invisible. Now: (1) use the plugin registered in the
+ // native Capacitor bridge (window.Capacitor.Plugins) — there is
+ // deliberately no CDN fallback: the jsdelivr module is only the JS
+ // interface and still needs the native plugin, so it can never produce
+ // a token and only showed a cryptic fetch error; (2) record every step in Firestore
  // wezty_push_debug/{uid} and in a visible on-screen status line, so the
  // exact stopping point can be seen without a device console.
  // Push setup must NEVER block login or throw uncaught: the caller does
@@ -602,12 +604,14 @@ async function setupWeztyPush(user){
   if(pluginsPush){
    nativePush=pluginsPush;source='plugins';
   }else{
-   const pushImport=import("https://cdn.jsdelivr.net/npm/@capacitor/push-notifications@7.0.2/dist/esm/index.js");
-   const importTimeout=new Promise((_,reject)=>setTimeout(()=>reject(new Error('WEZTY push import timed out after 5s')),5000));
-   const mod=await Promise.race([pushImport,importTimeout]);
-   nativePush=mod.PushNotifications;source='cdn';
+   // No CDN fallback: the jsdelivr module is only the JS interface — it
+   // still needs the native plugin registered in the APK, so importing it
+   // can never produce a token. An APK without the plugin means the build
+   // predates the push plugin; say so plainly instead of a fetch error.
+   weztyPushSetStatus('الإشعارات: نسخة التطبيق دي مفيهاش بلاجن الإشعارات — نزّل أحدث نسخة من التطبيق 📱');
+   weztyPushWriteDebug(user.uid,{status:'no_native_plugin',error:'PushNotifications plugin not registered in this APK build',permission:'',source:'none',registerCalled:false,registrationFired:false});
+   return;
   }
-  if(!nativePush)throw new Error('PushNotifications plugin not available (no native plugin, CDN fallback empty)');
   if(!weztyPushListenersReady){
    weztyPushListenersReady=true;
    await nativePush.addListener('registration',async tokenEvent=>{
