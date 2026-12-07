@@ -11,9 +11,10 @@
  *  2. هذا السكربت يعمل كل دقيقة (Time-driven trigger) ويفحص Firestore
  *     عبر REST API باستخدام ScriptApp.getOAuthToken() — لا يوجد أي
  *     Service Account JSON هنا، ولا يُخزَّن أي مفتاح في الكود.
- *  3. عند حدث جديد يرسل إشعار FCM HTTP v1 إلى الطرف الآخر فقط:
+ *  3. عند حدث جديد يرسل إشعار FCM HTTP v1 إلى الطرف الآخر،
+ *     ما عدا الرسالة اليومية فتُرسل للطرفين:
  *     - رسالة جديدة في الشات الخاص (private_messages)
- *     - تغيير الرسالة اليومية (wezty_admin/content) أو دخول يوم جديد
+ *     - تغيير الرسالة اليومية (wezty_admin/content) أو دخول يوم جديد — للطرفين
  *     - جولة جديدة أو إجابة جديدة في لعبة "اعرفيني أكتر"
  *       (shared_games/zozo_know_game)
  *     - تسجيل قراءة رسالة النهارده (message_reads) — يُرسل للطرف
@@ -281,21 +282,36 @@ function checkDailyMessage() {
   var dayChanged = dateKey !== storedDate;
   if (!hashChanged && !dayChanged) return;
 
-  // أُرسل إشعار واحد فقط حتى لو تغيّر الـ hash واليوم معاً.
+  // أُرسل إشعار واحد فقط لكل طرف حتى لو تغيّر الـ hash واليوم معاً.
+  // رسالة الساعة 12 بتظهر للطرفين، مش للـ Viewer بس.
   var reason = hashChanged ? 'تغيّرت قائمة الرسائل' : 'رسالة يوم جديد';
-  var token = getToken(VIEWER_UID);
-  if (!token) return; // الحالة لا تتقدم، لنعيد المحاولة في الدقيقة التالية.
-  var ok = sendFcm(
-    token,
-    'رسالة النهارده 💗',
-    'رسالة رقم ' + (index + 1) + ' من ' + messages.length + ': ' + snippet(todaysMessage, 100),
-    { type: 'daily_message', date: dateKey, index: String(index), reason: hashChanged ? 'messages_changed' : 'new_day' }
-  );
-  if (ok) {
+  var notifyKey = dateKey + '|' + hash.substring(0, 12);
+  var recipients = [];
+  if (getProp('wezty_daily_notified_admin', '') !== notifyKey) recipients.push(ADMIN_UID);
+  if (getProp('wezty_daily_notified_viewer', '') !== notifyKey) recipients.push(VIEWER_UID);
+  var allOk = true;
+  recipients.forEach(function (uid) {
+    var token = getToken(uid);
+    if (!token) { allOk = false; return; }
+    var ok = sendFcm(
+      token,
+      'رسالة النهارده 💗',
+      'رسالة رقم ' + (index + 1) + ' من ' + messages.length + ': ' + snippet(todaysMessage, 100),
+      { type: 'daily_message', date: dateKey, index: String(index), reason: hashChanged ? 'messages_changed' : 'new_day' }
+    );
+    if (ok) {
+      setProp(uid === ADMIN_UID ? 'wezty_daily_notified_admin' : 'wezty_daily_notified_viewer', notifyKey);
+    } else {
+      allOk = false;
+    }
+  });
+  // الحالة الرئيسية تتقدم بس لما الطرفين يتبعتلهم (أو يكونوا اتبعتوا قبل كده)،
+  // ولو توكن طرف لسه مش موجود، هنعيد المحاولة في الدقيقة التالية من غير تكرار للي اتبعتله.
+  if (allOk && getProp('wezty_daily_notified_admin', '') === notifyKey && getProp('wezty_daily_notified_viewer', '') === notifyKey) {
     setProp('wezty_daily_hash', hash);
     setProp('wezty_daily_date', dateKey);
     setProp('wezty_daily_index', String(index));
-    Logger.log('Daily message notified (' + reason + ') for ' + dateKey + '.');
+    Logger.log('Daily message notified (' + reason + ') for ' + dateKey + ' to both.');
   }
 }
 
@@ -469,7 +485,7 @@ function createMinuteTrigger() {
 
 /** مسح حالة منع التكرار (للاختبار فقط). بعدها ستُعامل الرسائل الحالية كقديمة ولن يُرسل عنها. */
 function resetWeztyState() {
-  ['wezty_last_private_created_at', 'wezty_notified_private_ids', 'wezty_daily_hash', 'wezty_daily_date', 'wezty_daily_index', 'wezty_game_state', 'wezty_read_notified']
+  ['wezty_last_private_created_at', 'wezty_notified_private_ids', 'wezty_daily_hash', 'wezty_daily_date', 'wezty_daily_index', 'wezty_daily_notified_admin', 'wezty_daily_notified_viewer', 'wezty_game_state', 'wezty_read_notified']
     .forEach(function (k) { props().deleteProperty(k); });
   Logger.log('WEZTY dedupe state cleared.');
 }
