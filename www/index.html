@@ -810,14 +810,12 @@ document.getElementById("weztyLoginForm").addEventListener("submit",async e=>{
  if(loginButton){loginButton.disabled=true;loginButton.textContent="جاري الدخول...";}
  authError.textContent="جاري الاتصال بـ Firebase...";
  try{
-  const credential=await signInWithEmailAndPassword(auth,
-   document.getElementById("weztyEmail").value.trim(),
-   document.getElementById("weztyPassword").value);
+  const credential=await Promise.race([signInWithEmailAndPassword(auth,document.getElementById("weztyEmail").value.trim(),document.getElementById("weztyPassword").value),new Promise((_,reject)=>setTimeout(()=>reject(new Error("WEZTY sign-in timed out")),20000))]);
   console.info("WEZTY AUTH SUCCESS:",credential.user.uid);
   authError.textContent="تم قبول تسجيل الدخول. جاري فتح WEZTY...";
  }catch(err){
   console.error("WEZTY AUTH ERROR:",err);
-  authError.textContent="فشل تسجيل الدخول: "+(err.code||err.message||"خطأ غير معروف");
+  authError.textContent=err.message==="WEZTY sign-in timed out"?"الاتصال بـ Firebase بطيء جدًا — اتأكد من النت ودوس تسجيل الدخول تاني.":"فشل تسجيل الدخول: "+(err.code||err.message||"خطأ غير معروف");
   if(loginButton){loginButton.disabled=false;loginButton.textContent="تسجيل الدخول";}
  }
 });
