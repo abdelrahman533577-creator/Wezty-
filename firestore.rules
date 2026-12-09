@@ -38,6 +38,20 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
+    // سباق المذاكرة — تقدّم المحاضرات (مستند لكل محاضرة).
+    match /study_race_progress/{lectureId} {
+      allow read: if isAllowedUser();
+      allow create, update: if isAllowedUser()
+        && request.resource.data.keys().hasOnly(['adminDone', 'adminDoneAt', 'adminDateKey', 'viewerDone', 'viewerDoneAt', 'viewerDateKey']);
+      allow delete: if false;
+    }
+
+    // سباق المذاكرة — خسران اليوم والعقاب.
+    match /study_race_daily/{dateKey} {
+      allow read, create, update: if isAllowedUser();
+      allow delete: if false;
+    }
+
     // إيصالات قراءة الرسائل.
     match /message_reads/{readId} {
       allow read, create, update: if isAllowedUser();

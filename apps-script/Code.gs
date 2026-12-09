@@ -440,6 +440,177 @@ function checkKnowGame() {
 }
 
 /* ------------------------------------------------------------------ */
+
+/* ------------------------------------------------------------------ */
+/* 4) سباق المذاكرة: study_race_progress / study_race_daily            */
+/* ------------------------------------------------------------------ */
+
+var STUDY_RACE_LECTURES = [
+  { id: 'imm-0', section: 'Immunology', label: 'Immunology 1' },
+  { id: 'imm-1', section: 'Immunology', label: 'Immunology 2' },
+  { id: 'imm-2', section: 'Immunology', label: 'Immunology 3' },
+  { id: 'imm-3', section: 'Immunology', label: 'Immunology 4' },
+  { id: 'imm-4', section: 'Immunology', label: 'Immunology 5' },
+  { id: 'org-0', section: 'Organic', label: 'Organic 1' },
+  { id: 'org-1', section: 'Organic', label: 'Organic 2' },
+  { id: 'org-2', section: 'Organic', label: 'Organic 3' },
+  { id: 'org-3', section: 'Organic', label: 'Organic 4' },
+  { id: 'org-4', section: 'Organic', label: 'Organic 5' },
+  { id: 'org-5', section: 'Organic', label: 'Organic 6' },
+  { id: 'org-6', section: 'Organic', label: 'Organic 7' },
+  { id: 'org-7', section: 'Organic', label: 'Organic 8' },
+  { id: 'ceu-0', section: 'السيوتكس', label: 'Suspension 1' },
+  { id: 'ceu-1', section: 'السيوتكس', label: 'Suspension 2' },
+  { id: 'ceu-2', section: 'السيوتكس', label: 'Suspension 3' },
+  { id: 'ceu-3', section: 'السيوتكس', label: 'Suspension 4' },
+  { id: 'ceu-4', section: 'السيوتكس', label: 'Suspension 5' },
+  { id: 'ceu-5', section: 'السيوتكس', label: 'Emulsion 1' },
+  { id: 'ceu-6', section: 'السيوتكس', label: 'Incompatibility 1' },
+  { id: 'ana-0', section: 'Analytical', label: 'Analytical 1' },
+  { id: 'ana-1', section: 'Analytical', label: 'Analytical 2' },
+  { id: 'ana-2', section: 'Analytical', label: 'Analytical 3' },
+  { id: 'ana-3', section: 'Analytical', label: 'Analytical 4' },
+  { id: 'ana-4', section: 'Analytical', label: 'Analytical 5' }
+];
+var STUDY_RACE_TOTAL = 25;
+
+/** قراءة كل مستندات مجموعة Firestore. ترجع [{id, fields}]. */
+function listCollection(path) {
+  var res = googleFetch(FIRESTORE_BASE + '/' + path, 'get');
+  if (res.code !== 200) {
+    Logger.log('Firestore LIST ' + path + ' failed: ' + res.code + ' ' + res.body);
+    return [];
+  }
+  var data = parseJson(res.body);
+  var out = [];
+  (data.documents || []).forEach(function (d) {
+    var parts = String(d.name || '').split('/');
+    out.push({ id: parts[parts.length - 1], fields: fsFields(d.fields || {}) });
+  });
+  return out;
+}
+
+function studyRaceCounts(progress) {
+  var c = {};
+  c[ADMIN_UID] = 0;
+  c[VIEWER_UID] = 0;
+  STUDY_RACE_LECTURES.forEach(function (lec) {
+    var p = progress[lec.id] || {};
+    if (p.adminDone === true) c[ADMIN_UID]++;
+    if (p.viewerDone === true) c[VIEWER_UID]++;
+  });
+  return c;
+}
+
+function checkStudyRace() {
+  var docs = listCollection('study_race_progress');
+  var progress = {};
+  docs.forEach(function (d) { progress[d.id] = d.fields; });
+  var counts = studyRaceCounts(progress);
+
+  /* 1) محاضرة خلصت: إشعار للطرف التاني. */
+  var seenRaw = getProp('study_race_seen', '');
+  var seen = {};
+  var isFirstRun = !seenRaw;
+  if (!isFirstRun) { try { seen = JSON.parse(seenRaw); } catch (e) { seen = {}; } }
+  var seenChanged = false;
+  [ADMIN_UID, VIEWER_UID].forEach(function (uid) {
+    var key = uid === ADMIN_UID ? 'admin' : 'viewer';
+    STUDY_RACE_LECTURES.forEach(function (lec) {
+      var p = progress[lec.id] || {};
+      if (p[key + 'Done'] !== true) return;
+      var skey = lec.id + '_' + uid;
+      if (seen[skey]) return;
+      if (isFirstRun) { seen[skey] = true; seenChanged = true; return; }
+      var recipient = otherUid(uid);
+      var token = getToken(recipient);
+      if (!token) return; // بدون تعليم: نعيد المحاولة في الدقيقة التالية.
+      var body = displayName(uid) + ' خلصت محاضرة ' + lec.label + ' في ' + lec.section + '! انت لسه \uD83C\uDFC3';
+      var ok = sendFcm(token, 'سباق المذاكرة \uD83D\uDCDa', body, { type: 'study_race', event: 'lecture_done', lectureId: lec.id, uid: uid });
+      if (ok) { seen[skey] = true; seenChanged = true; }
+    });
+  });
+  if (seenChanged) setProp('study_race_seen', JSON.stringify(seen));
+
+  /* 2) قسم كامل خلص: إشعار للطرف التاني. */
+  var sectionSeenRaw = getProp('study_race_section_seen', '');
+  var sectionSeen = {};
+  var sectionFirstRun = !sectionSeenRaw;
+  if (!sectionFirstRun) { try { sectionSeen = JSON.parse(sectionSeenRaw); } catch (e) { sectionSeen = {}; } }
+  var sectionChanged = false;
+  var sections = {};
+  STUDY_RACE_LECTURES.forEach(function (lec) {
+    if (!sections[lec.section]) sections[lec.section] = [];
+    sections[lec.section].push(lec.id);
+  });
+  Object.keys(sections).forEach(function (sectionName) {
+    [ADMIN_UID, VIEWER_UID].forEach(function (uid) {
+      var key = uid === ADMIN_UID ? 'admin' : 'viewer';
+      var allDone = sections[sectionName].every(function (id) { return (progress[id] || {})[key + 'Done'] === true; });
+      if (!allDone) return;
+      var skey = sectionName + '_' + uid;
+      if (sectionSeen[skey]) return;
+      if (sectionFirstRun) { sectionSeen[skey] = true; sectionChanged = true; return; }
+      var recipient = otherUid(uid);
+      var token = getToken(recipient);
+      if (!token) return;
+      var body = displayName(uid) + ' خلصت قسم ' + sectionName + ' كله! \u2705';
+      var ok = sendFcm(token, 'سباق المذاكرة \uD83D\uDCDa', body, { type: 'study_race', event: 'section_done', section: sectionName, uid: uid });
+      if (ok) { sectionSeen[skey] = true; sectionChanged = true; }
+    });
+  });
+  if (sectionChanged) setProp('study_race_section_seen', JSON.stringify(sectionSeen));
+
+  /* 3) حد عدّى التاني في النقط: إشعار للمغلوب. */
+  var leaderNow = counts[ADMIN_UID] === counts[VIEWER_UID] ? 'tie' : (counts[ADMIN_UID] > counts[VIEWER_UID] ? ADMIN_UID : VIEWER_UID);
+  var prevLeader = getProp('study_race_leader', '');
+  if (!prevLeader) {
+    setProp('study_race_leader', leaderNow);
+  } else if (prevLeader !== leaderNow) {
+    var notified = true;
+    if (prevLeader !== 'tie' && leaderNow !== 'tie') {
+      var diff = Math.abs(counts[ADMIN_UID] - counts[VIEWER_UID]);
+      var leaderToken = getToken(prevLeader);
+      if (!leaderToken) {
+        notified = false;
+      } else {
+        notified = sendFcm(leaderToken, 'سباق المذاكرة \uD83D\uDCDa', displayName(leaderNow) + ' عدّاك! بقى سابق بـ ' + diff + ' محاضرات \uD83D\uDC51', { type: 'study_race', event: 'overtake', leader: leaderNow });
+      }
+    }
+    if (notified) setProp('study_race_leader', leaderNow);
+  }
+
+  /* 4) حد خلص كل المحاضرات وكسب السباق. */
+  if (!getProp('study_race_won_uid', '')) {
+    var winner = null;
+    if (counts[ADMIN_UID] >= STUDY_RACE_TOTAL) winner = ADMIN_UID;
+    else if (counts[VIEWER_UID] >= STUDY_RACE_TOTAL) winner = VIEWER_UID;
+    if (winner) {
+      var winToken = getToken(otherUid(winner));
+      if (winToken) {
+        var winOk = sendFcm(winToken, 'سباق المذاكرة \uD83D\uDCDa', displayName(winner) + ' خلصت كل المحاضرات وكسبت سباق المذاكرة! \uD83C\uDFC6', { type: 'study_race', event: 'race_won', uid: winner });
+        if (winOk) setProp('study_race_won_uid', winner);
+      }
+    }
+  }
+
+  /* 5) خسران امبارح: إشعار للاتنين مرة واحدة. */
+  var yesterday = cairoDateString(new Date(Date.now() - 86400000));
+  var notifiedKey = 'study_loser_notified_' + yesterday;
+  if (!getProp(notifiedKey, '')) {
+    var daily = getDocument('study_race_daily/' + yesterday);
+    if (daily && daily.loserUid) {
+      var loserBody = '\uD83D\uDE02 خسران ' + yesterday + ' هو ' + displayName(daily.loserUid) + (daily.forfeit ? ' — العقاب: ' + daily.forfeit : '');
+      var sent = false;
+      [ADMIN_UID, VIEWER_UID].forEach(function (uid) {
+        var loserToken = getToken(uid);
+        if (loserToken && sendFcm(loserToken, 'خسران النهارده \uD83D\uDE02', loserBody, { type: 'study_race', event: 'daily_loser', date: yesterday, loserUid: daily.loserUid })) sent = true;
+      });
+      if (sent) setProp(notifiedKey, '1');
+    }
+  }
+}
+
 /* نقطة الدخول + أدوات يدوية                                           */
 /* ------------------------------------------------------------------ */
 
@@ -449,6 +620,7 @@ function checkWeztyNotifications() {
   try { checkDailyMessage(); } catch (e) { Logger.log('checkDailyMessage error: ' + e); }
   try { checkReadReceipts(); } catch (e) { Logger.log('checkReadReceipts error: ' + e); }
   try { checkKnowGame(); } catch (e) { Logger.log('checkKnowGame error: ' + e); }
+  try { checkStudyRace(); } catch (e) { Logger.log('checkStudyRace error: ' + e); }
 }
 
 /** إرسال إشعار تجريبي إلى Viewer. شغّلها يدوياً من محرر Apps Script. */
@@ -485,7 +657,7 @@ function createMinuteTrigger() {
 
 /** مسح حالة منع التكرار (للاختبار فقط). بعدها ستُعامل الرسائل الحالية كقديمة ولن يُرسل عنها. */
 function resetWeztyState() {
-  ['wezty_last_private_created_at', 'wezty_notified_private_ids', 'wezty_daily_hash', 'wezty_daily_date', 'wezty_daily_index', 'wezty_daily_notified_admin', 'wezty_daily_notified_viewer', 'wezty_game_state', 'wezty_read_notified']
+  ['wezty_last_private_created_at', 'wezty_notified_private_ids', 'wezty_daily_hash', 'wezty_daily_date', 'wezty_daily_index', 'wezty_daily_notified_admin', 'wezty_daily_notified_viewer', 'wezty_game_state', 'wezty_read_notified', 'study_race_seen', 'study_race_section_seen', 'study_race_leader', 'study_race_won_uid']
     .forEach(function (k) { props().deleteProperty(k); });
   Logger.log('WEZTY dedupe state cleared.');
 }
