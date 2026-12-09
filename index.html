@@ -337,6 +337,12 @@ body::before{content:none!important;}
 .study-check{font-size:12px;white-space:nowrap}
 .study-check .done{color:#7ddba3}
 .study-check .todo{color:#5a4a6b}
+.study-pair{display:flex;gap:16px}
+.study-person{display:flex;flex-direction:column;align-items:center;font-size:16px;line-height:1.25}
+.study-person small{font-size:11px;color:#e7c9f5;margin-top:2px}
+.study-person.done{color:#7ddba3}
+.study-person.todo{color:#5a4a6b}
+.study-person.todo small{color:#c6a8df}
 .private-chat-delete{border:0;background:transparent;color:#ffb5df;opacity:.65;font-size:14px;line-height:1;padding:2px 6px;margin-inline-start:6px;cursor:pointer;border-radius:8px}.private-chat-delete:hover{opacity:1;background:#ffffff22}
 .private-chat-form{display:grid;gap:9px}
 .private-chat-form textarea{width:100%;box-sizing:border-box;resize:vertical;min-height:64px;max-height:150px;padding:12px;border-radius:13px;border:1px solid var(--wezty-border,#d58aff66);background:var(--wezty-soft,#100a1b);color:#fff;font:inherit;outline:none}
@@ -977,8 +983,9 @@ const studyLectureById={};STUDY_RACE_LECTURES.forEach(l=>studyLectureById[l.id]=
 let studyProgress={},studyDaily=null,studyUnsub=null,studyDailyUnsub=null,studyOpenSection=null;
 const studyMyKey=()=>auth.currentUser?.uid===WEZTY_ADMIN_UID?"admin":"viewer";
 const studyOtherKey=()=>studyMyKey()==="admin"?"viewer":"admin";
-const studyOtherName=()=>studyOtherKey()==="admin"?"عبدالرحمن":"وزتي";
-const studyNameFor=uid=>uid===WEZTY_ADMIN_UID?"عبدالرحمن":"وزتي";
+const studyOtherName=()=>studyOtherKey()==="admin"?"عبدالرحمن":"وزه";
+const studyMyName=()=>studyMyKey()==="admin"?"عبدالرحمن":"وزه";
+const studyNameFor=uid=>uid===WEZTY_ADMIN_UID?"عبدالرحمن":"وزه";
 function studyCounts(){let a=0,v=0;STUDY_RACE_LECTURES.forEach(l=>{const p=studyProgress[l.id];if(p&&p.adminDone)a++;if(p&&p.viewerDone)v++;});return{admin:a,viewer:v};}
 function studyTodayCounts(){const k=cairoDateKey();let a=0,v=0;STUDY_RACE_LECTURES.forEach(l=>{const p=studyProgress[l.id];if(p&&p.adminDone&&p.adminDateKey===k)a++;if(p&&p.viewerDone&&p.viewerDateKey===k)v++;});return{admin:a,viewer:v};}
 function studyForfeitIndexFor(dateKey){const d=new Date(dateKey+"T12:00:00");const start=new Date(d.getFullYear(),0,0);return Math.floor((d-start)/86400000)%STUDY_RACE_FORFEITS.length;}
@@ -990,7 +997,7 @@ function renderStudyRace(){
  const leader=c.admin===c.viewer?null:(c.admin>c.viewer?WEZTY_ADMIN_UID:WEZTY_VIEWER_UID);
  const diff=Math.abs(c.admin-c.viewer);
  const leaderLine=leader?(leader===user.uid?"إنت سابق بـ "+diff+" محاضرات 🏃":studyNameFor(leader)+" سابق بـ "+diff+" محاضرات 🏃"):"متعادلين 🤝";
- card.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><span style="font-weight:800">${leader===WEZTY_ADMIN_UID?"👑 ":""}عبدالرحمن</span><span style="font-weight:800;color:#ffb5df">${c.admin*STUDY_RACE_POINTS} نقطة • ${c.admin}/${STUDY_RACE_TOTAL}</span></div>${studyBar(c.admin/STUDY_RACE_TOTAL*100)}<div style="display:flex;justify-content:space-between;align-items:center;margin:12px 0 8px"><span style="font-weight:800">${leader===WEZTY_VIEWER_UID?"👑 ":""}وزتي</span><span style="font-weight:800;color:#ffb5df">${c.viewer*STUDY_RACE_POINTS} نقطة • ${c.viewer}/${STUDY_RACE_TOTAL}</span></div>${studyBar(c.viewer/STUDY_RACE_TOTAL*100)}<div style="text-align:center;font-size:12px;color:#c6a8df;margin-top:10px">${leaderLine}</div>`;
+ card.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><span style="font-weight:800">${leader===WEZTY_ADMIN_UID?"👑 ":""}عبدالرحمن</span><span style="font-weight:800;color:#ffb5df">${c.admin*STUDY_RACE_POINTS} نقطة • ${c.admin}/${STUDY_RACE_TOTAL}</span></div>${studyBar(c.admin/STUDY_RACE_TOTAL*100)}<div style="display:flex;justify-content:space-between;align-items:center;margin:12px 0 8px"><span style="font-weight:800">${leader===WEZTY_VIEWER_UID?"👑 ":""}وزه</span><span style="font-weight:800;color:#ffb5df">${c.viewer*STUDY_RACE_POINTS} نقطة • ${c.viewer}/${STUDY_RACE_TOTAL}</span></div>${studyBar(c.viewer/STUDY_RACE_TOTAL*100)}<div style="text-align:center;font-size:12px;color:#c6a8df;margin-top:10px">${leaderLine}</div>`;
  renderStudyLoser();renderStudySections();
  if(studyOpenSection)renderStudyLectures(studyOpenSection);
 }
@@ -1009,22 +1016,22 @@ function renderStudyLoser(){
 }
 function renderStudySections(){
  const list=document.getElementById("studySectionsList");if(!list)return;
- const myKey=studyMyKey(),otherKey=studyOtherKey(),otherName=studyOtherName();
+ const myKey=studyMyKey(),otherKey=studyOtherKey(),otherName=studyOtherName(),myName=studyMyName();
  list.innerHTML=STUDY_RACE_SECTIONS.map(s=>{
   let mine=0,theirs=0;s.lectures.forEach((_,i)=>{const p=studyProgress[s.id+"-"+i];if(p&&p[myKey+"Done"])mine++;if(p&&p[otherKey+"Done"])theirs++;});
-  return `<div class="study-row" data-section="${s.id}"><div style="display:flex;justify-content:space-between;align-items:center"><span class="study-name">${gameEscape(s.name)}</span><span class="study-count">أنا ${mine}/${s.lectures.length} • ${otherName} ${theirs}/${s.lectures.length}</span></div><div style="margin-top:8px">${studyBar(mine/s.lectures.length*100)}</div></div>`;
+  return `<div class="study-row" data-section="${s.id}"><div style="display:flex;justify-content:space-between;align-items:center"><span class="study-name">${gameEscape(s.name)}</span><span class="study-count">${myName} ${mine}/${s.lectures.length} • ${otherName} ${theirs}/${s.lectures.length}</span></div><div style="margin-top:8px">${studyBar(mine/s.lectures.length*100)}</div></div>`;
  }).join("");
 }
 function renderStudyLectures(sectionId){
  const section=STUDY_RACE_SECTIONS.find(s=>s.id===sectionId);if(!section)return;
- const myKey=studyMyKey(),otherKey=studyOtherKey(),otherName=studyOtherName();
+ const myKey=studyMyKey(),otherKey=studyOtherKey(),otherName=studyOtherName(),myName=studyMyName();
  let mine=0,theirs=0;section.lectures.forEach((_,i)=>{const p=studyProgress[sectionId+"-"+i];if(p&&p[myKey+"Done"])mine++;if(p&&p[otherKey+"Done"])theirs++;});
  document.getElementById("studySectionTitle").textContent=section.name;
- document.getElementById("studySectionSub").textContent="أنا "+mine+"/"+section.lectures.length+" • "+otherName+" "+theirs+"/"+section.lectures.length;
+ document.getElementById("studySectionSub").textContent=myName+" "+mine+"/"+section.lectures.length+" • "+otherName+" "+theirs+"/"+section.lectures.length;
  document.getElementById("studyLecturesList").innerHTML=section.lectures.map((label,i)=>{
   const id=sectionId+"-"+i;const p=studyProgress[id]||{};
-  const chip=(done,name)=>done?`<span class="done">✓ ${name}</span>`:`<span class="todo">○ ${name}</span>`;
-  return `<div class="study-lecture" data-lecture="${id}"><span>${gameEscape(label)}</span><span class="study-check">${chip(!!p[myKey+"Done"],"أنا")} ${chip(!!p[otherKey+"Done"],otherName)}</span></div>`;
+  const person=(done,name)=>`<span class="study-person ${done?"done":"todo"}">${done?"✓":"○"}<small>${name}</small></span>`;
+  return `<div class="study-lecture" data-lecture="${id}"><span>${gameEscape(label)}</span><span class="study-pair">${person(!!p[myKey+"Done"],myName)}${person(!!p[otherKey+"Done"],otherName)}</span></div>`;
  }).join("");
 }
 async function studyToggleLecture(lectureId){
