@@ -304,6 +304,13 @@ body::before{content:none!important;}
 }
 #gamePage .game-section{width:100%;max-height:100%;min-height:0;overflow-y:auto;overflow-x:hidden;
  margin:0 auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+#studyPage.page-section.active{
+ display:flex;align-items:flex-start;justify-content:center;
+ height:calc(100svh - 86px - env(safe-area-inset-bottom));
+ min-height:0;overflow:hidden;padding:8px 0 16px;box-sizing:border-box;
+}
+#studyPage .study-page{width:100%;max-height:100%;min-height:0;overflow-y:auto;overflow-x:hidden;
+ margin:0 auto;padding:4px 4px 16px;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;box-sizing:border-box}
 #gamePage .game-panel{max-width:100%;min-width:0;overflow-wrap:anywhere}
 #gamePage .game-summary{max-width:100%;min-width:0}
 #gamePage .game-entry{max-width:100%;overflow-wrap:anywhere}
