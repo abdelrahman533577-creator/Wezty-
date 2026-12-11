@@ -19,6 +19,8 @@
  *       (shared_games/zozo_know_game)
  *     - تسجيل قراءة رسالة النهارده (message_reads) — يُرسل للطرف
  *       الآخر اسم القارئ ورقم الرسالة ووقت تسجيل القراءة بتوقيت القاهرة
+ *     - مفاجأة Do You Love Me (shared_pets/love_surprise) — إشعار
+ *       للأدمن لما وزه تدوس YES
  *  4. منع التكرار يتم عبر PropertiesService (Script Properties):
  *     آخر رسالة شات شوهدت، وآخر hash للرسائل اليومية، وآخر حالة للعبة.
  *
@@ -611,6 +613,21 @@ function checkStudyRace() {
   }
 }
 
+/* مفاجأة Do You Love Me: إشعار للأدمن لما وزه تدوس YES. */
+function checkLoveSurprise() {
+  var doc = getDocument('shared_pets/love_surprise');
+  if (!doc || !doc.answeredAt) return;
+  var answeredAt = String(doc.answeredAt);
+  if (getProp('love_surprise_notified', '') === answeredAt) return;
+  var token = getToken(ADMIN_UID);
+  if (!token) return;
+  var tries = Number(doc.noTries || 0);
+  var body = 'وزه دوست YES 💗' + (tries > 0 ? ' — وحاولت تدوس NO ' + tries + ' مرة 😂' : '');
+  if (sendFcm(token, 'Do You Love Me? 💗', body, { type: 'love_surprise', event: 'yes' })) {
+    setProp('love_surprise_notified', answeredAt);
+  }
+}
+
 /* نقطة الدخول + أدوات يدوية                                           */
 /* ------------------------------------------------------------------ */
 
@@ -621,6 +638,7 @@ function checkWeztyNotifications() {
   try { checkReadReceipts(); } catch (e) { Logger.log('checkReadReceipts error: ' + e); }
   try { checkKnowGame(); } catch (e) { Logger.log('checkKnowGame error: ' + e); }
   try { checkStudyRace(); } catch (e) { Logger.log('checkStudyRace error: ' + e); }
+  try { checkLoveSurprise(); } catch (e) { Logger.log('checkLoveSurprise error: ' + e); }
 }
 
 /** إرسال إشعار تجريبي إلى Viewer. شغّلها يدوياً من محرر Apps Script. */
@@ -657,7 +675,7 @@ function createMinuteTrigger() {
 
 /** مسح حالة منع التكرار (للاختبار فقط). بعدها ستُعامل الرسائل الحالية كقديمة ولن يُرسل عنها. */
 function resetWeztyState() {
-  ['wezty_last_private_created_at', 'wezty_notified_private_ids', 'wezty_daily_hash', 'wezty_daily_date', 'wezty_daily_index', 'wezty_daily_notified_admin', 'wezty_daily_notified_viewer', 'wezty_game_state', 'wezty_read_notified', 'study_race_seen', 'study_race_section_seen', 'study_race_leader', 'study_race_won_uid']
+  ['wezty_last_private_created_at', 'wezty_notified_private_ids', 'wezty_daily_hash', 'wezty_daily_date', 'wezty_daily_index', 'wezty_daily_notified_admin', 'wezty_daily_notified_viewer', 'wezty_game_state', 'wezty_read_notified', 'study_race_seen', 'study_race_section_seen', 'study_race_leader', 'study_race_won_uid', 'love_surprise_notified']
     .forEach(function (k) { props().deleteProperty(k); });
   Logger.log('WEZTY dedupe state cleared.');
 }
