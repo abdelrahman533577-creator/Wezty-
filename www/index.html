@@ -204,65 +204,27 @@ body{position:relative;isolation:isolate;background:transparent!important;}
 body::before{content:none!important;}
 .intro-screen{background-image:linear-gradient(180deg,rgba(3,5,12,.46),rgba(3,5,12,.68)),var(--wezty-wallpaper,none)!important;background-position:center;background-size:cover;}
 
-/* Mystery Room — shared cooperative investigation */
-.mystery-page{width:100%;max-width:560px;margin:0 auto;padding:18px 14px 20px;text-align:right;position:relative;z-index:2;background:var(--wezty-panel,rgba(20,12,34,.82));border:1px solid var(--wezty-border,#e1a0ff40);border-radius:24px;box-shadow:0 0 25px #a855f733,0 15px 45px #0008;backdrop-filter:blur(15px);-webkit-backdrop-filter:blur(15px);max-height:calc(100svh - 92px);overflow-y:auto;overscroll-behavior:contain;color:var(--wezty-text,#f8eaff)}
-.mystery-kicker{text-align:center;color:var(--wezty-muted,#c6a8df);font-size:10px;letter-spacing:2px;font-weight:bold}
-.mystery-title{text-align:center;color:var(--wezty-text,#ff9cdd);font-size:27px;margin:6px 0;text-shadow:0 0 15px #ff4fc477}
-.mystery-subtitle{text-align:center;color:var(--wezty-muted,#c6a8df);font-size:12px;line-height:1.8;margin:0 0 12px}
-.mystery-status{text-align:center;color:var(--wezty-muted,#c6a8df);font-size:11px;line-height:1.6;margin:6px 0 12px}
-.mystery-case-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.mystery-case-card{display:flex;flex-direction:column;align-items:center;gap:8px;min-width:0;min-height:185px;padding:15px 10px;border-radius:18px;border:1px solid var(--wezty-border,#d58aff55);background:var(--wezty-soft,rgba(49,27,67,.72));color:var(--wezty-text,#f8eaff);text-align:center;cursor:pointer}
-.mystery-case-card strong{font-size:15px;color:var(--wezty-text,#ffb5df)}
-.mystery-case-card>span:not(.mystery-case-icon){font-size:11px;line-height:1.7;color:var(--wezty-muted,#d7c0e8)}
-.mystery-case-card small{font-size:10px;color:var(--wezty-muted,#c6a8df);margin-top:auto}
-.mystery-case-icon{font-size:32px;line-height:1.2}
-.mystery-investigation{margin-top:8px}
-.mystery-hidden{display:none!important}
-.mystery-back{border:1px solid var(--wezty-border,#d58aff55);border-radius:12px;padding:8px 12px;background:var(--wezty-soft,rgba(49,27,67,.72));color:var(--wezty-text,#fff);font-size:11px}
-.mystery-case-heading{display:flex;align-items:center;gap:12px;margin:14px 0;padding:13px;border:1px solid var(--wezty-border,#d58aff44);border-radius:16px;background:var(--wezty-soft,rgba(49,27,67,.72))}
-.mystery-case-heading .mystery-case-icon{font-size:35px}
-.mystery-case-heading h3{margin:0 0 5px;color:var(--wezty-text,#ffb5df);font-size:17px}
-.mystery-case-heading p{margin:0;color:var(--wezty-muted,#d7c0e8);font-size:11px;line-height:1.7}
-.mystery-progress-wrap{padding:10px 12px;border-radius:14px;background:var(--wezty-soft,rgba(49,27,67,.72));border:1px solid var(--wezty-border,#d58aff33)}
-.mystery-progress-label{display:flex;justify-content:space-between;font-size:11px;color:var(--wezty-muted,#d7c0e8)}
-.mystery-progress-label b{color:var(--wezty-text,#ffb5df)}
-.mystery-progress-track{height:7px;border-radius:10px;background:#0003;margin-top:8px;overflow:hidden}
-.mystery-progress-track i{display:block;width:0;height:100%;border-radius:10px;background:linear-gradient(90deg,var(--wezty-accent,#8739c7),var(--wezty-accent-2,#d94eaa));transition:width .3s}
-.mystery-section-title{font-size:14px;color:var(--wezty-text,#ffb5df);margin:17px 0 8px}
-.mystery-hint{font-size:10px;line-height:1.7;color:var(--wezty-muted,#c6a8df);margin:0 0 9px}
-.mystery-clues{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.mystery-clue{border:1px solid var(--wezty-border,#d58aff44);border-radius:13px;padding:10px;background:var(--wezty-soft,rgba(49,27,67,.65));color:var(--wezty-text,#f8eaff);text-align:right;min-height:76px}
-.mystery-clue button{width:100%;border:0;background:transparent;color:inherit;text-align:right;padding:0;cursor:pointer}
-.mystery-clue strong{display:block;font-size:11px;color:var(--wezty-text,#ffb5df);margin-bottom:5px}
-.mystery-clue span{display:block;font-size:10px;line-height:1.65;color:var(--wezty-muted,#d7c0e8)}
-.mystery-clue.found{border-color:var(--wezty-accent,#b75cff);box-shadow:inset 0 0 15px #b75cff16}
-.mystery-clue.found strong:before{content:"✓ ";color:#9de6bd}
-.mystery-note-form{display:grid;gap:7px}
-.mystery-note-form textarea,.mystery-final-box textarea,.mystery-final-box select{width:100%;border:1px solid var(--wezty-border,#d58aff55);border-radius:12px;padding:10px;background:var(--wezty-soft,#170d24);color:var(--wezty-text,#fff);font:12px Arial;line-height:1.7;outline:none}
-.mystery-note-form button,.mystery-final-box>button{border:0;border-radius:12px;padding:10px;background:linear-gradient(135deg,var(--wezty-accent,#8739c7),var(--wezty-accent-2,#d94eaa));color:#fff;font-weight:bold;font-size:12px}
-.mystery-notes{display:grid;gap:7px;margin-top:9px}
-.mystery-note{padding:9px 11px;border-radius:12px;background:var(--wezty-soft,rgba(49,27,67,.72));border:1px solid var(--wezty-border,#d58aff33)}
-.mystery-note b{display:block;font-size:10px;color:var(--wezty-text,#ffb5df);margin-bottom:4px}
-.mystery-note span{font-size:11px;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere}
-.mystery-final-box{margin-top:15px;padding:12px;border:1px solid var(--wezty-border,#d58aff55);border-radius:16px;background:var(--wezty-soft,rgba(49,27,67,.5))}
-.mystery-final-box label{display:block;font-size:11px;color:var(--wezty-muted,#d7c0e8);margin:9px 0 5px}
-.mystery-final-box textarea{margin-top:8px;resize:vertical}
-.mystery-final-box>button{width:100%;margin-top:8px}
-.mystery-reveal{display:none;margin-top:10px;padding:11px;border-radius:12px;background:#1c3b2b55;border:1px solid #8cdbac55;color:var(--wezty-text,#f8eaff);font-size:11px;line-height:1.8;white-space:pre-wrap}
-.mystery-reveal.show{display:block}
-@media(max-width:380px){.mystery-page{padding:14px 10px}.mystery-case-grid,.mystery-clues{gap:6px}.mystery-case-card{padding:12px 7px;min-height:170px}.mystery-clue{padding:8px}.mystery-title{font-size:23px}}
-@media screen and (max-width:600px){.bottom-nav{grid-template-columns:repeat(8,minmax(0,1fr))!important}.mystery-page{max-height:calc(100svh - 82px);padding:12px 10px}.mystery-case-card{min-height:155px;padding:10px 6px}.mystery-case-icon{font-size:27px}.mystery-case-card strong{font-size:12px}.mystery-case-card>span:not(.mystery-case-icon){font-size:10px}.mystery-case-card small{font-size:9px}.mystery-section-title{margin:12px 0 6px}}
+/* WEZTY Game Center page */
+.game-center-page{width:100%;max-width:560px;margin:0 auto;padding:18px 14px 20px;text-align:right;position:relative;z-index:2;background:var(--wezty-panel,rgba(20,12,34,.82));border:1px solid var(--wezty-border,#e1a0ff40);border-radius:24px;box-shadow:0 0 25px #a855f733,0 15px 45px #0008;backdrop-filter:blur(15px);-webkit-backdrop-filter:blur(15px);max-height:calc(100svh - 92px);overflow-y:auto;overscroll-behavior:contain;color:var(--wezty-text,#f8eaff)}
+.center-kicker{text-align:center;color:var(--wezty-muted,#c6a8df);font-size:10px;letter-spacing:2px;font-weight:bold}
+.center-title{text-align:center;color:var(--wezty-text,#ff9cdd);font-size:27px;margin:6px 0;text-shadow:0 0 15px #ff4fc477}
+.center-subtitle{text-align:center;color:var(--wezty-muted,#c6a8df);font-size:12px;line-height:1.8;margin:0 0 12px}
+.center-status{text-align:center;color:var(--wezty-muted,#c6a8df);font-size:11px;line-height:1.6;margin:6px 0 12px}
+.center-panel{margin-top:8px}
+.center-hidden{display:none!important}
+.center-back{border:1px solid var(--wezty-border,#d58aff55);border-radius:12px;padding:8px 12px;background:var(--wezty-soft,rgba(49,27,67,.72));color:var(--wezty-text,#fff);font-size:11px;cursor:pointer;font-family:inherit}
+@media(max-width:380px){.game-center-page{padding:14px 10px}.center-title{font-size:23px}}
+@media screen and (max-width:600px){.bottom-nav{grid-template-columns:repeat(8,minmax(0,1fr))!important}.game-center-page{max-height:calc(100svh - 82px);padding:12px 10px}}
 
 /* WEZTY Game Center */
 .game-center-page{min-height:0}
-.center-game-grid,.mystery-mode-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin:18px 0}
-.center-game-card,.mystery-mode-card{min-height:150px;padding:18px 12px;border:1px solid var(--wezty-border);border-radius:19px;background:var(--wezty-soft);color:var(--wezty-text);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;text-align:center}
+.center-game-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin:18px 0}
+.center-game-card{min-height:150px;padding:18px 12px;border:1px solid var(--wezty-border);border-radius:19px;background:var(--wezty-soft);color:var(--wezty-text);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;text-align:center}
 .center-game-card{cursor:pointer}
 .center-game-card>span{font-size:36px}
-.center-game-card strong,.mystery-mode-card strong{font-size:15px;color:var(--wezty-text)}
-.center-game-card small,.mystery-mode-card small{font-size:11px;line-height:1.7;color:var(--wezty-muted)}
+.center-game-card strong{font-size:15px;color:var(--wezty-text)}
+.center-game-card small{font-size:11px;line-height:1.7;color:var(--wezty-muted)}
 .center-coming{text-align:center;color:var(--wezty-muted);font-size:12px;margin-top:20px}
-.mystery-mode-card{min-height:115px}
 .center-back{margin-bottom:12px}
 .number-secret-box{padding:13px;margin:12px 0;border:1px solid var(--wezty-border);border-radius:16px;background:var(--wezty-soft);text-align:right}
 .number-secret-box strong{color:var(--wezty-text);font-size:14px}
@@ -274,14 +236,12 @@ body::before{content:none!important;}
 .number-history-row{padding:9px;border-radius:11px;background:var(--wezty-panel);border:1px solid var(--wezty-border);font-size:11px;line-height:1.7}
 .number-history-row b{font-family:monospace;font-size:17px;letter-spacing:3px;direction:ltr;display:inline-block}
 .number-history-row small{display:block}
-.mystery-case-card{cursor:pointer}
-.mystery-hidden{display:none!important}
 @media(max-width:600px){
- .center-game-grid,.mystery-mode-grid{gap:8px}
+ .center-game-grid{gap:8px}
  .center-game-card{min-height:130px;padding:12px 8px}
  .center-game-card>span{font-size:29px}
- .center-game-card strong,.mystery-mode-card strong{font-size:12px}
- .center-game-card small,.mystery-mode-card small{font-size:10px}
+ .center-game-card strong{font-size:12px}
+ .center-game-card small{font-size:10px}
  .number-input-row{flex-direction:column}
  .number-input-row button{padding:11px}
 }
@@ -540,7 +500,7 @@ body::before{content:none!important;}
 @keyframes weztyConfetti{to{background-position:0 500px,35px 420px,70px 510px,20px 390px}}
 
 /* Soft animated glow on selected important cards */
-.center-game-card,.mystery-mode-card,.number-secret-box,.mystery-case-card,.game-entry{
+.center-game-card,.number-secret-box,.game-entry{
   animation:weztyCardGlow 3.8s ease-in-out infinite alternate;
 }
 @keyframes weztyCardGlow{
@@ -548,8 +508,8 @@ body::before{content:none!important;}
   to{border-color:var(--wezty-accent,#d94eaa);box-shadow:0 0 12px rgba(217,78,170,.22),inset 0 0 7px rgba(217,78,170,.07)}
 }
 @media(prefers-reduced-motion:reduce){
- .number-win-celebration,.number-win-celebration *,.center-game-card,.mystery-mode-card,
- .number-secret-box,.mystery-case-card,.game-entry{animation:none!important;transition:none!important}
+ .number-win-celebration,.number-win-celebration *,.center-game-card,
+ .number-secret-box,.game-entry{animation:none!important;transition:none!important}
 }
 </style>
 </head><body>
@@ -563,28 +523,26 @@ body::before{content:none!important;}
   </div>
 </div>
 <div id="weztyAuthGate"><div class="auth-card"><div style="font-size:48px">🪿💗</div><h1>WEZTY</h1><p>سجّل دخولك عشان تدخل عالم WEZTY</p><form id="weztyLoginForm"><input id="weztyEmail" type="email" autocomplete="username" placeholder="Gmail" required><input id="weztyPassword" type="password" autocomplete="current-password" placeholder="كلمة المرور" required><button type="submit" disabled>جاري تحميل التطبيق...</button></form><div id="weztyAuthError"></div></div></div><div id="weztyAdminBar"><button id="weztyAdminToggle">⚙️ الإدارة</button></div><div id="weztyAdminPanel"><div class="admin-inner"><button id="weztyAdminClose">إغلاق ✕</button><h2>WEZTY — مركز الإدارة</h2><p id="weztyAdminWelcome">مرحبًا Abdelrahman</p><section class="admin-editor"><h3>💌 إدارة الرسائل اليومية</h3><p>كل رسالة في سطر مستقل داخل محرر JSON. يمكنك تعديل النصوص أو إضافة رسائل جديدة.</p><textarea id="weztyMessagesEditor" dir="ltr" spellcheck="false" style="width:100%;min-height:280px;background:#100a1b;color:#fff;border:1px solid #bd8bdd66;border-radius:12px;padding:12px;font:13px/1.6 monospace"></textarea><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button id="weztyLoadMessages">تحميل الرسائل الحالية</button><button id="weztySaveMessages">حفظ الرسائل على Firebase</button></div><p id="weztyAdminStatus" role="status"></p></section><section class="admin-editor"><h3>🧩 إدارة أسئلة اللعبة</h3><p>عدّل أسئلة كل مستوى. احتفظ بمفاتيح light وfeelings وdeep.</p><textarea id="weztyQuestionsEditor" dir="ltr" spellcheck="false" style="width:100%;min-height:260px;background:#100a1b;color:#fff;border:1px solid #bd8bdd66;border-radius:12px;padding:12px;font:13px/1.6 monospace"></textarea></section><section class="admin-editor"><h3>🎡 إدارة العجلة والتحديات</h3><p>كل قسم يحتوي name وitems. حافظ على 8 أقسام حتى تتطابق مع قطاعات العجلة الحالية.</p><textarea id="weztyWheelEditor" dir="ltr" spellcheck="false" style="width:100%;min-height:260px;background:#100a1b;color:#fff;border:1px solid #bd8bdd66;border-radius:12px;padding:12px;font:13px/1.6 monospace"></textarea></section><section class="admin-editor"><h3>🎨 الثيمات</h3><p>اختار الثيم؛ هيتطبق فورًا ويتحفظ تلقائيًا على Firebase.</p><select id="weztyThemeSelect" style="width:100%;padding:12px;border-radius:10px;background:#100a1b;color:white"><optgroup label="الثيمات الحالية"><option value="galaxy">Galaxy — البنفسجي الأصلي</option><option value="rose">Rose — الوردي</option><option value="ocean">Ocean — الأزرق</option><option value="darkBlue">Dark Blue — الأزرق الداكن</option><option value="purpleNeon">Purple Neon — البنفسجي النيون</option><option value="sunsetGlow">Sunset Glow — الغروب الذهبي</option><option value="natureForest">Nature Forest — الغابة الطبيعية</option></optgroup><optgroup label="الثيمات الجديدة"><option value="auroraGreen">Aurora Green</option><option value="galaxyDream">Galaxy Dream</option><option value="sakuraNight">Sakura Night</option><option value="pinkDream">Pink Dream — الحديقة الوردية</option><option value="oceanBlue">Ocean Blue</option><option value="royalGold">Royal Gold</option><option value="sunsetLove">Sunset Love</option><option value="cyberNeon">Cyber Neon</option><option value="softBeige">Soft Beige</option></optgroup></select></section><section class="admin-editor"><h3>🔐 Secret Zone</h3><p>محتوى القسم السري الظاهر للحسابين المصرح لهم.</p><label>عنوان القسم</label><input id="weztySecretTitle" style="width:100%;padding:12px;margin:8px 0;background:#100a1b;color:white;border:1px solid #bd8bdd66;border-radius:10px"><label>المحتوى</label><textarea id="weztySecretBody" style="width:100%;min-height:130px;padding:12px;background:#100a1b;color:white;border:1px solid #bd8bdd66;border-radius:10px"></textarea><label style="display:block;margin:10px 0"><input type="checkbox" id="weztySecretEnabled" checked> تفعيل ظهور Secret Zone</label></section><div style="display:flex;gap:8px;flex-wrap:wrap"><button id="weztyLoadAll">تحميل كل الإعدادات</button><button id="weztySaveAll">حفظ المراحل الأربع على Firebase</button></div><p id="weztyAllStatus" role="status"></p><p style="font-size:12px;color:#e7b8dc">تنبيه: حماية Firestore الفعلية تتطلب نشر القواعد المقترحة ومراجعة اختبارها في Firebase Console. إخفاء أدوات الإدارة وحده ليس حماية.</p><section class="admin-editor"><h3>💌 رسائل افتحي لما</h3><p>كل قسم في JSON: emoji وtitle وmessages (قائمة رسايل القسم، وبتظهر رسالة واحدة بس كل يوم بالتناوب). الصيغة القديمة body لسه شغالة.</p><textarea id="weztyOpenWhenEditor" dir="ltr" spellcheck="false" style="width:100%;min-height:220px;background:#100a1b;color:#fff;border:1px solid #bd8bdd66;border-radius:12px;padding:12px;font:13px/1.6 monospace"></textarea><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button id="weztyLoadOpenWhen" type="button">تحميل الرسائل الحالية</button><button id="weztySaveOpenWhen" type="button">حفظ على Firebase</button></div><p id="weztyOpenWhenStatus" role="status"></p></section><section class="admin-editor"><h3>💗 مفاجأة Do You Love Me</h3><p>كارت مفاجأة بيظهر لوزه أول ما تفتح التطبيق، وزرار NO بيهرب منها لحد ما تدوس YES 😂</p><p id="loveAdminStatus" role="status">جاري تحميل الحالة...</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button id="loveSendBtn" type="button">ابعت المفاجأة 💗</button><button id="lovePreviewBtn" type="button">معاينة 👀</button></div></section><button id="weztyLogout">تسجيل الخروج</button></div></div><div id="loveSurprise" role="dialog" aria-label="Do You Love Me?"><div class="love-hearts" id="loveHearts"></div><button id="lovePreviewClose" type="button" aria-label="إغلاق المعاينة">✕</button><div class="love-card"><div id="loveAskView"><div class="love-teddies">🧸 <span style="font-size:44px">💗</span></div><div class="love-teddies">🧸</div><div class="love-title">Do You Love Me?</div><div class="love-sub">I have a little question for you... 💗</div><div class="love-btns"><button id="loveYesBtn" type="button">YES</button><button id="loveNoBtn" type="button">NO 🥺</button></div></div><div id="loveYesView" style="display:none"><div class="love-big-heart">❤️</div><div class="love-knew">I KNEW IT!</div><div class="love-sub">I knew you loved me! 🥺</div><div class="love-forever">Love you forever 💗</div><div class="love-teddies" style="margin-top:14px">🧸 💞</div><div class="love-teddies">🧸</div><button id="loveCloseBtn" type="button">كمّلي يومك 💗</button></div></div></div><canvas id="galaxyCanvas"></canvas><section class="intro-screen" id="introScreen" aria-label="صفحة البداية"><div class="intro-card"><div class="intro-art"><div class="intro-orbit"></div><div class="intro-goose">🪿</div></div><h2>حدث خطأ ما</h2><p>مش تايهة ولا حاجة... رسالتك الحلوة ومفاجأة النهارده مستنيينكي هنا 💌</p><button class="intro-button" id="goHomeButton" type="button">Go to Home</button><span class="intro-note">A little message made just for you ✨</span></div></section><section class="page-section active" id="messagesPage"><main class="card"><div class="heart">💗</div><h1>وزتي، يا أجمل حاجة في دنيتي</h1><div class="sub">كل يوم رسالة مخصوصة ليكي يا وزة 💌</div><div class="message" id="message">جاري تحميل رسالة النهارده...</div><div class="date" id="date"></div><div class="read-section"><p>خلصتي قراءة رسالة النهارده يا وزتي؟ 💗</p><button class="read-btn" id="herRead">أنا وزه ❤️ قريت الرسالة</button><button class="read-btn" id="myRead">أنا عبدالرحمن 💙 قريت الرسالة</button><div id="readStatus">جاري تحميل حالة القراءة...</div><div id="readScore" style="margin-top:12px"></div></div><div class="footer">ربنا يخليكي ليا ويحفظك من كل شر يا حبيبتي 🤍</div></main></section><section class="page-section" id="wheelPage"><section class="wheel-section"><h2>🎡 عجلة المفاجآت بتاعتك</h2><div class="wheel-sub">كل يوم ليكي لفة واحدة، شوفي النهارده مخبيلك إيه ❤️</div><div class="wheel-wrap"><div class="wheel-pointer"></div><div class="wheel" id="wheel"><span class="wheel-label" style="--x:62.4%;--y:19.7%">❤️ الحب</span><span class="wheel-label" style="--x:80.3%;--y:37.6%">😂 الضحك</span><span class="wheel-label" style="--x:80.3%;--y:62.4%">🎁 المفاجآت</span><span class="wheel-label" style="--x:62.4%;--y:80.3%">📸 الصور</span><span class="wheel-label" style="--x:37.6%;--y:80.3%">💌 الرسائل</span><span class="wheel-label" style="--x:19.7%;--y:62.4%">🧠 الأسئلة</span><span class="wheel-label" style="--x:19.7%;--y:37.6%">🥰 رومانسية</span><span class="wheel-label" style="--x:37.6%;--y:19.7%">✨ متنوعة</span></div><div class="wheel-center">💗</div></div><button class="wheel-btn" id="spinButton">لفّي العجلة 🎀</button><div class="wheel-status" id="wheelStatus"></div><div class="wheel-result" id="wheelResult"><h3>🎉 تحدي النهارده</h3><p id="challengeText"></p><div class="wheel-count" id="wheelCount"></div></div></section></section><section class="page-section" id="gamePage"><section class="game-section"><h2>🧩 اعرفيني أكتر</h2><div class="game-sub">سؤال ليكي وسؤال ليا... نشوف قد إيه عارفين بعض؟ ❤️</div><div class="game-sub" id="roleStatus">هويتك بتتحدد تلقائيًا من حساب تسجيل الدخول ❤️</div><div id="gameSetup"><div class="game-sub">اختاروا مستوى الأسئلة وابدأوا جولتكوا</div><div class="game-levels"><button class="level-btn selected" data-level="light">🌸 خفيف</button><button class="level-btn" data-level="feelings">❤️ مشاعر</button><button class="level-btn" data-level="deep">🧠 عميق</button></div><button class="game-action" id="startGame">ابدأوا اللعب 🎀</button></div><div id="gamePlay" class="game-panel game-hidden"><div class="game-turn" id="gameTurn"></div><div class="game-question" id="gameQuestion"></div><textarea class="game-answer" id="gameAnswer" placeholder="اكتب إجابتك هنا..."></textarea><button class="game-action" id="saveAnswer">احفظ الإجابة وكمل</button><div class="game-progress" id="gameProgress"></div><div class="game-summary" id="gameLiveAnswers"></div></div><div id="gameDone" class="game-panel game-hidden"><h3 style="color:#ff9cdd">خلصتوا الجولة! 🎉</h3><div class="game-summary" id="gameSummary"></div><button class="game-action" id="newGame">العبوا جولة جديدة</button></div></section></section><section class="page-section" id="studyPage"><main class="study-page"><h2>📚 سباق المذاكرة</h2><div class="game-sub">الفاينل — مين يخلص الأول؟ 💪</div><div id="studyRaceCard" class="game-panel"></div><div id="studyLoserCard" class="game-panel" style="margin-top:12px"></div><div id="studySectionsView" style="margin-top:12px"><div class="game-sub" style="text-align:right;font-weight:800">📖 الأقسام</div><div id="studySectionsList" class="study-grid"></div></div><div id="studyLecturesView" class="game-hidden" style="margin-top:12px"><button id="studyBackBtn" class="game-action" type="button" style="margin-bottom:10px">‹ رجوع للأقسام</button><h3 id="studySectionTitle" style="margin:4px 0 2px"></h3><div id="studySectionSub" class="game-sub" style="text-align:right"></div><div id="studyLecturesList" class="study-grid" style="margin-top:10px"></div></div></main></section><section class="page-section" id="memoriesPage"><main class="memories-page"><h2 class="memories-title">♡ Our Memories ♡</h2><p class="memories-subtitle">Two confessions... One beautiful story. ❤️</p><article class="memory-counter" aria-live="off"><h3 class="memory-label"><span class="memory-icon">♥</span>The Day You First Said "I Love You"</h3><p class="memory-date">June 23, 2026 · 2:14 PM</p><div class="memory-days" id="memoryYouDays">0 <span>Days</span></div><div class="memory-units"><div class="memory-unit"><b id="memoryYouHours">00</b>Hours</div><div class="memory-unit"><b id="memoryYouMinutes">00</b>Minutes</div><div class="memory-unit"><b id="memoryYouSeconds">00</b>Seconds</div></div></article><article class="memory-counter" aria-live="off"><h3 class="memory-label"><span class="memory-icon">✉</span>The Day I First Said "I Love You"</h3><p class="memory-date">May 19, 2026 · 1:14 AM</p><div class="memory-days" id="memoryIDays">0 <span>Days</span></div><div class="memory-units"><div class="memory-unit"><b id="memoryIHours">00</b>Hours</div><div class="memory-unit"><b id="memoryIMinutes">00</b>Minutes</div><div class="memory-unit"><b id="memoryISeconds">00</b>Seconds</div></div></article><p class="memory-footer"><span class="memory-sparkle">✦</span> Every second since then has been a beautiful memory. ❤️</p></main></section>
-<section class="page-section" id="mysteryPage">
- <main class="mystery-page game-center-page">
+<section class="page-section" id="gamesPage">
+ <main class="game-center-page">
   <div id="gameCenterHome">
-   <div class="mystery-kicker">WEZTY • PLAY TOGETHER</div>
-   <h2 class="mystery-title">🎮 Game Center</h2>
-   <p class="mystery-subtitle">مركز ألعابكم — اختاروا التحدي وابدأوا اللعب.</p>
+   <div class="center-kicker">WEZTY • PLAY TOGETHER</div>
+   <h2 class="center-title">🎮 Game Center</h2>
+   <p class="center-subtitle">مركز ألعابكم — اختاروا التحدي وابدأوا اللعب.</p>
    <div class="center-game-grid">
-    <button class="center-game-card" id="openMysteryHub" type="button"><span>🕵️</span><strong>Mystery Room</strong><small>قضايا وتحقيقات وتحديات ذكاء</small></button>
-    <button class="center-game-card" id="openNumberHub" type="button"><span>🔢</span><strong>Guess the Number</strong><small>كل واحد يخمن الرقم السري للتاني</small></button>
+    <button class="center-game-card" id="openMissHearts" type="button"><span>❤️</span><strong>عداد قلوب وحشتيني</strong><small>كل دوسة قلب توصّل للتاني على طول</small></button>
     <button class="center-game-card" id="openHeartCatch" type="button"><span>💗</span><strong>صيد القلوب</strong><small>قلوب بتقع... اصطاديها واجمعي أكثر</small></button>
+    <button class="center-game-card" id="openOpenWhen" type="button"><span>💌</span><strong>افتحي لما...</strong><small>رسايل مني ليكي، افتحي اللي يناسب حالتك</small></button>
+    <button class="center-game-card" id="openNumberHub" type="button"><span>🔢</span><strong>Guess the Number</strong><small>كل واحد يخمن الرقم السري للتاني</small></button>
    </div>
    <div class="center-coming">✨ ألعاب جديدة قريبًا</div>
-   <div id="missHearts" style="margin-top:18px;position:relative;overflow:hidden;border-radius:24px;background:linear-gradient(135deg,#ffd3e2,#f3c6ff,#ffd9e8);padding:22px 14px 24px;text-align:center"><div id="missHeartsFloat" style="position:absolute;inset:0;pointer-events:none;overflow:hidden"></div><div id="missHeartsTitle" style="position:relative;color:#c2185b;font-size:24px;font-weight:800">وحشتيني 💗</div><div style="position:relative;color:#8a5a72;font-size:13px;margin-top:2px">كل دوسة قلب توصّل للتاني على طول</div><button id="missHeartBtn" type="button" aria-label="ابعت قلب" style="position:relative;margin-top:16px;width:104px;height:104px;border-radius:50%;border:none;background:radial-gradient(circle at 35% 30%,#ff8fab,#e91e63);box-shadow:0 14px 34px rgba(233,30,99,.4);font-size:50px;cursor:pointer;transition:transform .12s;font-family:inherit">❤️</button><div style="position:relative;display:flex;justify-content:center;gap:30px;margin-top:16px;color:#c2185b;font-weight:800"><div><div style="font-size:13px;color:#8a5a72;font-weight:700">عبدالرحمن 💙</div><div id="missAdminCount" style="font-size:24px">0</div></div><div><div style="font-size:13px;color:#8a5a72;font-weight:700">وزه 💗</div><div id="missViewerCount" style="font-size:24px">0</div></div></div></div>
-   <div id="openWhenCard" style="margin-top:18px;position:relative;border-radius:24px;background:linear-gradient(135deg,#ffe3ee,#f3e0ff);padding:22px 16px 24px;text-align:center"><div style="color:#c2185b;font-size:24px;font-weight:800">💌 افتحي لما...</div><div style="color:#8a5a72;font-size:13px;margin-top:2px">رسايل مني ليكي، افتحي اللي يناسب حالتك</div><div id="openWhenList" style="display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:16px"></div></div><div id="openWhenModal" style="display:none;position:fixed;inset:0;z-index:2900;background:rgba(60,10,40,.55);backdrop-filter:blur(4px);align-items:center;justify-content:center;padding:20px;box-sizing:border-box"><div style="background:linear-gradient(160deg,#fff5f9,#ffe9f3);border-radius:28px;max-width:430px;width:100%;padding:30px 24px;text-align:center;box-shadow:0 20px 60px rgba(120,20,80,.35);max-height:86vh;overflow-y:auto;box-sizing:border-box"><div id="openWhenModalEmoji" style="font-size:52px"></div><div id="openWhenModalTitle" style="color:#c2185b;font-size:23px;font-weight:800;margin-top:8px"></div><div id="openWhenModalBody" style="color:#6b4256;font-size:16px;line-height:2;margin-top:14px;white-space:pre-wrap"></div><button id="openWhenClose" type="button" style="margin-top:22px;background:linear-gradient(135deg,#ff5e8a,#e91e63);color:#fff;border:none;border-radius:999px;padding:12px 36px;font-size:15px;font-weight:800;cursor:pointer;font-family:inherit">قفل الرسالة 💗</button></div></div>
-
   </div>
 
-<div id="heartCatch" class="mystery-hidden">
-   <button class="mystery-back center-back" type="button" data-center-back id="heartCatchBack">← مركز الألعاب</button>
-   <div class="mystery-kicker">💗 HEART CATCH</div>
-   <h2 class="mystery-title">صيد القلوب</h2>
-   <p class="mystery-subtitle">قلوب بتقع من السما... دوسي عليها واصطاديها قبل ما توصل الأرض، وكل ما تجمعي أكثر تطلعلك رسالة 💌</p>
+<div id="heartCatch" class="center-hidden">
+   <button class="center-back" type="button" data-center-back id="heartCatchBack">خروج ← مركز الألعاب</button>
+   <div class="center-kicker">💗 HEART CATCH</div>
+   <h2 class="center-title">صيد القلوب</h2>
+   <p class="center-subtitle">قلوب بتقع من السما... دوسي عليها واصطاديها قبل ما توصل الأرض، وكل ما تجمعي أكثر تطلعلك رسالة 💌</p>
    <div class="hc-bar"><span>⏱️ <b id="hcTime">30</b></span><span>💗 <b id="hcScore">0</b></span><span id="hcBestLine">أحسن نتيجة: —</span></div>
    <div id="hcArea">
     <div id="hcToast"></div>
@@ -595,56 +553,29 @@ body::before{content:none!important;}
    </div>
   </div>
 
-  <div id="mysteryHub" class="mystery-hidden">
-   <button class="mystery-back center-back" type="button" data-center-back>← مركز الألعاب</button>
-   <div class="mystery-kicker">🕵️ MYSTERY ROOM</div>
-   <h2 class="mystery-title">غرفة التحقيق</h2>
-   <p class="mystery-subtitle">اختاروا طريقة اللعب: تعاون أو منافسة، وكل قضية ليها تفاصيلها.</p><div id="mysteryStatus" class="mystery-status">جاري الاتصال بغرفة التحقيق...</div>
-   <div class="mystery-mode-grid">
-    <button class="mystery-mode-card" id="openCoopCases" type="button"><strong>🤝 التحقيق المشترك</strong><small>اجمعوا الأدلة واكتبوا استنتاجاتكم سوا.</small></button>
-    <button class="mystery-mode-card" id="openSoloCases" type="button"><strong>⚔️ تحدي المحققين</strong><small>كل واحد يحل لوحده، والنتيجة تظهر بعد ما الاتنين يسلّموا.</small></button>
-   </div>
-   <div id="mysteryCasePicker" class="mystery-case-grid mystery-hidden">
-    <button class="mystery-case-card" type="button" data-mystery-case="mansion"><span class="mystery-case-icon">🏰</span><strong>القصر الغامض</strong><span>قطعة أثرية اختفت من غرفة مغلقة.</span><small>القضية الأولى • 6 أدلة</small></button>
-    <button class="mystery-case-card" type="button" data-mystery-case="train"><span class="mystery-case-icon">🚆</span><strong>لغز القطار</strong><span>حقيبة اختفت أثناء الرحلة.</span><small>القضية الثانية • 6 أدلة</small></button>
-    <button class="mystery-case-card" type="button" data-mystery-case="museum"><span class="mystery-case-icon">🏛️</span><strong>سر المتحف</strong><span>لوحة أصلية اختفت ليلة الافتتاح، والنسخة المزيفة مكانها.</span><small>القضية الثالثة • صعب • 6 أدلة</small></button>
-    <button class="mystery-case-card" type="button" data-mystery-case="lighthouse"><span class="mystery-case-icon">🌊</span><strong>منارة منتصف الليل</strong><span>إشارة المنارة توقفت قبل وصول سفينة بدقائق.</span><small>القضية الرابعة • خبير • 6 أدلة</small></button>
-   </div>
+  <div id="missHeartsPage" class="center-hidden">
+   <button class="center-back" type="button" data-center-back>خروج ← مركز الألعاب</button>
+   <div id="missHearts" style="margin-top:18px;position:relative;overflow:hidden;border-radius:24px;background:linear-gradient(135deg,#ffd3e2,#f3c6ff,#ffd9e8);padding:22px 14px 24px;text-align:center"><div id="missHeartsFloat" style="position:absolute;inset:0;pointer-events:none;overflow:hidden"></div><div id="missHeartsTitle" style="position:relative;color:#c2185b;font-size:24px;font-weight:800">وحشتيني 💗</div><div style="position:relative;color:#8a5a72;font-size:13px;margin-top:2px">كل دوسة قلب توصّل للتاني على طول</div><button id="missHeartBtn" type="button" aria-label="ابعت قلب" style="position:relative;margin-top:16px;width:104px;height:104px;border-radius:50%;border:none;background:radial-gradient(circle at 35% 30%,#ff8fab,#e91e63);box-shadow:0 14px 34px rgba(233,30,99,.4);font-size:50px;cursor:pointer;transition:transform .12s;font-family:inherit">❤️</button><div style="position:relative;display:flex;justify-content:center;gap:30px;margin-top:16px;color:#c2185b;font-weight:800"><div><div style="font-size:13px;color:#8a5a72;font-weight:700">عبدالرحمن 💙</div><div id="missAdminCount" style="font-size:24px">0</div></div><div><div style="font-size:13px;color:#8a5a72;font-weight:700">وزه 💗</div><div id="missViewerCount" style="font-size:24px">0</div></div></div></div>
   </div>
 
-  <div id="mysteryInvestigation" class="mystery-investigation mystery-hidden">
-   <button id="mysteryBack" class="mystery-back" type="button">← كل القضايا</button>
-   <div class="mystery-case-heading"><div id="mysteryCaseIcon" class="mystery-case-icon">🏰</div><div><h3 id="mysteryCaseTitle"></h3><p id="mysteryCaseIntro"></p></div></div>
-   <div class="mystery-progress-wrap"><div class="mystery-progress-label"><span>الأدلة المكتشفة</span><b id="mysteryProgress">0 / 6</b></div><div class="mystery-progress-track"><i id="mysteryProgressBar"></i></div></div>
-   <h4 class="mystery-section-title">ملف الأدلة</h4><div id="mysteryClues" class="mystery-clues"></div>
-   <h4 class="mystery-section-title">دفتر التحقيق المشترك</h4><p class="mystery-hint">أي ملاحظة يضيفها واحد فيكم هتظهر عند التاني مباشرة.</p>
-   <form id="mysteryNoteForm" class="mystery-note-form"><textarea id="mysteryNoteInput" maxlength="500" rows="2" placeholder="اكتبوا ملاحظة أو استنتاج..."></textarea><button id="mysteryNoteSave" type="submit">أضف للدفتر</button></form>
-   <div id="mysteryNotes" class="mystery-notes"></div>
-   <div class="mystery-final-box"><h4 class="mystery-section-title">الاستنتاج النهائي</h4><p class="mystery-hint">لما تتفقوا، اختاروا الشخص المسؤول واكتبوا تفسيركم.</p><label for="mysterySuspect">مين المسؤول؟</label><select id="mysterySuspect"><option value="">اختاروا من المشتبه فيهم</option></select><textarea id="mysteryExplanation" maxlength="800" rows="3" placeholder="إيه الأدلة اللي خلتكم توصلوا للاستنتاج ده؟"></textarea><button id="mysterySubmitFinal" type="button">اعتماد الحل النهائي 🔎</button><div id="mysteryReveal" class="mystery-reveal"></div></div>
+  <div id="openWhenPage" class="center-hidden">
+   <button class="center-back" type="button" data-center-back>خروج ← مركز الألعاب</button>
+   <div id="openWhenCard" style="margin-top:18px;position:relative;border-radius:24px;background:linear-gradient(135deg,#ffe3ee,#f3e0ff);padding:22px 16px 24px;text-align:center"><div style="color:#c2185b;font-size:24px;font-weight:800">💌 افتحي لما...</div><div style="color:#8a5a72;font-size:13px;margin-top:2px">رسايل مني ليكي، افتحي اللي يناسب حالتك</div><div id="openWhenList" style="display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:16px"></div></div><div id="openWhenModal" style="display:none;position:fixed;inset:0;z-index:2900;background:rgba(60,10,40,.55);backdrop-filter:blur(4px);align-items:center;justify-content:center;padding:20px;box-sizing:border-box"><div style="background:linear-gradient(160deg,#fff5f9,#ffe9f3);border-radius:28px;max-width:430px;width:100%;padding:30px 24px;text-align:center;box-shadow:0 20px 60px rgba(120,20,80,.35);max-height:86vh;overflow-y:auto;box-sizing:border-box"><div id="openWhenModalEmoji" style="font-size:52px"></div><div id="openWhenModalTitle" style="color:#c2185b;font-size:23px;font-weight:800;margin-top:8px"></div><div id="openWhenModalBody" style="color:#6b4256;font-size:16px;line-height:2;margin-top:14px;white-space:pre-wrap"></div><button id="openWhenClose" type="button" style="margin-top:22px;background:linear-gradient(135deg,#ff5e8a,#e91e63);color:#fff;border:none;border-radius:999px;padding:12px 36px;font-size:15px;font-weight:800;cursor:pointer;font-family:inherit">قفل الرسالة 💗</button></div></div>
   </div>
 
-  <div id="mysterySolo" class="mystery-investigation mystery-hidden">
-   <button id="mysterySoloBack" class="mystery-back" type="button">← القضايا</button>
-   <div class="mystery-case-heading"><div id="soloCaseIcon" class="mystery-case-icon">🏛️</div><div><h3 id="soloCaseTitle"></h3><p id="soloCaseIntro"></p></div></div>
-   <p class="mystery-hint">حل القضية بنفسك. تقدمك وإجابتك منفصلين عن الطرف الآخر، والنتيجة النهائية هتظهر بعد تسليمكما.</p>
-   <div class="mystery-progress-wrap"><div class="mystery-progress-label"><span>أدلتك المكتشفة</span><b id="soloProgress">0 / 6</b></div><div class="mystery-progress-track"><i id="soloProgressBar"></i></div></div>
-   <h4 class="mystery-section-title">أدلة القضية</h4><div id="soloClues" class="mystery-clues"></div>
-   <div class="mystery-final-box"><h4 class="mystery-section-title">إجابتك النهائية</h4><label for="soloSuspect">مين المسؤول؟</label><select id="soloSuspect"><option value="">اختار المشتبه فيه</option></select><textarea id="soloExplanation" maxlength="800" rows="3" placeholder="اكتب تفسيرك والأدلة اللي اعتمدت عليها"></textarea><button id="soloSubmit" type="button">تسليم إجابتي 🔎</button><div id="soloResult" class="mystery-reveal"></div></div>
-  </div>
-
-  <div id="numberGame" class="mystery-investigation mystery-hidden">
-   <button class="mystery-back center-back" type="button" data-center-back>← مركز الألعاب</button>
-   <div class="mystery-kicker">🔢 SECRET CODE DUEL</div><h2 class="mystery-title">Guess the Number</h2>
-   <p class="mystery-subtitle">كل واحد يختار رقم سري من 3 خانات مختلفة، وبعدها تحاولوا تكتشفوا رقم بعض.</p>
-   <div id="numberStatus" class="mystery-status">جاري الاتصال...</div>
+  <div id="numberGame" class="center-panel center-hidden">
+   <button class="center-back" type="button" data-center-back>خروج ← مركز الألعاب</button>
+   <div class="center-kicker">🔢 SECRET CODE DUEL</div><h2 class="center-title">Guess the Number</h2>
+   <p class="center-subtitle">كل واحد يختار رقم سري من 3 خانات مختلفة، وبعدها تحاولوا تكتشفوا رقم بعض.</p>
+   <div id="numberStatus" class="center-status">جاري الاتصال...</div>
    <div class="number-secret-box"><strong>1. اختار رقمك السري</strong><p>الرقم مش هيظهر للطرف التاني. الأرقام لازم تكون مختلفة، والصفر مسموح في البداية.</p><div class="number-input-row"><input id="numberSecretInput" inputmode="numeric" maxlength="3" placeholder="مثال 047" autocomplete="off"><button id="numberSetSecret" type="button">تأكيد الرقم</button></div><small id="numberSecretState"></small></div>
    <div class="number-secret-box"><strong>2. خمن رقم الطرف التاني</strong><div class="number-input-row"><input id="numberGuessInput" inputmode="numeric" maxlength="3" placeholder="3 أرقام مختلفة" autocomplete="off"><button id="numberSendGuess" type="button">إرسال التخمين</button></div><small>النتيجة: أرقام صحيحة في مكانها، وأرقام صحيحة في أماكن مختلفة.</small></div>
    <div class="number-secret-box"><strong>سجل التخمينات</strong><div id="numberHistory" class="number-history">لسه مفيش تخمينات.</div></div>
-   <button id="numberNewRound" class="mystery-back" type="button">بدء جولة جديدة ↻</button>
+   <button id="numberNewRound" class="center-back" type="button">بدء جولة جديدة ↻</button>
   </div>
  </main>
 </section>
-<section class="page-section" id="secretPage"><main class="coming-page"><div class="coming-badge">🔐 Private corner</div><h2 class="coming-title" id="secretPageTitle">Secret Zone</h2><p class="coming-subtitle" id="secretPageBody">مساحة صغيرة خاصة بيكم ❤️</p></main></section><section class="page-section" id="comingPage"><main class="private-chat"><div class="coming-badge">💌 Private messages</div><h2 class="coming-title">Messages</h2><p class="coming-subtitle">أي رسالة تبعتها هتظهر عند الطرف التاني مباشرة ❤️</p><div id="privateChatStatus" class="chat-status">جاري الاتصال...</div><div id="weztyPushStatus" class="chat-status">الإشعارات: جاري التحقق...</div><button id="weztyPushRetry" class="game-action" type="button" style="margin:4px 0 8px;padding:6px 10px;font-size:12px">إعادة تسجيل الإشعارات 🔔</button><div id="privateChatMessages" class="private-chat-messages" aria-live="polite"></div><form id="privateChatForm" class="private-chat-form"><textarea id="privateChatInput" maxlength="2000" rows="2" placeholder="اكتب رسالتك هنا..." required></textarea><button id="privateChatSend" class="game-action" type="submit">إرسال 💌</button></form></main></section><nav class="bottom-nav" aria-label="التنقل بين أقسام الموقع"><button class="nav-btn active" type="button" data-page="messagesPage"><span class="nav-icon">💌</span><span>Chat</span></button><button class="nav-btn" type="button" data-page="wheelPage"><span class="nav-icon">🎡</span><span>Wheel</span></button><button class="nav-btn" type="button" data-page="gamePage"><span class="nav-icon">🧩</span><span>Know Me</span></button><button class="nav-btn" type="button" data-page="studyPage"><span class="nav-icon">📚</span><span>Study</span></button><button class="nav-btn" type="button" data-page="memoriesPage"><span class="nav-icon">💗</span><span>Memories</span></button><button class="nav-btn" type="button" data-page="comingPage"><span class="nav-icon">💌</span><span>Our Message</span></button><button class="nav-btn" type="button" data-page="mysteryPage"><span class="nav-icon">🎮</span><span>Games</span></button><button class="nav-btn" type="button" data-page="secretPage"><span class="nav-icon">🔐</span><span>Secret</span></button></nav><div class="touch-surprise" id="touchSurprise"><div class="surprise-box"><div class="big-heart">💗</div><p>عارفة يا وزتي؟ 🥹<br>كل لمسة منك هنا بتفكرني<br>قد إيه إنتي مميزة عندي ❤️</p><button class="surprise-close" id="closeSurprise">بحبك يا وزة 💕</button></div></div><script>
+<section class="page-section" id="secretPage"><main class="coming-page"><div class="coming-badge">🔐 Private corner</div><h2 class="coming-title" id="secretPageTitle">Secret Zone</h2><p class="coming-subtitle" id="secretPageBody">مساحة صغيرة خاصة بيكم ❤️</p></main></section><section class="page-section" id="comingPage"><main class="private-chat"><div class="coming-badge">💌 Private messages</div><h2 class="coming-title">Messages</h2><p class="coming-subtitle">أي رسالة تبعتها هتظهر عند الطرف التاني مباشرة ❤️</p><div id="privateChatStatus" class="chat-status">جاري الاتصال...</div><div id="weztyPushStatus" class="chat-status">الإشعارات: جاري التحقق...</div><button id="weztyPushRetry" class="game-action" type="button" style="margin:4px 0 8px;padding:6px 10px;font-size:12px">إعادة تسجيل الإشعارات 🔔</button><div id="privateChatMessages" class="private-chat-messages" aria-live="polite"></div><form id="privateChatForm" class="private-chat-form"><textarea id="privateChatInput" maxlength="2000" rows="2" placeholder="اكتب رسالتك هنا..." required></textarea><button id="privateChatSend" class="game-action" type="submit">إرسال 💌</button></form></main></section><nav class="bottom-nav" aria-label="التنقل بين أقسام الموقع"><button class="nav-btn active" type="button" data-page="messagesPage"><span class="nav-icon">💌</span><span>Chat</span></button><button class="nav-btn" type="button" data-page="wheelPage"><span class="nav-icon">🎡</span><span>Wheel</span></button><button class="nav-btn" type="button" data-page="gamePage"><span class="nav-icon">🧩</span><span>Know Me</span></button><button class="nav-btn" type="button" data-page="studyPage"><span class="nav-icon">📚</span><span>Study</span></button><button class="nav-btn" type="button" data-page="memoriesPage"><span class="nav-icon">💗</span><span>Memories</span></button><button class="nav-btn" type="button" data-page="comingPage"><span class="nav-icon">💌</span><span>Our Message</span></button><button class="nav-btn" type="button" data-page="gamesPage"><span class="nav-icon">🎮</span><span>Games</span></button><button class="nav-btn" type="button" data-page="secretPage"><span class="nav-icon">🔐</span><span>Secret</span></button></nav><div class="touch-surprise" id="touchSurprise"><div class="surprise-box"><div class="big-heart">💗</div><p>عارفة يا وزتي؟ 🥹<br>كل لمسة منك هنا بتفكرني<br>قد إيه إنتي مميزة عندي ❤️</p><button class="surprise-close" id="closeSurprise">بحبك يا وزة 💕</button></div></div><script>
 (function(){var form=document.getElementById("weztyLoginForm");var err=document.getElementById("weztyAuthError");window.addEventListener("error",function(e){if(err&&e&&e.message){err.textContent="خطأ في تحميل التطبيق: "+e.message;}});setTimeout(function(){if(!window.__weztyLoginReady&&err){err.textContent="التطبيق بيحمّل ببطء شديد. اقفل التطبيق خالص وافتحه تاني، ولو فضلت المشكلة امسح ذاكرة التخزين بتاعة التطبيق من إعدادات الموبايل.";}},15000);if(!form)return;form.addEventListener("submit",function(e){e.preventDefault();setTimeout(function(){if(!window.__weztyLoginReady&&err){err.textContent="كود الدخول مشتغلش في التطبيق. اقفل التطبيق خالص وافتحه تاني، ولو فضلت المشكلة امسح ذاكرة التخزين بتاعة التطبيق من إعدادات الموبايل.";}},2000);},true);})();
 </script>
 <script type="module">
@@ -1653,7 +1584,6 @@ document.getElementById("privateChatForm").addEventListener("submit",async event
 });
 onAuthStateChanged(auth,async user=>{
  console.info("WEZTY AUTH STATE:",user?user.uid:"NO USER");
- stopMysteryListeners();
  try{
  if(unsubscribePrivateChat){unsubscribePrivateChat();unsubscribePrivateChat=null;}
  if(unsubscribeWeztyContent){unsubscribeWeztyContent();unsubscribeWeztyContent=null;}stopStudyRaceListeners();stopLoveSurpriseListener();stopMissHeartsListener();stopHeartCatchListener();
@@ -1677,7 +1607,7 @@ onAuthStateChanged(auth,async user=>{
  authGate.style.display="none";render();listenToPrivateChat();listenToStudyRace();listenToLoveSurprise();listenToMissHearts();listenToHeartCatch();
  document.getElementById("weztyAdminBar").style.display=currentWeztyRole==="admin"?"block":"none";
  document.getElementById("weztyAdminWelcome").textContent=currentWeztyRole==="admin"?"مرحبًا Abdelrahman — Admin":"";
- try{await refreshReadStatus();listenToSharedGame();setRole(currentWeztyRole==="admin"?"me":"her");startMysteryListeners()}catch(error){console.error("WEZTY data initialization:",error);document.getElementById("readStatus").textContent="تعذر الاتصال بقاعدة البيانات. راجع إعدادات Firebase."}
+ try{await refreshReadStatus();listenToSharedGame();setRole(currentWeztyRole==="admin"?"me":"her")}catch(error){console.error("WEZTY data initialization:",error);document.getElementById("readStatus").textContent="تعذر الاتصال بقاعدة البيانات. راجع إعدادات Firebase."}
  }catch(authInitError){
   console.error("WEZTY AUTH INITIALIZATION ERROR:",authInitError);
   authError.textContent="تم تسجيل الدخول لكن حدث خطأ أثناء فتح التطبيق: "+(authInitError.code||authInitError.message||"خطأ غير معروف");
@@ -1853,20 +1783,18 @@ gameEl("saveAnswer").addEventListener("click",async()=>{
 gameEl("newGame").addEventListener("click",()=>{gameDone.classList.add("game-hidden");gameSetup.classList.remove("game-hidden");sharedGame=null;gameEl("gameAnswer").value=""});
 
 
-// Mystery Room: two shared co-op cases. Both authorized accounts can investigate.
-
 /* Game Center navigation */
 const gc=id=>document.getElementById(id);
-let mysteryPlayMode="coop",activeSoloCase=null,soloFound=[];
+function gcEscape(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function showGameCenterPanel(panel){
- ["gameCenterHome","mysteryHub","numberGame","mysteryInvestigation","mysterySolo","heartCatch"].forEach(id=>gc(id)?.classList.add("mystery-hidden"));
- gc(panel)?.classList.remove("mystery-hidden");
+ ["gameCenterHome","numberGame","heartCatch","missHeartsPage","openWhenPage"].forEach(id=>gc(id)?.classList.add("center-hidden"));
+ gc(panel)?.classList.remove("center-hidden");
+ const page=gc("gamesPage")?.querySelector(".game-center-page");if(page)page.scrollTop=0;
 }
-gc("openMysteryHub").addEventListener("click",()=>showGameCenterPanel("mysteryHub"));
+gc("openMissHearts").addEventListener("click",()=>showGameCenterPanel("missHeartsPage"));
+gc("openOpenWhen").addEventListener("click",()=>showGameCenterPanel("openWhenPage"));
 gc("openNumberHub").addEventListener("click",()=>{showGameCenterPanel("numberGame");initNumberGame()});
 document.querySelectorAll("[data-center-back]").forEach(b=>b.addEventListener("click",()=>showGameCenterPanel("gameCenterHome")));
-gc("openCoopCases").addEventListener("click",()=>{mysteryPlayMode="coop";gc("mysteryCasePicker").classList.remove("mystery-hidden");});
-gc("openSoloCases").addEventListener("click",()=>{mysteryPlayMode="solo";gc("mysteryCasePicker").classList.remove("mystery-hidden");});
 /* Secret-code game: each player's secret is stored in a UID-owned document. */
 const numberPublicRef=doc(db,"number_game_sessions","current");
 const numberSecretRef=uid=>doc(db,"number_game_secrets",uid);
@@ -1912,7 +1840,7 @@ function renderNumberGame(){
  gc("numberSecretState").textContent=ownSecret?"✅ رقمك السري: "+ownSecret+" (ظاهر عندك أنت بس)":myReady?"✅ رقمك السري محفوظ للجولة الحالية.":"لسه ما اخترتش رقم سري للجولة.";
  gc("numberSecretInput").disabled=myReady||!!state.winner;gc("numberSetSecret").disabled=myReady||!!state.winner;
  gc("numberGuessInput").disabled=!myTurn;gc("numberSendGuess").disabled=!myTurn;
- gc("numberHistory").innerHTML=guesses.length?guesses.slice().reverse().map(g=>`<div class="number-history-row"><b>${mysteryEscape(g.guess)}</b><small>${mysteryEscape(numberPlayerName(g.fromUid))} ← ${g.feedback?`${g.feedback.exact} في مكانهم • ${g.feedback.misplaced} في مكان غلط`:"في انتظار تسجيل النتيجة"}</small></div>`).join(""):'لسه مفيش تخمينات.';
+ gc("numberHistory").innerHTML=guesses.length?guesses.slice().reverse().map(g=>`<div class="number-history-row"><b>${gcEscape(g.guess)}</b><small>${gcEscape(numberPlayerName(g.fromUid))} ← ${g.feedback?`${g.feedback.exact} في مكانهم • ${g.feedback.misplaced} في مكان غلط`:"في انتظار تسجيل النتيجة"}</small></div>`).join(""):'لسه مفيش تخمينات.';
 }
 async function processIncomingNumberGuesses(){
  const user=auth.currentUser;if(!user||!numberPublicState)return;
@@ -1985,254 +1913,6 @@ gc("numberNewRound").addEventListener("click",async()=>{
  if(!confirm("تبدأوا جولة جديدة؟ هتحتاجوا تختاروا أرقام سرية جديدة."))return;
  try{await setDoc(numberPublicRef,{roundId:"round-"+Date.now(),ready:{},firstReadyUid:null,turnUid:null,guesses:[],winner:null,updatedAt:serverTimestamp()});}
  catch(e){alert("تعذر بدء جولة جديدة.")}
-});
-/* Individual case challenge: private answer docs, shared completion flags. */
-const soloStatusRef=caseId=>doc(db,"mystery_solo_status",caseId);
-const soloPrivateRef=(caseId,uid)=>doc(db,"mystery_solo_private",caseId+"_"+uid);
-let soloStatusUnsub=null,soloStatusData=null,soloOwnUnsub=null,soloOwnData=null;
-function soloStorageKey(){return "wezty_solo_"+activeSoloCase+"_"+auth.currentUser.uid}
-function renderSoloCase(){
- if(!activeSoloCase||!auth.currentUser)return;
- const cfg=MYSTERY_CASES[activeSoloCase],done=soloStatusData?.completed===true;
- gc("soloCaseIcon").textContent=cfg.icon;gc("soloCaseTitle").textContent=cfg.title;gc("soloCaseIntro").textContent=cfg.intro;
- gc("soloProgress").textContent=soloFound.length+" / "+cfg.clues.length;gc("soloProgressBar").style.width=(soloFound.length/cfg.clues.length*100)+"%";
- gc("soloClues").innerHTML=cfg.clues.map((c,i)=>{const found=soloFound.includes(i);return `<div class="mystery-clue ${found?"found":""}"><button type="button" data-solo-clue="${i}" ${found||soloOwnData?"disabled":""}><strong>${found?mysteryEscape(c.title):"دليل مقفول • "+(i+1)}</strong><span>${found?mysteryEscape(c.text):"اضغط لعرض الدليل — تقدمك خاص بيك."}</span></button></div>`}).join("");
- gc("soloClues").querySelectorAll("[data-solo-clue]").forEach(b=>b.addEventListener("click",()=>{const i=Number(b.dataset.soloClue);if(!soloFound.includes(i)){soloFound.push(i);localStorage.setItem(soloStorageKey(),JSON.stringify(soloFound));renderSoloCase()}}));
- const select=gc("soloSuspect");if(select.dataset.caseId!==activeSoloCase){select.innerHTML='<option value="">اختار المشتبه فيه</option>'+cfg.suspects.map(x=>`<option value="${mysteryEscape(x)}">${mysteryEscape(x)}</option>`).join("");select.dataset.caseId=activeSoloCase}
- if(soloOwnData){select.value=soloOwnData.suspect;select.disabled=true;gc("soloExplanation").value=soloOwnData.explanation||"";gc("soloExplanation").disabled=true;gc("soloSubmit").disabled=true;gc("soloSubmit").textContent="تم تسليم إجابتك";}
- else{select.disabled=false;gc("soloExplanation").disabled=false;gc("soloSubmit").disabled=false;gc("soloSubmit").textContent="تسليم إجابتي 🔎"}
- const result=gc("soloResult");
- if(done){result.classList.add("show");result.textContent="🎉 اكتمل التحدي! تم تسليم إجابة المحققين. جاري عرض النتيجة.";loadSoloResults().catch(console.warn)}
- else{result.classList.remove("show");result.textContent=soloOwnData?"إجابتك اتسجلت سرًا. مستنيين الطرف التاني يسلّم.":""}
-}
-async function loadSoloResults(){
- if(!soloStatusData?.completed||!activeSoloCase)return;
- const other=numberOpponent(auth.currentUser.uid),mine=soloOwnData;
- const otherSnap=await getDoc(soloPrivateRef(activeSoloCase,other));
- if(!otherSnap.exists())return;
- const theirs=otherSnap.data(),cfg=MYSTERY_CASES[activeSoloCase];
- const mineCorrect=mine?.suspect===cfg.answer,otherCorrect=theirs.suspect===cfg.answer;
- gc("soloResult").classList.add("show");
- gc("soloResult").textContent=`🏁 نتيجة القضية: ${cfg.title}\\n\\n${numberPlayerName(auth.currentUser.uid)}: ${mineCorrect?"إجابة صحيحة ✅":"إجابة غير صحيحة ❌"} • ${mine?.elapsedSeconds??"—"} ثانية\\n${numberPlayerName(other)}: ${otherCorrect?"إجابة صحيحة ✅":"إجابة غير صحيحة ❌"} • ${theirs.elapsedSeconds??"—"} ثانية\\n\\nالحل المدعوم بالأدلة: ${cfg.answer}\\n${cfg.solution}\\n\\nتفسيرك: ${mine?.explanation||"—"}\\nتفسير الطرف الآخر: ${theirs.explanation||"—"}`;
-}
-async function openSoloCase(caseId){
- activeSoloCase=caseId;soloFound=[];soloOwnData=null;soloStatusData=null;
- try{soloFound=JSON.parse(localStorage.getItem(soloStorageKey())||"[]")}catch(e){}
- if(!localStorage.getItem(soloStorageKey()+"_start"))localStorage.setItem(soloStorageKey()+"_start",String(Date.now()));
- showGameCenterPanel("mysterySolo");
- if(soloStatusUnsub)soloStatusUnsub();if(soloOwnUnsub)soloOwnUnsub();
- soloStatusUnsub=onSnapshot(soloStatusRef(caseId),snap=>{soloStatusData=snap.exists()?snap.data():null;renderSoloCase()},console.warn);
- soloOwnUnsub=onSnapshot(soloPrivateRef(caseId,auth.currentUser.uid),snap=>{soloOwnData=snap.exists()?snap.data():null;renderSoloCase()},console.warn);
-}
-gc("mysterySoloBack").addEventListener("click",()=>{if(soloStatusUnsub)soloStatusUnsub();if(soloOwnUnsub)soloOwnUnsub();showGameCenterPanel("mysteryHub");gc("mysteryCasePicker").classList.remove("mystery-hidden")});
-gc("soloSubmit").addEventListener("click",async()=>{
- if(!activeSoloCase||!auth.currentUser)return;
- const cfg=MYSTERY_CASES[activeSoloCase],suspect=gc("soloSuspect").value,explanation=gc("soloExplanation").value.trim();
- if(soloFound.length<cfg.clues.length){alert("افتح كل الأدلة الستة الأول.");return}
- if(!suspect||!explanation){alert("اختار المشتبه فيه واكتب تفسيرك.");return}
- const start=Number(localStorage.getItem(soloStorageKey()+"_start")||Date.now());localStorage.setItem(soloStorageKey()+"_start",String(start));
- const payload={caseId:activeSoloCase,uid:auth.currentUser.uid,name:numberPlayerName(auth.currentUser.uid),suspect,explanation,elapsedSeconds:Math.max(0,Math.round((Date.now()-start)/1000)),submittedAt:Date.now()};
- try{
-  await setDoc(soloPrivateRef(activeSoloCase,auth.currentUser.uid),payload);
-  await runTransaction(db,async tx=>{
-   const ref=soloStatusRef(activeSoloCase),snap=await tx.get(ref),data=snap.exists()?snap.data():{submittedUids:[]};
-   const submitted=[...new Set([...(data.submittedUids||[]),auth.currentUser.uid])];
-   tx.set(ref,{caseId:activeSoloCase,submittedUids:submitted,completed:MYSTERY_ALLOWED_UIDS.every(uid=>submitted.includes(uid)),updatedAt:serverTimestamp()},{merge:true});
-  });
- }catch(e){console.error(e);alert("تعذر تسليم الإجابة. راجع صلاحيات Firestore.");}
-});
-
-const MYSTERY_ALLOWED_UIDS=[WEZTY_ADMIN_UID,WEZTY_VIEWER_UID];
-const MYSTERY_CASES={
- mansion:{
-  title:"القصر الغامض",icon:"🏰",
-  intro:"اختفت البوصلة الفضية من غرفة العرض في قصر العائلة. الباب كان مقفولًا، وخمسة أشخاص كانوا داخل القصر وقتها.",
-  suspects:["يوسف — مسؤول الصيانة","سلمى — ضيفة العائلة","فارس — ابن صاحب القصر","لينا — مسؤولة المطبخ","نادر — حارس القصر"],
-  clues:[
-   {title:"محضر الغرفة",text:"الباب الرئيسي كان مقفولًا، لكن سجل الفحص يثبت أن مفتاح الخدمة الاحتياطي فُتح به قفل الغرفة الساعة 8:12 مساءً."},
-   {title:"دفتر المفاتيح",text:"دفتر الاستلام يوضح أن يوسف استلم مفتاح الخدمة الساعة 8:05 وأعاده الساعة 8:26. لا يوجد توقيع آخر في هذه الفترة."},
-   {title:"توقيت الحارس",text:"نادر أكد أنه رأى يوسف خارج غرفة العرض الساعة 8:18، رغم أن يوسف قال إنه كان في المطبخ طوال الوقت."},
-   {title:"أثر المياه",text:"ظهر بلل خفيف أسفل صندوق العرض، وبجواره نقطة من السقف المتسرب. لم توجد آثار كسر أو عبث بالصندوق."},
-   {title:"ملاحظة المالك",text:"رسالة قديمة من صاحب القصر تطلب نقل البوصلة إلى خزانة جافة إذا ظهر أي تسرب في غرفة العرض."},
-   {title:"الخزانة الجانبية",text:"عُثر على البوصلة داخل خزانة الحفظ الجافة في ممر الصيانة، ومعها قطعة قماش يستخدمها فريق الصيانة لحماية المقتنيات."}
-  ],
-  answer:"يوسف — مسؤول الصيانة",
-  solution:"يوسف هو من نقل البوصلة، لكنه لم يسرقها. استخدم مفتاح الخدمة بعد ملاحظة تسرب المياه، ونقلها إلى خزانة جافة تنفيذًا لتعليمات المالك. دفتر المفاتيح وتوقيت الحارس ومكان العثور على البوصلة يثبتون ذلك."
- },
- train:{
-  title:"لغز القطار",icon:"🚆",
-  intro:"اختفت حقيبة زرقاء من عربة الركاب أثناء الرحلة. لا توجد علامات سرقة، لكن أقوال الركاب لا تتفق مع سجل الرحلة.",
-  suspects:["هادي — مراقب القطار","عمر — راكب في المقعد 12","دينا — راكبة في المقعد 14","رامي — راكب في العربة المجاورة","منى — مسؤولة خدمة الركاب"],
-  clues:[
-   {title:"تذكرة صاحبة الحقيبة",text:"تذكرة دينا تحدد مقعدها 14 في العربة الثانية، ورقم بطاقة الحقيبة هو 314."},
-   {title:"سجل الممر",text:"سجل المراقب يذكر أن الحقيبة كانت تعوق ممر الخروج، فتم نقل الأمتعة التي تعترض الطريق إلى رف الأمتعة في العربة الثالثة."},
-   {title:"شهادة عمر",text:"عمر أكد أنه رأى هادي ينقل حقيبة زرقاء من جوار المقعد 14 قبل توقف القطار بالمحطة التالية."},
-   {title:"ملصق النقل",text:"على بطاقة الحقيبة ملصق صغير مكتوب عليه «نُقلت للعربة 3» ومؤرخ الساعة 9:08."},
-   {title:"كاميرا العربة",text:"التسجيل يُظهر هادي وهو يحمل الحقيبة باتجاه العربة الثالثة، ثم يعود إلى عمله دون أن يغادر القطار."},
-   {title:"رف العربة الثالثة",text:"الحقيبة موجودة في الرف المخصص للأمتعة المنقولة، ورقم البطاقة 314 يطابق تذكرة دينا."}
-  ],
-  answer:"هادي — مراقب القطار",
-  solution:"هادي نقل الحقيبة إلى رف آمن في العربة الثالثة لأنها كانت تعوق ممر الخروج. لم يأخذها لنفسه؛ سجل النقل والملصق والتسجيل ورقم البطاقة يوضحون مكانها وسبب نقلها."
- },
- museum:{
-  title:"سر المتحف",icon:"🏛️",
-  intro:"في ليلة افتتاح معرض نادر، اختفت اللوحة الأصلية من إطارها وظهرت نسخة مطابقة تقريبًا. نظام الإنذار لم يسجل اقتحامًا، وأربعة أشخاص امتلكوا صلاحية دخول القاعة.",
-  suspects:["ماهر — أمين المعرض","ليلى — مرممة اللوحات","كريم — مسؤول الإضاءة","نهى — منسقة الافتتاح","طارق — مسؤول الأمن"],
-  clues:[
-   {title:"سجل الرطوبة",text:"سجل القاعة يوضح ارتفاع الرطوبة الساعة 7:40، وهو وقت يستدعي نقل اللوحات الحساسة إلى غرفة الحفظ."},
-   {title:"بطاقة الدخول",text:"بطاقة ليلى فُتحت بها غرفة الحفظ الساعة 7:46، بينما بطاقة ماهر دخلت قاعة العرض الساعة 7:51."},
-   {title:"أثر الإطار",text:"النسخة الموجودة في الإطار مثبتة بشريط ترميم أزرق لا يستخدمه إلا فريق الترميم."},
-   {title:"رسالة الصيانة",text:"رسالة داخلية تطلب فحص اللوحة الأصلية قبل الافتتاح بسبب انفصال بسيط في طبقة الورنيش."},
-   {title:"صورة الممر",text:"صورة التقطت الساعة 7:55 تظهر ليلى تحمل صندوق نقل معتمدًا باتجاه غرفة الحفظ، ولا يظهر عليها استعجال أو محاولة إخفاء."},
-   {title:"سجل غرفة الحفظ",text:"تم تسجيل اللوحة الأصلية باسم ليلى في الرف B-12، ومعها تقرير حالة يثبت أن النقل تم لحمايتها."}
-  ],
-  answer:"ليلى — مرممة اللوحات",
-  solution:"ليلى نقلت الأصل إلى غرفة الحفظ لحمايته بعد ارتفاع الرطوبة وظهور مشكلة في الورنيش. شريط الترميم وسجل الدخول وتقرير الحفظ يربطونها بالنسخة البديلة، لكن النقل كان إجراء حماية موثقًا لا سرقة."
- },
- lighthouse:{
-  title:"منارة منتصف الليل",icon:"🌊",
-  intro:"توقفت إشارة المنارة لمدة 11 دقيقة قبل وصول سفينة شحن. لم يقع حادث، لكن سجل التشغيل يظهر تعديلًا غير معتاد في جدول الإضاءة.",
-  suspects:["سامي — مشغل المنارة","هدى — مهندسة الكهرباء","باسم — مسؤول الميناء","رائد — فني الاتصالات","مروان — قائد دورية الساحل"],
-  clues:[
-   {title:"سجل الطاقة",text:"مصدر الطاقة الرئيسي ظل يعمل طوال الليل، لكن دائرة المصباح الاحتياطي فُصلت يدويًا الساعة 11:52."},
-   {title:"تقرير الطقس",text:"تقرير الطقس سجل ضبابًا كثيفًا بدأ الساعة 11:45، وكان من المفترض زيادة شدة الإشارة لا إيقافها."},
-   {title:"مفتاح التحكم",text:"مفتاح لوحة الإضاءة الاحتياطية لا يعمل إلا ببطاقة فني الكهرباء، وقد استُخدمت بطاقة هدى الساعة 11:51."},
-   {title:"اتصال الميناء",text:"سجل الاتصال يوضح أن باسم طلب اختبارًا قصيرًا للإشارة، لكن الطلب كان محددًا للساعة 12:20 وليس 11:52."},
-   {title:"تقرير الفحص",text:"هدى أرسلت قبل الواقعة تقريرًا يحذر من سخونة زائدة في وحدة التحويل، ويوصي بفصلها عند ظهور مؤشر أحمر."},
-   {title:"صورة لوحة التحكم",text:"صورة الساعة 11:53 تظهر مؤشر الحرارة الأحمر ورسالة فصل تلقائي معلقة، وبجانبها بطاقة هدى المستخدمة في الفحص."}
-  ],
-  answer:"هدى — مهندسة الكهرباء",
-  solution:"هدى فصلت دائرة الإضاءة الاحتياطية بعد ظهور تحذير سخونة في وحدة التحويل، لكنها أخطأت في تقدير أثر ذلك على الإشارة. سجل البطاقة وتقرير الفحص وصورة اللوحة تدعم مسؤوليتها عن الانقطاع، دون دليل على محاولة تعطيل المنارة عمدًا."
- }
-};
-const mysteryDocs=Object.fromEntries(Object.keys(MYSTERY_CASES).map(id=>[id,doc(db,"mystery_rooms",id)]));
-const mysteryState=Object.fromEntries(Object.keys(MYSTERY_CASES).map(id=>[id,null]));
-const mysteryUnsubs=Object.fromEntries(Object.keys(MYSTERY_CASES).map(id=>[id,null]));
-let activeMysteryCase=null;
-const mysteryById=id=>document.getElementById(id);
-function mysteryEscape(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-function mysteryName(uid){return uid===WEZTY_ADMIN_UID?"Abdelrahman":"Weza"}
-function stopMysteryListeners(){for(const caseId of Object.keys(mysteryUnsubs)){if(mysteryUnsubs[caseId]){mysteryUnsubs[caseId]();mysteryUnsubs[caseId]=null;}}}
-function startMysteryListeners(){
- if(!auth.currentUser||!MYSTERY_ALLOWED_UIDS.includes(auth.currentUser.uid))return;
- for(const caseId of Object.keys(MYSTERY_CASES)){
-  if(mysteryUnsubs[caseId])mysteryUnsubs[caseId]();
-  mysteryUnsubs[caseId]=onSnapshot(mysteryDocs[caseId],snap=>{
-   mysteryState[caseId]=snap.exists()?snap.data():null;
-   mysteryById("mysteryStatus").textContent="متصل — تقدم التحقيق بيتزامن بين الحسابين مباشرة";
-   if(activeMysteryCase===caseId)renderMysteryCase();
-  },error=>{
-   console.error("Mystery Room listener:",error);
-   mysteryById("mysteryStatus").textContent="تعذر الاتصال بملفات القضية. راجع صلاحيات Firestore لمجموعة mystery_rooms.";
-  });
- }
-}
-function showMysteryCase(caseId){
- if(!MYSTERY_CASES[caseId])return;
- activeMysteryCase=caseId;
- mysteryById("mysteryHub").classList.add("mystery-hidden");
- mysteryById("mysteryCasePicker").classList.add("mystery-hidden");
- mysteryById("mysteryInvestigation").classList.remove("mystery-hidden");
- renderMysteryCase();
-}
-function renderMysteryCase(){
- if(!activeMysteryCase)return;
- const cfg=MYSTERY_CASES[activeMysteryCase],data=mysteryState[activeMysteryCase]||{};
- const found=Array.isArray(data.foundClues)?data.foundClues:[];
- mysteryById("mysteryCaseIcon").textContent=cfg.icon;
- mysteryById("mysteryCaseTitle").textContent=cfg.title;
- mysteryById("mysteryCaseIntro").textContent=cfg.intro;
- mysteryById("mysteryProgress").textContent=found.length+" / "+cfg.clues.length;
- mysteryById("mysteryProgressBar").style.width=(found.length/cfg.clues.length*100)+"%";
- mysteryById("mysteryClues").innerHTML=cfg.clues.map((clue,index)=>{
-  const unlocked=found.includes(index);
-  return `<div class="mystery-clue ${unlocked?"found":""}"><button type="button" data-mystery-clue="${index}" ${unlocked?"disabled":""}><strong>${unlocked?mysteryEscape(clue.title):"دليل مقفول • "+(index+1)}</strong><span>${unlocked?mysteryEscape(clue.text):"اضغطوا لاكتشاف الدليل ومشاركته مع الطرف الآخر."}</span></button></div>`;
- }).join("");
- mysteryById("mysteryClues").querySelectorAll("[data-mystery-clue]").forEach(button=>button.addEventListener("click",()=>discoverMysteryClue(Number(button.dataset.mysteryClue))));
- const notes=Array.isArray(data.notes)?data.notes:[];
- mysteryById("mysteryNotes").innerHTML=notes.length?notes.map(note=>`<div class="mystery-note"><b>${mysteryEscape(note.name||"محقق")} • ${mysteryEscape(note.time||"")}</b><span>${mysteryEscape(note.text)}</span></div>`).join(""):'<div class="mystery-hint">لسه مفيش ملاحظات. اكتبوا أول استنتاج هنا.</div>';
- const select=mysteryById("mysterySuspect");
- if(!select.dataset.caseId||select.dataset.caseId!==activeMysteryCase){
-  select.innerHTML='<option value="">اختاروا من المشتبه فيهم</option>'+cfg.suspects.map(x=>`<option value="${mysteryEscape(x)}">${mysteryEscape(x)}</option>`).join("");
-  select.dataset.caseId=activeMysteryCase;
- }
- const final=data.finalAnswer||null;
- const reveal=mysteryById("mysteryReveal");
- if(final){
-  mysteryById("mysterySuspect").disabled=true;
-  mysteryById("mysteryExplanation").disabled=true;
-  mysteryById("mysterySubmitFinal").disabled=true;
-  mysteryById("mysterySubmitFinal").textContent="تم اعتماد الحل";
-  reveal.classList.add("show");
-  reveal.textContent=(final.suspect===cfg.answer?"🎉 وصلتوا للحل الصحيح!":"انتهى التحقيق — الحل اللي اخترتوه مختلف عن الحل المدعوم بالأدلة.")+"\n\nالحل الصحيح: "+cfg.answer+"\n"+cfg.solution+"\n\nتفسيركم: "+(final.explanation||"لم تتم إضافة تفسير.");
- }else{
-  mysteryById("mysterySuspect").disabled=false;
-  mysteryById("mysteryExplanation").disabled=false;
-  mysteryById("mysterySubmitFinal").disabled=false;
-  mysteryById("mysterySubmitFinal").textContent="اعتماد الحل النهائي 🔎";
-  reveal.classList.remove("show");reveal.textContent="";
- }
-}
-async function discoverMysteryClue(index){
- const caseId=activeMysteryCase,user=auth.currentUser;
- if(!caseId||!user||!MYSTERY_ALLOWED_UIDS.includes(user.uid))return;
- try{
-  await runTransaction(db,async tx=>{
-   const snap=await tx.get(mysteryDocs[caseId]);
-   const data=snap.exists()?snap.data():{foundClues:[],notes:[],finalAnswer:null};
-   if(data.finalAnswer)throw new Error("تم إنهاء القضية بالفعل.");
-   const found=Array.isArray(data.foundClues)?data.foundClues:[];
-   if(!found.includes(index))found.push(index);
-   tx.set(mysteryDocs[caseId],{foundClues:found,notes:Array.isArray(data.notes)?data.notes:[],finalAnswer:data.finalAnswer||null,updatedAt:serverTimestamp(),createdAt:data.createdAt||serverTimestamp()},{merge:true});
-  });
- }catch(error){console.error("Mystery clue:",error);alert("الدليل ما اتحفظش. اتأكدوا من صلاحيات Firestore لمجموعة mystery_rooms.")}
-}
-mysteryById("mysteryCasePicker").querySelectorAll("[data-mystery-case]").forEach(button=>button.addEventListener("click",()=>{
-  if(mysteryPlayMode==="solo")openSoloCase(button.dataset.mysteryCase);else showMysteryCase(button.dataset.mysteryCase);
- }));
-mysteryById("mysteryBack").addEventListener("click",()=>{
- activeMysteryCase=null;
- mysteryById("mysteryInvestigation").classList.add("mystery-hidden");
- mysteryById("mysteryHub").classList.remove("mystery-hidden");
- mysteryById("mysteryCasePicker").classList.remove("mystery-hidden");
-});
-mysteryById("mysteryNoteForm").addEventListener("submit",async event=>{
- event.preventDefault();
- const caseId=activeMysteryCase,user=auth.currentUser,input=mysteryById("mysteryNoteInput"),value=input.value.trim();
- if(!caseId||!user||!value||!MYSTERY_ALLOWED_UIDS.includes(user.uid))return;
- const button=mysteryById("mysteryNoteSave");button.disabled=true;button.textContent="جاري الحفظ...";
- try{
-  await runTransaction(db,async tx=>{
-   const snap=await tx.get(mysteryDocs[caseId]);
-   const data=snap.exists()?snap.data():{foundClues:[],notes:[],finalAnswer:null};
-   if(data.finalAnswer)throw new Error("تم إنهاء القضية.");
-   const notes=Array.isArray(data.notes)?data.notes:[];
-   if(notes.length>=100)throw new Error("وصل دفتر الملاحظات للحد الأقصى.");
-   notes.push({uid:user.uid,name:mysteryName(user.uid),text:value,time:new Date().toLocaleString("ar-EG"),createdAt:Date.now()});
-   tx.set(mysteryDocs[caseId],{foundClues:Array.isArray(data.foundClues)?data.foundClues:[],notes,finalAnswer:null,updatedAt:serverTimestamp(),createdAt:data.createdAt||serverTimestamp()},{merge:true});
-  });
-  input.value="";
- }catch(error){console.error("Mystery note:",error);alert("الملاحظة ما اتحفظتش. راجعوا اتصال Firestore وصلاحيات المجموعة.")}
- finally{button.disabled=false;button.textContent="أضف للدفتر"}
-});
-mysteryById("mysterySubmitFinal").addEventListener("click",async()=>{
- const caseId=activeMysteryCase,user=auth.currentUser,cfg=MYSTERY_CASES[activeMysteryCase];
- const suspect=mysteryById("mysterySuspect").value,explanation=mysteryById("mysteryExplanation").value.trim();
- if(!caseId||!user||!MYSTERY_ALLOWED_UIDS.includes(user.uid))return;
- if(!suspect){alert("اختاروا المشتبه فيه الأول.");return}
- if((mysteryState[caseId]?.foundClues||[]).length<cfg.clues.length){alert("اكتشفوا الأدلة الستة الأول قبل اعتماد الحل.");return}
- if(!explanation){alert("اكتبوا تفسيركم للأدلة قبل اعتماد الحل.");return}
- const button=mysteryById("mysterySubmitFinal");button.disabled=true;button.textContent="جاري اعتماد الحل...";
- try{
-  await runTransaction(db,async tx=>{
-   const snap=await tx.get(mysteryDocs[caseId]);
-   const data=snap.exists()?snap.data():null;
-   if(!data||data.finalAnswer)throw new Error("القضية غير متاحة أو تم إنهاؤها.");
-   if((data.foundClues||[]).length<cfg.clues.length)throw new Error("لم يتم اكتشاف كل الأدلة.");
-   tx.update(mysteryDocs[caseId],{finalAnswer:{suspect,explanation,uid:user.uid,name:mysteryName(user.uid),submittedAt:Date.now()},status:"solved",updatedAt:serverTimestamp()});
-  });
- }catch(error){console.error("Mystery final answer:",error);alert("ما قدرناش نعتمد الحل. ممكن الطرف التاني اعتمده بالفعل أو فيه مشكلة في الصلاحيات.");}
- finally{button.disabled=false;button.textContent="اعتماد الحل النهائي 🔎";renderMysteryCase()}
 });
 </script><script>
 (()=>{const c=document.getElementById("galaxyCanvas"),x=c.getContext("2d");let w,h,s=[],raf;function resize(){w=innerWidth;h=innerHeight;c.width=w*devicePixelRatio;c.height=h*devicePixelRatio;c.style.width=w+"px";c.style.height=h+"px";x.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);s=Array.from({length:Math.min(90,Math.floor(w/6))},()=>({x:Math.random()*w,y:Math.random()*h,r:Math.random()*1.6+.3,v:Math.random()*.2+.03,p:Math.random()*6.28,col:Math.random()>.5?"255,130,215":"181,145,255"}))}function draw(){x.clearRect(0,0,w,h);let t=Date.now()*.001;s.forEach(a=>{let g=.35+.65*(Math.sin(t*1.5+a.p)+1)/2;x.beginPath();x.arc(a.x,a.y,a.r,0,6.28);x.fillStyle=`rgba(${a.col},${g})`;x.shadowBlur=7;x.shadowColor=`rgba(${a.col},.7)`;x.fill();x.shadowBlur=0;a.y+=a.v;a.x+=Math.sin(t+a.p)*.06;if(a.y>h+3){a.y=-3;a.x=Math.random()*w}});raf=requestAnimationFrame(draw)}resize();draw();addEventListener("resize",resize);document.addEventListener("visibilitychange",()=>{if(document.hidden)cancelAnimationFrame(raf);else draw()})})();
