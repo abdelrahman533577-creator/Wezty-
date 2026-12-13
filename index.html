@@ -459,6 +459,23 @@ body::before{content:none!important;}
   #weztyAdminToggle::after{content:"⚙️";font-size:19px!important;}
 }
 </style>
+<style id="wezty-top-safe-area-all">
+/* Keep every page/card below the phone status bar (clock/battery).
+   viewport-fit=cover lets the WebView draw behind it, so reserve
+   max(safe-area-inset-top, 38px) at the top on phones. */
+@media (max-width:600px){
+  body{padding-top:calc(max(env(safe-area-inset-top),38px) + 6px)!important}
+  #gamesPage.page-section.active{align-items:flex-start!important}
+  .game-center-page{max-height:calc(100svh - 82px - max(env(safe-area-inset-top),38px))!important}
+  #wishStarPage{padding-top:6px}
+  #gamePage.page-section.active,#studyPage.page-section.active{
+    height:calc(100svh - 86px - env(safe-area-inset-bottom) - max(env(safe-area-inset-top),38px))!important}
+  .memories-page{max-height:calc(100svh - 78px - max(env(safe-area-inset-top),38px))!important}
+  #weztyAdminPanel{padding-top:calc(max(env(safe-area-inset-top),38px) + 12px)!important}
+  #openWhenModal{padding-top:calc(max(env(safe-area-inset-top),38px) + 12px)!important}
+  #lovePreviewClose{top:calc(max(env(safe-area-inset-top),38px) + 8px)!important}
+}
+</style>
 <script type="importmap">{"imports":{"@capacitor/core":"https://cdn.jsdelivr.net/npm/@capacitor/core@7.4.3/dist/esm/index.js"}}</script>
 <style id="wezty-winner-glow-effects">
 /* Winner-only celebration */
@@ -1963,16 +1980,108 @@ gameEl("newGame").addEventListener("click",()=>{gameDone.classList.add("game-hid
 /* Game Center navigation */
 const gc=id=>document.getElementById(id);
 function gcEscape(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+/* Phone back button/gesture hierarchy (no APK change):
+   overlay/modal -> close it; Games subpage -> Games home;
+   main page -> previous main page; root -> system default (exit).
+   The installed APK has no @capacitor/app plugin (only push), so the
+   primary mechanism is WebView history: entering a subpage/main page
+   pushes a history entry, and Android back then fires popstate
+   instead of exiting the app. If the Capacitor App plugin ever is
+   present, its backButton listener is used instead (no history push,
+   so back is never handled twice). All fail-safe: any error leaves
+   normal navigation and login untouched. */
+const WEZTY_GAME_PANELS=["numberGame","heartCatch","missHeartsPage","openWhenPage","wishStarPage"];
+const weztyAppPlugin=(()=>{try{const p=window.Capacitor?.Plugins?.App;return p&&typeof p.addListener==="function"?p:null}catch(e){return null}})();
+let weztyBackStack=[],weztyNavFromBack=false;
+function weztyPushBack(entry){
+ weztyBackStack.push(entry);
+ if(!weztyAppPlugin){try{history.pushState({weztyBack:entry.type},"")}catch(e){}}
+}
+function weztyOpenGamePanel(){return WEZTY_GAME_PANELS.find(id=>gc(id)&&!gc(id).classList.contains("center-hidden"))||null}
+function weztyCloseTopOverlay(){
+ const ow=gc("openWhenModal");if(ow&&ow.style.display==="flex"){ow.style.display="none";return true}
+ const admin=gc("weztyAdminPanel");if(admin&&admin.style.display==="block"){admin.style.display="none";return true}
+ const touch=gc("touchSurprise");if(touch&&touch.classList.contains("show")){touch.classList.remove("show");return true}
+ const win=gc("numberWinCelebration");if(win&&win.classList.contains("show")){win.classList.remove("show");win.setAttribute("aria-hidden","true");return true}
+ const love=gc("loveSurprise");
+ if(love&&love.classList.contains("show")){
+  const previewClose=gc("lovePreviewClose");
+  if(previewClose&&previewClose.style.display!=="none")previewClose.click();
+  return true; /* pending surprise stays until answered */
+ }
+ return false;
+}
+function weztyGoToMainPage(pageId){
+ const btn=document.querySelector('.nav-btn[data-page="'+pageId+'"]');
+ if(!btn)return false;
+ weztyNavFromBack=true;btn.click();return true;
+}
+/* Returns true when back was consumed inside the app. */
+function weztyHandleBack(entry){
+ if(weztyCloseTopOverlay())return true;
+ if(weztyOpenGamePanel()&&gc("gamesPage")?.classList.contains("active")){
+  showGameCenterPanel("gameCenterHome");return true;
+ }
+ if(entry&&entry.type==="page"&&entry.from){return weztyGoToMainPage(entry.from)}
+ if(entry&&entry.type==="panel"){
+  /* Subpage entry but Games is not the active page (user tapped the
+     bottom bar away): return to Games home. */
+  showGameCenterPanel("gameCenterHome");return weztyGoToMainPage("gamesPage");
+ }
+ const current=document.querySelector(".page-section.active")?.id;
+ if(current&&current!=="messagesPage")return weztyGoToMainPage("messagesPage");
+ return false;
+}
+if(weztyAppPlugin){
+ try{weztyAppPlugin.addListener("backButton",()=>{
+  const entry=weztyBackStack[weztyBackStack.length-1]||null;
+  if(weztyHandleBack(entry)){weztyBackStack.pop();return}
+  try{(weztyAppPlugin.exitApp||weztyAppPlugin.minimizeApp)?.call(weztyAppPlugin)}catch(e){}
+ })}catch(e){}
+}else{
+ window.addEventListener("popstate",()=>{
+  const entry=weztyBackStack.pop()||null;
+  const overlayWasOpen=!!entry&&weztyCloseTopOverlay();
+  if(overlayWasOpen){if(entry.type!=="overlay")weztyPushBack(entry);return}
+  if(!weztyHandleBack(entry)&&weztyBackStack.length){
+   /* Stale entry (UI already moved on): keep unwinding. */
+   try{history.back()}catch(e){}
+  }
+ });
+}
+/* User-opened overlays get their own back entry so phone back closes
+   them first, even from the root page. */
+try{
+ const weztyOverlayObserver=new MutationObserver(()=>{
+  const ow=gc("openWhenModal"),admin=gc("weztyAdminPanel");
+  const visible=(ow&&ow.style.display==="flex")||(admin&&admin.style.display==="block");
+  const top=weztyBackStack[weztyBackStack.length-1];
+  if(visible&&(!top||top.type!=="overlay"))weztyPushBack({type:"overlay"});
+ });
+ ["openWhenModal","weztyAdminPanel"].forEach(id=>{const el=gc(id);if(el)weztyOverlayObserver.observe(el,{attributes:true,attributeFilter:["style"]})});
+}catch(e){}
+document.querySelectorAll(".nav-btn").forEach(btn=>btn.addEventListener("click",()=>{
+ if(weztyNavFromBack){weztyNavFromBack=false;return}
+ const target=btn.dataset.page,current=document.querySelector(".page-section.active")?.id;
+ if(target&&current&&target!==current)weztyPushBack({type:"page",from:current,to:target});
+}));
 function showGameCenterPanel(panel){
- ["gameCenterHome","numberGame","heartCatch","missHeartsPage","openWhenPage","wishStarPage"].forEach(id=>gc(id)?.classList.add("center-hidden"));
+ const wasOpen=weztyOpenGamePanel();
+ ["gameCenterHome",...WEZTY_GAME_PANELS].forEach(id=>gc(id)?.classList.add("center-hidden"));
  gc(panel)?.classList.remove("center-hidden");
  const page=gc("gamesPage")?.querySelector(".game-center-page");if(page)page.scrollTop=0;
+ if(panel!=="gameCenterHome"&&wasOpen!==panel)weztyPushBack({type:"panel",panel});
 }
 gc("openMissHearts").addEventListener("click",()=>showGameCenterPanel("missHeartsPage"));
 gc("openOpenWhen").addEventListener("click",()=>showGameCenterPanel("openWhenPage"));
 gc("openWishStar").addEventListener("click",()=>{showGameCenterPanel("wishStarPage");renderWishStar();});
 gc("openNumberHub").addEventListener("click",()=>{showGameCenterPanel("numberGame");initNumberGame()});
-document.querySelectorAll("[data-center-back]").forEach(b=>b.addEventListener("click",()=>showGameCenterPanel("gameCenterHome")));
+document.querySelectorAll("[data-center-back]").forEach(b=>b.addEventListener("click",()=>{
+ const top=weztyBackStack[weztyBackStack.length-1];
+ if(!weztyAppPlugin&&top&&top.type==="panel"){try{history.back();return}catch(e){}}
+ if(top&&top.type==="panel")weztyBackStack.pop();
+ showGameCenterPanel("gameCenterHome");
+}));
 /* Secret-code game: each player's secret is stored in a UID-owned document. */
 const numberPublicRef=doc(db,"number_game_sessions","current");
 const numberSecretRef=uid=>doc(db,"number_game_secrets",uid);
