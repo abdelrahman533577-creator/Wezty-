@@ -1517,7 +1517,22 @@ const defaultOpenWhen=[
 let openWhenLetters=owNormalize(defaultOpenWhen);
 function owEscape(t){return String(t||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function owNormalize(list){if(!Array.isArray(list))return[];return list.filter(x=>x&&typeof x.title==="string"&&x.title.trim()).map(x=>{const msgs=Array.isArray(x.messages)?x.messages.filter(m=>typeof m==="string"&&m.trim()):(typeof x.body==="string"&&x.body.trim()?[x.body]:[]);return{emoji:x.emoji||"💌",title:x.title,messages:msgs}}).filter(x=>x.messages.length)}
-function owTodayMessage(section){const msgs=section&&Array.isArray(section.messages)?section.messages:[];if(!msgs.length)return"";let y,m,d;try{const parts=new Intl.DateTimeFormat("en-CA",{timeZone:"Africa/Cairo",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());const p={};parts.forEach(x=>p[x.type]=x.value);y=+p.year;m=+p.month;d=+p.day}catch(e){const now=new Date();y=now.getFullYear();m=now.getMonth()+1;d=now.getDate()}const dayDiff=Math.floor(Date.UTC(y,m-1,d)/86400000)-Math.floor(Date.UTC(2026,11,5)/86400000);const idx=((dayDiff%msgs.length)+msgs.length)%msgs.length;return msgs[idx]}
+function owCairoYmd(){try{const parts=new Intl.DateTimeFormat("en-CA",{timeZone:"Africa/Cairo",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());const p={};parts.forEach(x=>p[x.type]=x.value);return{y:+p.year,m:+p.month,d:+p.day}}catch(e){const now=new Date();return{y:now.getFullYear(),m:now.getMonth()+1,d:now.getDate()}}}
+function owDayIndex(section){const msgs=section&&Array.isArray(section.messages)?section.messages:[];if(!msgs.length)return-1;const t=owCairoYmd();const dayDiff=Math.floor(Date.UTC(t.y,t.m-1,t.d)/86400000)-Math.floor(Date.UTC(2026,11,5)/86400000);return((dayDiff%msgs.length)+msgs.length)%msgs.length}
+function owTodayMessage(section){const msgs=section&&Array.isArray(section.messages)?section.messages:[];const idx=owDayIndex(section);return idx<0?"":msgs[idx]}
+// تسجيل فتح وزه لرسالة افتحي لما عشان يوصل إشعار لعبدالرحمن بالقسم والوقت
+// (Apps Script: checkOpenWhenOpens). الحالة في shared_pets/open_when_opens
+// لأن قواعد Firestore الحالية تسمح للحسابين هناك. التسجيل fail-safe:
+// أي خطأ فيه لا يوقف فتح الرسالة ولا تسجيل الدخول، وفتح الأدمن لا يتسجل.
+function owRecordOpen(letter,sectionIndex){
+ try{
+  if(currentWeztyRole!=="viewer"||!auth.currentUser)return;
+  const now=Date.now(),t=owCairoYmd();
+  const event={id:auth.currentUser.uid+"_"+now+"_"+Math.random().toString(36).slice(2,8),emoji:letter.emoji||"💌",title:letter.title||"",sectionIndex:sectionIndex,dayIndex:owDayIndex(letter),dateKey:t.y+"-"+String(t.m).padStart(2,"0")+"-"+String(t.d).padStart(2,"0"),openedAtMs:now,uid:auth.currentUser.uid,role:"viewer"};
+  const ref=doc(db,"shared_pets","open_when_opens");
+  runTransaction(db,async(tx)=>{const snap=await tx.get(ref);const data=snap.exists()?snap.data():{};const events=Array.isArray(data.events)?data.events.slice():[];events.push(event);tx.set(ref,{events:events.slice(-100),updatedAt:serverTimestamp()},{merge:true});}).catch(err=>console.error("WEZTY open-when record:",err));
+ }catch(err){console.error("WEZTY open-when record:",err)}
+}
 function renderOpenWhen(){
  const list=document.getElementById("openWhenList");if(!list)return;
  list.innerHTML=openWhenLetters.map((l,i)=>`<button type="button" data-open-when="${i}" style="background:rgba(255,255,255,.85);color:#c2185b;border:2px solid #f3b8cd;border-radius:999px;padding:10px 18px;font-size:14px;font-weight:800;cursor:pointer;font-family:inherit">${owEscape(l.emoji||"💌")} ${owEscape(l.title)}</button>`).join("");
@@ -1529,6 +1544,7 @@ document.getElementById("openWhenList").addEventListener("click",event=>{
  document.getElementById("openWhenModalTitle").textContent=letter.title||"";
  document.getElementById("openWhenModalBody").textContent=owTodayMessage(letter);
  document.getElementById("openWhenModal").style.display="flex";
+ owRecordOpen(letter,Number(btn.dataset.openWhen));
 });
 document.getElementById("openWhenClose").addEventListener("click",()=>{document.getElementById("openWhenModal").style.display="none";});
 document.getElementById("openWhenModal").addEventListener("click",event=>{if(event.target.id==="openWhenModal")event.target.style.display="none";});

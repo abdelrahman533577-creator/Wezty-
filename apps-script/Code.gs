@@ -23,6 +23,8 @@
  *       للأدمن لما وزه تدوس YES
  *     - عداد قلوب وحشتيني (shared_pets/miss_you_hearts) — إشعار
  *       للطرف التاني لما العداد يزيد
+ *     - رسائل افتحي لما (shared_pets/open_when_opens) — إشعار
+ *       للأدمن لما وزه تفتح رسالة، فيه القسم ووقت الفتح
  *  4. منع التكرار يتم عبر PropertiesService (Script Properties):
  *     آخر رسالة شات شوهدت، وآخر hash للرسائل اليومية، وآخر حالة للعبة.
  *
@@ -652,6 +654,63 @@ function checkMissYouHearts() {
   });
 }
 
+/* رسائل افتحي لما: إشعار للأدمن لما وزه تفتح رسالة، بالقسم والوقت.
+ * التطبيق يسجّل كل فتح (للحساب viewer فقط) في
+ * shared_pets/open_when_opens كقائمة events، وكل حدث فيه id وemoji
+ * وtitle (القسم) وopenedAtMs. منع التكرار بمعرّفات الأحداث في
+ * Script Property، وأول تشغيل يثبّت الفتحات الموجودة بدون إشعار. */
+function checkOpenWhenOpens() {
+  var doc = getDocument('shared_pets/open_when_opens');
+  var events = (doc && Array.isArray(doc.events)) ? doc.events : [];
+  var storedRaw = getProp('open_when_notified_ids', '');
+  var notified = [];
+  if (storedRaw) {
+    try { notified = JSON.parse(storedRaw); } catch (e) { notified = []; }
+    if (!Array.isArray(notified)) notified = [];
+  }
+  var opens = events.filter(function (ev) {
+    return ev && ev.id && (ev.role === 'viewer' || ev.uid === VIEWER_UID);
+  });
+  if (!storedRaw) {
+    // أول تشغيل: ثبّت الموجود بدون إشعار (حتى لو فاضي، عشان أول
+    // فتح حقيقي بعد كده يوصل إشعاره).
+    setProp('open_when_notified_ids', JSON.stringify(opens.map(function (ev) { return String(ev.id); }).slice(-200)));
+    Logger.log('Open-when: first run, baselined ' + opens.length + ' open(s) without notification.');
+    return;
+  }
+  var fresh = opens.filter(function (ev) { return notified.indexOf(String(ev.id)) === -1; });
+  if (!fresh.length) return;
+  fresh.sort(function (a, b) { return Number(a.openedAtMs || 0) - Number(b.openedAtMs || 0); });
+  var token = getToken(ADMIN_UID);
+  if (!token) return; // لا نعلّمها كمُبلَّغ عنها، لنعيد المحاولة في الدقيقة التالية.
+  var todayKey = cairoDateString(new Date());
+  var changed = false;
+  fresh.forEach(function (ev) {
+    var when = new Date(Number(ev.openedAtMs || 0));
+    var timeText = '';
+    if (!isNaN(when.getTime()) && Number(ev.openedAtMs || 0) > 0) {
+      var hour24 = Number(Utilities.formatDate(when, 'Africa/Cairo', 'H'));
+      timeText = Utilities.formatDate(when, 'Africa/Cairo', 'h:mm') + ' ' + (hour24 < 12 ? 'صباحًا' : 'مساءً');
+      if (cairoDateString(when) !== todayKey) {
+        timeText += ' يوم ' + Utilities.formatDate(when, 'Africa/Cairo', 'd/M/yyyy');
+      }
+    }
+    var section = ((ev.emoji || '💌') + ' ' + (ev.title || 'افتحي لما...')).trim();
+    var body = 'وزه فتحت رسالة «' + section + '»' + (timeText ? ' الساعة ' + timeText : '') + ' 💌';
+    var ok = sendFcm(token, 'افتحي لما 💌', body, {
+      type: 'open_when_open',
+      section: String(ev.title || ''),
+      openedAtMs: String(ev.openedAtMs || '')
+    });
+    if (ok) {
+      notified.push(String(ev.id));
+      changed = true;
+      Logger.log('Open-when open notified: ' + section + ' at ' + timeText + '.');
+    }
+  });
+  if (changed) setProp('open_when_notified_ids', JSON.stringify(notified.slice(-200)));
+}
+
 /* نقطة الدخول + أدوات يدوية                                           */
 /* ------------------------------------------------------------------ */
 
@@ -664,6 +723,7 @@ function checkWeztyNotifications() {
   try { checkStudyRace(); } catch (e) { Logger.log('checkStudyRace error: ' + e); }
   try { checkLoveSurprise(); } catch (e) { Logger.log('checkLoveSurprise error: ' + e); }
   try { checkMissYouHearts(); } catch (e) { Logger.log('checkMissYouHearts error: ' + e); }
+  try { checkOpenWhenOpens(); } catch (e) { Logger.log('checkOpenWhenOpens error: ' + e); }
 }
 
 /** إرسال إشعار تجريبي إلى Viewer. شغّلها يدوياً من محرر Apps Script. */
@@ -700,7 +760,7 @@ function createMinuteTrigger() {
 
 /** مسح حالة منع التكرار (للاختبار فقط). بعدها ستُعامل الرسائل الحالية كقديمة ولن يُرسل عنها. */
 function resetWeztyState() {
-  ['wezty_last_private_created_at', 'wezty_notified_private_ids', 'wezty_daily_hash', 'wezty_daily_date', 'wezty_daily_index', 'wezty_daily_notified_admin', 'wezty_daily_notified_viewer', 'wezty_game_state', 'wezty_read_notified', 'study_race_seen', 'study_race_section_seen', 'study_race_leader', 'study_race_won_uid', 'love_surprise_notified', 'miss_hearts_notified_admin', 'miss_hearts_notified_viewer']
+  ['wezty_last_private_created_at', 'wezty_notified_private_ids', 'wezty_daily_hash', 'wezty_daily_date', 'wezty_daily_index', 'wezty_daily_notified_admin', 'wezty_daily_notified_viewer', 'wezty_game_state', 'wezty_read_notified', 'study_race_seen', 'study_race_section_seen', 'study_race_leader', 'study_race_won_uid', 'love_surprise_notified', 'miss_hearts_notified_admin', 'miss_hearts_notified_viewer', 'open_when_notified_ids']
     .forEach(function (k) { props().deleteProperty(k); });
   Logger.log('WEZTY dedupe state cleared.');
 }
