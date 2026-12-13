@@ -21,6 +21,8 @@
  *       الآخر اسم القارئ ورقم الرسالة ووقت تسجيل القراءة بتوقيت القاهرة
  *     - مفاجأة Do You Love Me (shared_pets/love_surprise) — إشعار
  *       للأدمن لما وزه تدوس YES
+ *     - عداد قلوب وحشتيني (shared_pets/miss_you_hearts) — إشعار
+ *       للطرف التاني لما العداد يزيد
  *  4. منع التكرار يتم عبر PropertiesService (Script Properties):
  *     آخر رسالة شات شوهدت، وآخر hash للرسائل اليومية، وآخر حالة للعبة.
  *
@@ -628,6 +630,28 @@ function checkLoveSurprise() {
   }
 }
 
+/* عداد قلوب وحشتيني: إشعار للطرف التاني لما العداد يزيد. */
+function checkMissYouHearts() {
+  var doc = getDocument('shared_pets/miss_you_hearts');
+  if (!doc) return;
+  var sides = [
+    { count: Number(doc.adminCount || 0), prop: 'miss_hearts_notified_admin', to: VIEWER_UID, title: 'وحشتيني 💗', from: ADMIN_NAME + ' بعتلك' },
+    { count: Number(doc.viewerCount || 0), prop: 'miss_hearts_notified_viewer', to: ADMIN_UID, title: 'وحشتني 💗', from: VIEWER_NAME + ' بعتتلك' }
+  ];
+  sides.forEach(function (side) {
+    var notified = Number(getProp(side.prop, '0')) || 0;
+    if (side.count <= notified) return;
+    var token = getToken(side.to);
+    if (!token) return;
+    var delta = side.count - notified;
+    var word = delta === 1 ? 'قلب' : delta === 2 ? 'قلبين' : delta <= 10 ? 'قلوب' : 'قلب';
+    var body = side.from + ' ' + delta + ' ' + word + ' 💗 — العداد وصل ' + side.count;
+    if (sendFcm(token, side.title, body, { type: 'miss_hearts', count: String(side.count) })) {
+      setProp(side.prop, String(side.count));
+    }
+  });
+}
+
 /* نقطة الدخول + أدوات يدوية                                           */
 /* ------------------------------------------------------------------ */
 
@@ -639,6 +663,7 @@ function checkWeztyNotifications() {
   try { checkKnowGame(); } catch (e) { Logger.log('checkKnowGame error: ' + e); }
   try { checkStudyRace(); } catch (e) { Logger.log('checkStudyRace error: ' + e); }
   try { checkLoveSurprise(); } catch (e) { Logger.log('checkLoveSurprise error: ' + e); }
+  try { checkMissYouHearts(); } catch (e) { Logger.log('checkMissYouHearts error: ' + e); }
 }
 
 /** إرسال إشعار تجريبي إلى Viewer. شغّلها يدوياً من محرر Apps Script. */
@@ -675,7 +700,7 @@ function createMinuteTrigger() {
 
 /** مسح حالة منع التكرار (للاختبار فقط). بعدها ستُعامل الرسائل الحالية كقديمة ولن يُرسل عنها. */
 function resetWeztyState() {
-  ['wezty_last_private_created_at', 'wezty_notified_private_ids', 'wezty_daily_hash', 'wezty_daily_date', 'wezty_daily_index', 'wezty_daily_notified_admin', 'wezty_daily_notified_viewer', 'wezty_game_state', 'wezty_read_notified', 'study_race_seen', 'study_race_section_seen', 'study_race_leader', 'study_race_won_uid', 'love_surprise_notified']
+  ['wezty_last_private_created_at', 'wezty_notified_private_ids', 'wezty_daily_hash', 'wezty_daily_date', 'wezty_daily_index', 'wezty_daily_notified_admin', 'wezty_daily_notified_viewer', 'wezty_game_state', 'wezty_read_notified', 'study_race_seen', 'study_race_section_seen', 'study_race_leader', 'study_race_won_uid', 'love_surprise_notified', 'miss_hearts_notified_admin', 'miss_hearts_notified_viewer']
     .forEach(function (k) { props().deleteProperty(k); });
   Logger.log('WEZTY dedupe state cleared.');
 }
