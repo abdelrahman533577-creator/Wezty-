@@ -1601,6 +1601,7 @@ document.getElementById("weztySaveOpenWhen").addEventListener("click",async()=>{
 // Firestore الحالية تسمح للحسابين هناك من غير نشر قواعد. تسجيل الدخول
 // fail-safe ولا يوقف تسجيل الدخول ولا فتح التطبيق، ودخول الأدمن لا يتحسب.
 let viewerAppOpenRecorded=false,adminAppOpensState=null,adminOpenWhenState=null,adminAppOpensUnsub=null,adminOpenWhenUnsub=null;
+const adminActivityOpen={app:false,ow:false};
 function actCairoDateKey(){const t=owCairoYmd();return t.y+"-"+String(t.m).padStart(2,"0")+"-"+String(t.d).padStart(2,"0");}
 function actFormatMs(ms){
  const n=Number(ms||0);if(!n||isNaN(n))return"—";
@@ -1647,19 +1648,34 @@ function renderAdminActivity(){
  const owTotal=typeof ow.totalCount==="number"?ow.totalCount:owEvents.length;
  const sectionCounts=(ow.sectionCounts&&typeof ow.sectionCounts==="object")?ow.sectionCounts:owEvents.reduce((acc,ev)=>{if(ev.title)acc[ev.title]=(acc[ev.title]||0)+1;return acc;},{});
  const sectionsHtml=openWhenLetters.map(l=>`<li>${owEscape(l.emoji||"💌")} ${owEscape(l.title||"")} — <b>${Number(sectionCounts[l.title]||0)}</b> مرة</li>`).join("");
- el.innerHTML=
-  `<h4 style="margin:10px 0 6px">📱 دخول الأبلكيشن</h4>`
-  +`<div style="display:flex;gap:8px;flex-wrap:wrap">${actStat("مرة دخلت الأبلكيشن",appTotal)}${actStat("مرة النهارده",appToday)}</div>`
+ const stripStyle="width:100%;display:flex;justify-content:space-between;align-items:center;gap:8px;margin:10px 0 0;padding:13px 14px;border-radius:12px;border:1px solid #bd8bdd66;background:rgba(255,255,255,.07);color:inherit;font:inherit;font-weight:900;cursor:pointer;text-align:right";
+ const appDetail=adminActivityOpen.app
+  ?`<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">${actStat("مرة دخلت الأبلكيشن",appTotal)}${actStat("مرة النهارده",appToday)}</div>`
   +`<p style="margin:10px 0 2px">آخر دخول: <b>${owEscape(appLast?actFormatMs(appLast):"لسه ما دخلتش من ساعة ما العدّ بدأ")}</b></p>`
   +`<p style="margin:8px 0 0;font-weight:800">آخر مرات الدخول:</p>`
   +actRecentList(appEvents.slice(0,15).map(ev=>owEscape(actFormatMs(ev.openedAtMs))),"لسه مفيش دخول متسجل — أول ما تفتح الأبلكيشن هيظهر هنا.")
-  +`<h4 style="margin:16px 0 6px">💌 فتح رسايل افتحي لما</h4>`
-  +`<div style="display:flex;gap:8px;flex-wrap:wrap">${actStat("مرة فتحت رسالة",owTotal)}</div>`
+  :"";
+ const owDetail=adminActivityOpen.ow
+  ?`<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">${actStat("مرة فتحت رسالة",owTotal)}</div>`
   +`<p style="margin:10px 0 0;font-weight:800">حسب القسم:</p>`
   +(sectionsHtml?`<ul style="margin:8px 0;padding-inline-start:20px;line-height:1.9">${sectionsHtml}</ul>`:`<p style="opacity:.85">لسه مفيش أقسام.</p>`)
   +`<p style="margin:8px 0 0;font-weight:800">آخر مرات الفتح:</p>`
-  +actRecentList(owEvents.slice(0,15).map(ev=>`${owEscape(ev.emoji||"💌")} ${owEscape(ev.title||"افتحي لما...")} — ${owEscape(actFormatMs(ev.openedAtMs))}`),"لسه ما فتحتش أي رسالة من افتحي لما.");
+  +actRecentList(owEvents.slice(0,15).map(ev=>`${owEscape(ev.emoji||"💌")} ${owEscape(ev.title||"افتحي لما...")} — ${owEscape(actFormatMs(ev.openedAtMs))}`),"لسه ما فتحتش أي رسالة من افتحي لما.")
+  :"";
+ el.innerHTML=
+  `<button type="button" data-activity-toggle="app" aria-expanded="${adminActivityOpen.app}" style="${stripStyle}"><span>📱 دخول الأبلكيشن — الإجمالي ${owEscape(appTotal)} • النهارده ${owEscape(appToday)}</span><span aria-hidden="true">${adminActivityOpen.app?"▴":"▾"}</span></button>`
+  +appDetail
+  +`<button type="button" data-activity-toggle="ow" aria-expanded="${adminActivityOpen.ow}" style="${stripStyle}"><span>💌 فتح رسايل افتحي لما — الإجمالي ${owEscape(owTotal)}</span><span aria-hidden="true">${adminActivityOpen.ow?"▴":"▾"}</span></button>`
+  +owDetail;
 }
+document.addEventListener("click",event=>{
+ const btn=event.target&&event.target.closest?event.target.closest("[data-activity-toggle]"):null;
+ if(!btn||currentWeztyRole!=="admin")return;
+ const key=btn.getAttribute("data-activity-toggle");
+ if(key!=="app"&&key!=="ow")return;
+ adminActivityOpen[key]=!adminActivityOpen[key];
+ renderAdminActivity();
+});
 function listenToAdminActivity(){
  stopAdminActivityListeners();
  if(currentWeztyRole!=="admin")return;
