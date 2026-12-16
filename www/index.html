@@ -2567,8 +2567,23 @@ function prepareNext(){
    })}
    /* Not cached yet: prefetch into cache shortly, so it is ready (and
       works offline) by the time this song ends. Delayed so it does not
-      compete with the song that just started streaming. */
-   setTimeout(function(){if(preparedNext===entry)cacheInBackground(url)},3000);
+      compete with the song that just started streaming. When the
+      prefetch lands, upgrade the prepared entry to the cached blob:
+      otherwise ended would set the network URL and the backgrounded
+      WebView would have to load it from the network at that moment. */
+   setTimeout(function(){
+    if(preparedNext!==entry)return;
+    cacheInBackground(url).then(function(){
+     if(token!==preparedToken||preparedNext!==entry||entry.isBlob)return;
+     return caches.open("wezty-music-v1").then(function(cache){return cache.match(url)}).then(function(hit2){
+      if(!hit2||token!==preparedToken||preparedNext!==entry||entry.isBlob)return;
+      return hit2.blob().then(function(b){
+       if(token!==preparedToken||preparedNext!==entry||entry.isBlob)return;
+       entry.src=URL.createObjectURL(b);entry.isBlob=true;
+      });
+     });
+    }).catch(function(){});
+   },3000);
   }).catch(function(){});
  }
 }
@@ -2602,15 +2617,15 @@ function setupMediaSession(){
  }catch(e){}
 }
 function cacheInBackground(url){
- if(!("caches" in window))return;
+ if(!("caches" in window))return Promise.resolve();
  try{
-  caches.open("wezty-music-v1").then(function(cache){
+  return caches.open("wezty-music-v1").then(function(cache){
    return cache.match(url).then(function(hit){
     if(hit)return;
     return fetch(url).then(function(res){if(res&&res.ok)return cache.put(url,res.clone())});
    });
   }).catch(function(){});
- }catch(e){}
+ }catch(e){return Promise.resolve()}
 }
 function playSong(section,index,userTap){
  var songs=WEZTY_SONGS[section]||[];var song=songs[index];if(!song)return;
@@ -2681,7 +2696,7 @@ function dropPreparedUnless(next){
 audio.addEventListener("playing",function(){setStatus("");updateDock();renderList();updateMediaSession();prepareNext()});
 audio.addEventListener("pause",function(){updateDock();renderList();updateMediaSession()});
 audio.addEventListener("ended",function(){
- if(repeatMode===2){audio.currentTime=0;audio.play().catch(function(){});updateMediaSession();return}
+ if(repeatMode===2){audio.currentTime=0;var rp=audio.play();if(rp&&rp.catch)rp.catch(function(){});updateMediaSession();return}
  step(1,true);
 });
 audio.addEventListener("error",function(){
