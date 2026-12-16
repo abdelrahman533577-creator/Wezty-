@@ -604,7 +604,7 @@ body:not(.app-started) #musicDot{display:none!important}
 #musicDockExtra{margin-top:12px}
 .music-progress-row{gap:10px}
 .music-progress-row span{min-width:36px;font-size:11.5px}
-#musicSeek{-webkit-appearance:none;appearance:none;background:transparent;height:28px;margin:0}
+#musicSeek{-webkit-appearance:none;appearance:none;background:transparent;height:28px;margin:0;touch-action:pan-y}
 #musicSeek::-webkit-slider-runnable-track{height:5px;border-radius:999px;background:linear-gradient(90deg,#d88aa5,#c0698c)}
 #musicSeek::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:17px;height:17px;margin-top:-6px;border-radius:50%;background:#fff6ee;border:2px solid #d88aa5;box-shadow:0 2px 8px rgba(0,0,0,.35)}
 #musicSeek::-moz-range-track{height:5px;border-radius:999px;background:linear-gradient(90deg,#d88aa5,#c0698c)}
@@ -2477,7 +2477,7 @@ var audioEls=[new Audio(),new Audio()];
 audioEls.forEach(function(el){el.preload="auto"});
 var audio=audioEls[0];
 function standbyEl(){return audioEls[0]===audio?audioEls[1]:audioEls[0]}
-var tab="wezty",currentSection=null,currentIndex=-1,shuffle=false,repeatMode=0,seeking=false;
+var tab="wezty",currentSection=null,currentIndex=-1,shuffle=false,repeatMode=0,seeking=false,seekGuardUntil=0,seekTargetPos=-1;
 /* Native playback (new APK): ExoPlayer queue in a foreground
    MediaSessionService, so auto-advance + notification/lock-screen
    controls work in background. Old APK/browser keep HTML audio. */
@@ -2486,7 +2486,8 @@ var useNative=!!nativePlugin;
 var nativeState={playing:false,position:0,duration:0,index:-1};
 function isPaused(){return useNative?!nativeState.playing:audio.paused}
 function curPos(){return useNative?nativeState.position:audio.currentTime}
-function curDur(){return useNative?nativeState.duration:audio.duration}
+function curDur(){var d=useNative?nativeState.duration:audio.duration;if(d&&isFinite(d)&&d>0)return d;var song=currentSection&&WEZTY_SONGS[currentSection]?WEZTY_SONGS[currentSection][currentIndex]:null;if(song&&song.duration){var parts=String(song.duration).split(":");if(parts.length===2){var v=Number(parts[0])*60+Number(parts[1]);if(v>0)return v}}return 0}
+function seekGuardActive(pos){if(seekTargetPos<0)return false;if(Math.abs(pos-seekTargetPos)<=2.5){seekTargetPos=-1;return false}return Date.now()<seekGuardUntil}
 function nativeToggle(){if(nativeState.playing){nativePlugin.pause()}else{nativePlugin.play()}}
 var blobUrl=null,playToken=0,lastFavKey="";
 /* Next track pre-resolved while current plays, so the ended handler can
@@ -2815,14 +2816,33 @@ audioEls.forEach(function(el){
  el.addEventListener("timeupdate",function(){
   if(el!==audio)return;
   checkEarlyAdvance();
-  if(seeking)return;
+  if(seeking||seekGuardActive(audio.currentTime))return;
   $("musicCur").textContent=fmt(audio.currentTime);
   if(audio.duration)$("musicSeek").value=Math.round(audio.currentTime/audio.duration*1000);
  });
 });
 var seek=$("musicSeek");
+/* Scrubbing used to snap back to the start: the 700ms native poll (and
+   HTML timeupdate) overwrote the bar with the pre-seek position before
+   the seek landed, and a seek made before the duration was known was
+   dropped entirely. Now: seeking starts on pointerdown, duration falls
+   back to the song's listed length, and after committing, a short guard
+   keeps the bar/time at the target until playback reports a position
+   near it. */
+seek.addEventListener("pointerdown",function(){seeking=true});
 seek.addEventListener("input",function(){seeking=true;var d=curDur();if(d)$("musicCur").textContent=fmt(seek.value/1000*d)});
-seek.addEventListener("change",function(){var d=curDur();if(d){if(useNative){nativePlugin.seekTo({positionMs:Math.round(seek.value/1000*d*1000)})}else{audio.currentTime=seek.value/1000*d}}seeking=false;armEarlyTimer()});
+seek.addEventListener("change",function(){
+ var d=curDur(),frac=Number(seek.value)/1000;
+ if(d>0&&isFinite(frac)){
+  var target=frac*d;
+  seekTargetPos=target;seekGuardUntil=Date.now()+2500;
+  if(useNative){nativeState.position=target;nativePlugin.seekTo({positionMs:Math.round(target*1000)})}
+  else{try{audio.currentTime=target}catch(e){}}
+  $("musicCur").textContent=fmt(target);
+  if(d)$("musicDur").textContent=fmt(d);
+ }
+ seeking=false;armEarlyTimer();
+});
 $("musicPlayBtn").addEventListener("click",function(){
  if(!currentSection)return;
  if(useNative){nativeToggle()}else if(audio.paused){audio.play().catch(function(){})}else{audio.pause()}
@@ -2871,7 +2891,7 @@ if(useNative){
    currentIndex=st.index;renderList();
   }
   nativeState.index=st.index;
-  if(!seeking){
+  if(!seeking&&!seekGuardActive(nativeState.position)){
    $("musicCur").textContent=fmt(nativeState.position);
    if(nativeState.duration){$("musicDur").textContent=fmt(nativeState.duration);$("musicSeek").value=Math.round(nativeState.position/nativeState.duration*1000)}
   }
