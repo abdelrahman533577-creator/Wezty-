@@ -1,13 +1,20 @@
 package com.wezty.media;
 
+import android.app.Notification;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
 import android.content.Intent;
+import android.content.pm.ServiceInfo;
+import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
+import android.util.Log;
 
 import androidx.annotation.Nullable;
 import androidx.media3.common.C;
 import androidx.media3.common.MediaItem;
 import androidx.media3.common.MediaMetadata;
+import androidx.media3.common.PlaybackException;
 import androidx.media3.common.Player;
 import androidx.media3.database.StandaloneDatabaseProvider;
 import androidx.media3.datasource.DataSource;
@@ -33,14 +40,24 @@ import java.util.List;
 /**
  * Native music playback for WEZTY.
  *
- * The queue lives entirely in ExoPlayer inside this foreground
- * MediaSessionService, so auto-advance, the notification and lock-screen
- * controls all keep working while the app is backgrounded or the screen
- * is locked — no JavaScript needs to run for the next song to start.
- * Tracks are cached on disk (SimpleCache) so a song played once keeps
- * working offline, matching the web player's behaviour.
+ * Crash-safety rules (the first build closed the whole app on play):
+ *  - ExoPlayer is only ever touched on the main thread. Capacitor plugin
+ *    methods run on a bridge thread, so every public method here re-posts
+ *    to the main looper when called from elsewhere. Touching the player
+ *    off-thread throws IllegalStateException and kills the process.
+ *  - startForeground() is called synchronously in onStartCommand with a
+ *    placeholder notification (same id Media3 uses, so the media-style
+ *    notification replaces it in place) instead of waiting for Media3 to
+ *    promote the service lazily, which can miss the 5-second window and
+ *    get the app killed.
+ *  - Every init/playback step is wrapped: a cache, notification or
+ *    session failure must degrade playback, never crash the app.
  */
 public class PlaybackService extends MediaSessionService {
+
+    private static final String TAG = "WeztyMedia";
+    private static final String CHANNEL_ID = "wezty_music";
+    private static final int NOTIFICATION_ID = 4701;
 
     public interface StateListener {
         void onState(JSObject state);
@@ -61,6 +78,8 @@ public class PlaybackService extends MediaSessionService {
     private MediaSession mediaSession;
     private SimpleCache cache;
     private final Handler handler = new Handler(Looper.getMainLooper());
+    /** Last state computed on the main thread; safe to read from any thread. */
+    private volatile JSObject lastState = emptyState();
     private final Runnable ticker = new Runnable() {
         @Override
         public void run() {
@@ -71,26 +90,55 @@ public class PlaybackService extends MediaSessionService {
         }
     };
 
+    private static JSObject emptyState() {
+        JSObject state = new JSObject();
+        state.put("playing", false);
+        state.put("index", -1);
+        state.put("positionMs", 0);
+        state.put("durationMs", 0);
+        state.put("ended", false);
+        return state;
+    }
+
+    private boolean onMainThread() {
+        return Looper.myLooper() == Looper.getMainLooper();
+    }
+
     @Override
     public void onCreate() {
         super.onCreate();
         instance = this;
+        try {
+            initPlayer();
+        } catch (Throwable t) {
+            Log.e(TAG, "Playback init failed", t);
+            player = null;
+            mediaSession = null;
+        }
+    }
 
-        // Disk cache: first play streams + stores, later plays work offline.
-        cache = new SimpleCache(
-                new File(getCacheDir(), "wezty-music"),
-                new LeastRecentlyUsedCacheEvictor(600L * 1024L * 1024L),
-                new StandaloneDatabaseProvider(this));
+    private void initPlayer() {
         DataSource.Factory httpFactory = new DefaultHttpDataSource.Factory()
                 .setUserAgent("WEZTY-Android")
                 .setAllowCrossProtocolRedirects(true);
-        CacheDataSource.Factory cacheFactory = new CacheDataSource.Factory()
-                .setCache(cache)
-                .setUpstreamDataSourceFactory(httpFactory)
-                .setFlags(CacheDataSource.FLAG_IGNORE_CACHE_ON_ERROR);
+        DataSource.Factory dataSourceFactory = httpFactory;
+        try {
+            cache = new SimpleCache(
+                    new File(getCacheDir(), "wezty-music"),
+                    new LeastRecentlyUsedCacheEvictor(600L * 1024L * 1024L),
+                    new StandaloneDatabaseProvider(this));
+            dataSourceFactory = new CacheDataSource.Factory()
+                    .setCache(cache)
+                    .setUpstreamDataSourceFactory(httpFactory)
+                    .setFlags(CacheDataSource.FLAG_IGNORE_CACHE_ON_ERROR);
+        } catch (Throwable t) {
+            Log.e(TAG, "Music cache unavailable, streaming only", t);
+            cache = null;
+            dataSourceFactory = httpFactory;
+        }
 
         player = new ExoPlayer.Builder(this)
-                .setMediaSourceFactory(new DefaultMediaSourceFactory(cacheFactory))
+                .setMediaSourceFactory(new DefaultMediaSourceFactory(dataSourceFactory))
                 .setHandleAudioBecomingNoisy(true)
                 .setWakeMode(C.WAKE_MODE_NETWORK)
                 .build();
@@ -109,17 +157,32 @@ public class PlaybackService extends MediaSessionService {
                 }
                 emitState();
             }
+
+            @Override
+            public void onPlayerError(PlaybackException error) {
+                Log.e(TAG, "Playback error", error);
+                emitState();
+            }
         });
 
-        mediaSession = new MediaSession.Builder(this, player)
-                .setId("wezty-music")
-                .build();
-        addSession(mediaSession);
-        setMediaNotificationProvider(
-                new DefaultMediaNotificationProvider.Builder(this)
-                        .setChannelId("wezty_music")
-                        .setNotificationId(4701)
-                        .build());
+        try {
+            mediaSession = new MediaSession.Builder(this, player)
+                    .setId("wezty-music")
+                    .build();
+            addSession(mediaSession);
+            DefaultMediaNotificationProvider provider =
+                    new DefaultMediaNotificationProvider.Builder(this)
+                            .setChannelId(CHANNEL_ID)
+                            .setNotificationId(NOTIFICATION_ID)
+                            .build();
+            try {
+                provider.setSmallIcon(android.R.drawable.ic_media_play);
+            } catch (Throwable ignored) {
+            }
+            setMediaNotificationProvider(provider);
+        } catch (Throwable t) {
+            Log.e(TAG, "Media session setup failed", t);
+        }
     }
 
     @Nullable
@@ -130,7 +193,12 @@ public class PlaybackService extends MediaSessionService {
 
     @Override
     public int onStartCommand(@Nullable Intent intent, int flags, int startId) {
-        super.onStartCommand(intent, flags, startId);
+        try {
+            super.onStartCommand(intent, flags, startId);
+        } catch (Throwable t) {
+            Log.e(TAG, "super.onStartCommand failed", t);
+        }
+        promoteToForeground();
         if (intent != null && "PLAY_QUEUE".equals(intent.getAction())) {
             playQueue(
                     intent.getStringExtra("tracksJson"),
@@ -141,14 +209,53 @@ public class PlaybackService extends MediaSessionService {
         return START_STICKY;
     }
 
+    private void promoteToForeground() {
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                NotificationManager manager =
+                        (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
+                if (manager != null
+                        && manager.getNotificationChannel(CHANNEL_ID) == null) {
+                    manager.createNotificationChannel(new NotificationChannel(
+                            CHANNEL_ID,
+                            "WEZTY Music",
+                            NotificationManager.IMPORTANCE_LOW));
+                }
+            }
+            Notification.Builder builder = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
+                    ? new Notification.Builder(this, CHANNEL_ID)
+                    : new Notification.Builder(this);
+            Notification notification = builder
+                    .setContentTitle("WEZTY Music")
+                    .setContentText("🎵")
+                    .setSmallIcon(android.R.drawable.ic_media_play)
+                    .setOngoing(true)
+                    .build();
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                startForeground(NOTIFICATION_ID, notification,
+                        ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK);
+            } else {
+                startForeground(NOTIFICATION_ID, notification);
+            }
+        } catch (Throwable t) {
+            Log.e(TAG, "startForeground failed", t);
+        }
+    }
+
     /** tracksJson: [{url,title,artist,album}, ...] */
-    public void playQueue(String tracksJson, int startIndex, int repeatMode, boolean shuffle) {
+    public void playQueue(final String tracksJson, final int startIndex,
+                          final int repeatMode, final boolean shuffle) {
+        if (!onMainThread()) {
+            handler.post(() -> playQueue(tracksJson, startIndex, repeatMode, shuffle));
+            return;
+        }
         if (player == null || tracksJson == null) return;
         try {
             JSONArray tracks = new JSONArray(tracksJson);
             List<MediaItem> items = new ArrayList<>();
             for (int i = 0; i < tracks.length(); i++) {
-                JSONObject t = tracks.getJSONObject(i);
+                JSONObject t = tracks.optJSONObject(i);
+                if (t == null) continue;
                 String url = t.optString("url", "");
                 if (url.isEmpty()) continue;
                 MediaMetadata metadata = new MediaMetadata.Builder()
@@ -170,53 +277,122 @@ public class PlaybackService extends MediaSessionService {
             player.prepare();
             player.play();
             emitState();
-        } catch (Exception ignored) {
-            // Bad queue payload: leave current playback untouched.
+        } catch (Throwable t) {
+            Log.e(TAG, "playQueue failed", t);
         }
     }
 
     public void play() {
-        if (player != null) player.play();
+        if (!onMainThread()) {
+            handler.post(this::play);
+            return;
+        }
+        try {
+            if (player != null) player.play();
+        } catch (Throwable t) {
+            Log.e(TAG, "play failed", t);
+        }
     }
 
     public void pause() {
-        if (player != null) player.pause();
+        if (!onMainThread()) {
+            handler.post(this::pause);
+            return;
+        }
+        try {
+            if (player != null) player.pause();
+        } catch (Throwable t) {
+            Log.e(TAG, "pause failed", t);
+        }
     }
 
     public void next() {
-        if (player == null) return;
-        player.seekToNextMediaItem();
-        player.play();
+        if (!onMainThread()) {
+            handler.post(this::next);
+            return;
+        }
+        try {
+            if (player == null) return;
+            player.seekToNextMediaItem();
+            player.play();
+        } catch (Throwable t) {
+            Log.e(TAG, "next failed", t);
+        }
     }
 
     public void previous() {
-        if (player == null) return;
-        if (player.getCurrentPosition() > 3000) {
-            player.seekTo(0);
-        } else {
-            player.seekToPreviousMediaItem();
+        if (!onMainThread()) {
+            handler.post(this::previous);
+            return;
         }
-        player.play();
+        try {
+            if (player == null) return;
+            if (player.getCurrentPosition() > 3000) {
+                player.seekTo(0);
+            } else {
+                player.seekToPreviousMediaItem();
+            }
+            player.play();
+        } catch (Throwable t) {
+            Log.e(TAG, "previous failed", t);
+        }
     }
 
-    public void seekTo(long positionMs) {
-        if (player != null) player.seekTo(Math.max(0, positionMs));
+    public void seekTo(final long positionMs) {
+        if (!onMainThread()) {
+            handler.post(() -> seekTo(positionMs));
+            return;
+        }
+        try {
+            if (player != null) player.seekTo(Math.max(0, positionMs));
+        } catch (Throwable t) {
+            Log.e(TAG, "seekTo failed", t);
+        }
     }
 
-    public void setRepeatMode(int mode) {
-        if (player != null) player.setRepeatMode(toPlayerRepeatMode(mode));
+    public void setRepeatMode(final int mode) {
+        if (!onMainThread()) {
+            handler.post(() -> setRepeatMode(mode));
+            return;
+        }
+        try {
+            if (player != null) player.setRepeatMode(toPlayerRepeatMode(mode));
+        } catch (Throwable t) {
+            Log.e(TAG, "setRepeatMode failed", t);
+        }
     }
 
-    public void setShuffle(boolean enabled) {
-        if (player != null) player.setShuffleModeEnabled(enabled);
+    public void setShuffle(final boolean enabled) {
+        if (!onMainThread()) {
+            handler.post(() -> setShuffle(enabled));
+            return;
+        }
+        try {
+            if (player != null) player.setShuffleModeEnabled(enabled);
+        } catch (Throwable t) {
+            Log.e(TAG, "setShuffle failed", t);
+        }
     }
 
     public void stopPlayback() {
-        if (player != null) {
-            player.stop();
-            player.clearMediaItems();
+        if (!onMainThread()) {
+            handler.post(this::stopPlayback);
+            return;
         }
+        try {
+            if (player != null) {
+                player.stop();
+                player.clearMediaItems();
+            }
+        } catch (Throwable t) {
+            Log.e(TAG, "stop failed", t);
+        }
+        lastState = emptyState();
         emitState();
+        try {
+            stopForeground(true);
+        } catch (Throwable ignored) {
+        }
         stopSelf();
     }
 
@@ -227,48 +403,61 @@ public class PlaybackService extends MediaSessionService {
     }
 
     public JSObject currentState() {
-        JSObject state = new JSObject();
-        if (player == null) {
-            state.put("playing", false);
-            state.put("index", -1);
-            state.put("positionMs", 0);
-            state.put("durationMs", 0);
-            return state;
+        if (!onMainThread() || player == null) {
+            return lastState;
         }
-        long duration = player.getDuration();
-        state.put("playing", player.isPlaying());
-        state.put("index", player.getCurrentMediaItemIndex());
-        state.put("positionMs", Math.max(0, player.getCurrentPosition()));
-        state.put("durationMs", duration == C.TIME_UNSET ? 0 : Math.max(0, duration));
-        state.put("ended", player.getPlaybackState() == Player.STATE_ENDED);
-        return state;
+        try {
+            JSObject state = new JSObject();
+            long duration = player.getDuration();
+            state.put("playing", player.isPlaying());
+            state.put("index", player.getCurrentMediaItemIndex());
+            state.put("positionMs", Math.max(0, player.getCurrentPosition()));
+            state.put("durationMs", duration == C.TIME_UNSET ? 0 : Math.max(0, duration));
+            state.put("ended", player.getPlaybackState() == Player.STATE_ENDED);
+            lastState = state;
+            return state;
+        } catch (Throwable t) {
+            Log.e(TAG, "currentState failed", t);
+            return lastState;
+        }
     }
 
     private void emitState() {
-        StateListener listener = stateListener;
-        if (listener != null) {
-            listener.onState(currentState());
+        try {
+            JSObject state = currentState();
+            StateListener listener = stateListener;
+            if (listener != null) {
+                listener.onState(state);
+            }
+        } catch (Throwable t) {
+            Log.e(TAG, "emitState failed", t);
         }
     }
 
     @Override
     public void onDestroy() {
         handler.removeCallbacks(ticker);
-        if (mediaSession != null) {
-            mediaSession.release();
-            mediaSession = null;
-        }
-        if (player != null) {
-            player.release();
-            player = null;
-        }
-        if (cache != null) {
-            try {
-                cache.release();
-            } catch (Exception ignored) {
+        try {
+            if (mediaSession != null) {
+                mediaSession.release();
             }
-            cache = null;
+        } catch (Throwable ignored) {
         }
+        mediaSession = null;
+        try {
+            if (player != null) {
+                player.release();
+            }
+        } catch (Throwable ignored) {
+        }
+        player = null;
+        try {
+            if (cache != null) {
+                cache.release();
+            }
+        } catch (Throwable ignored) {
+        }
+        cache = null;
         if (instance == this) instance = null;
         super.onDestroy();
     }

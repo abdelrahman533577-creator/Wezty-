@@ -2681,7 +2681,12 @@ function playSong(section,index,userTap){
   nativePlugin.playQueue({
    tracks:songs.map(function(s){return{url:absSrc(s),title:s.title,artist:s.artist||(section==="wezty"?"Wezty":"Abdelrhman"),album:"WEZTY Music"}}),
    startIndex:index,repeatMode:repeatMode,shuffle:shuffle
-  }).catch(function(){setStatus("الأغنية لسه بتتجهز 🎵")});
+  }).catch(function(){
+   /* Native playback failed: fall back to HTML audio for this session
+      instead of leaving the song dead (or worse). */
+   useNative=false;currentSection=null;currentIndex=-1;
+   playSong(section,index,true);
+  });
   setStatus("");updateDock();renderList();
   return;
  }
