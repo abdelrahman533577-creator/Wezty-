@@ -600,6 +600,44 @@ body:not(.app-started) #musicDock{display:none!important}
 @keyframes musicDotPulse{0%,100%{box-shadow:0 6px 18px rgba(0,0,0,.4),0 0 0 3px rgba(216,138,165,.25)}50%{box-shadow:0 6px 18px rgba(0,0,0,.4),0 0 0 8px rgba(216,138,165,.12)}}
 body:not(.app-started) #musicDot{display:none!important}
 @media(prefers-reduced-motion:reduce){#musicDot.playing{animation:none}}
+
+/* Music controls: SVG icons, clean dock layout */
+#musicDock{padding:14px 16px 12px;border-radius:26px}
+.music-dock-main{gap:12px}
+#musicDock .music-art{flex-basis:46px;width:46px;height:46px}
+#musicDockInfo strong{font-size:15px}
+#musicDockInfo small{font-size:11.5px;margin-top:2px}
+#musicDockClose{flex:0 0 32px;width:32px;height:32px;border-radius:50%;background:rgba(255,246,238,.1);color:#e3c8d4}
+#musicDockExtra{margin-top:12px}
+.music-progress-row{gap:10px}
+.music-progress-row span{min-width:36px;font-size:11.5px}
+#musicSeek{-webkit-appearance:none;appearance:none;background:transparent;height:28px;margin:0}
+#musicSeek::-webkit-slider-runnable-track{height:5px;border-radius:999px;background:linear-gradient(90deg,#d88aa5,#c0698c)}
+#musicSeek::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:17px;height:17px;margin-top:-6px;border-radius:50%;background:#fff6ee;border:2px solid #d88aa5;box-shadow:0 2px 8px rgba(0,0,0,.35)}
+#musicSeek::-moz-range-track{height:5px;border-radius:999px;background:linear-gradient(90deg,#d88aa5,#c0698c)}
+#musicSeek::-moz-range-thumb{width:15px;height:15px;border-radius:50%;background:#fff6ee;border:2px solid #d88aa5}
+.music-controls-row{gap:16px;margin-top:8px;direction:ltr}
+.music-ctl{width:44px;height:44px;background:rgba(255,246,238,.1);color:#f3dbe6;transition:background .2s,color .2s,transform .15s}
+.music-ctl:active{transform:scale(.93)}
+.music-ctl svg{width:21px;height:21px;display:block;pointer-events:none}
+.music-ctl.main{width:60px;height:60px;color:#fff6ee}
+.music-ctl.main svg{width:27px;height:27px}
+.music-ctl.on{background:rgba(216,138,165,.45);color:#fff;box-shadow:inset 0 0 0 1.5px rgba(255,246,238,.55)}
+.music-row-btn{color:#fff6ee}
+.music-row-btn svg{width:17px;height:17px;display:block}
+#musicDot{color:#fff6ee}
+#musicDot svg{width:16px;height:16px;display:block}
+#musicDotIcon{display:flex;align-items:center;justify-content:center}
+@media(max-width:380px){.music-controls-row{gap:10px}.music-ctl{width:40px;height:40px}.music-ctl.main{width:56px;height:56px}}
+/* Dock only on Music page; Soft Glass controls (style 1) */
+#musicDock.show:not(.expanded){display:none!important}
+#musicDot.on-music{display:none!important}
+.music-ctl{background:rgba(255,246,238,.12);border:1px solid rgba(255,246,238,.28);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:inset 0 1px 0 rgba(255,246,238,.35),0 6px 16px rgba(0,0,0,.22);color:#fff6ee}
+.music-ctl.main{background:linear-gradient(145deg,rgba(232,183,201,.95),rgba(192,105,140,.95));border-color:rgba(255,246,238,.5)}
+.music-ctl.on{background:rgba(216,138,165,.55);border-color:rgba(255,246,238,.7)}
+.music-row-btn{background:linear-gradient(145deg,rgba(232,183,201,.9),rgba(192,105,140,.9));border:1px solid rgba(255,246,238,.45);box-shadow:inset 0 1px 0 rgba(255,246,238,.4),0 6px 14px rgba(0,0,0,.2)}
+#musicDot{background:linear-gradient(145deg,rgba(232,183,201,.92),rgba(192,105,140,.92));backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+#musicDockClose{background:rgba(255,246,238,.1);border:1px solid rgba(255,246,238,.22)}
 </style>
 </head><body>
 <div id="numberWinCelebration" class="number-win-celebration" aria-hidden="true">
@@ -701,21 +739,21 @@ body:not(.app-started) #musicDot{display:none!important}
  <div class="music-dock-main">
   <div class="music-art" id="musicDockArt">🎵</div>
   <button id="musicDockInfo" type="button"><strong id="musicDockTitle">—</strong><small id="musicDockArtist">—</small></button>
-  <button class="music-ctl main" id="musicPlayBtn" type="button" aria-label="تشغيل أو إيقاف">▶️</button>
-  <button class="music-ctl" id="musicNextBtn" type="button" aria-label="الأغنية اللي بعدها">⏭️</button>
-  <button class="music-ctl" id="musicDockClose" type="button" aria-label="قفل المشغل">✕</button>
+  <button class="music-ctl" id="musicDockClose" type="button" aria-label="قفل المشغل"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
  </div>
  <div id="musicDockExtra">
   <div class="music-progress-row"><span id="musicCur">0:00</span><input id="musicSeek" type="range" min="0" max="1000" value="0" aria-label="تقديم الأغنية"><span id="musicDur">0:00</span></div>
   <div class="music-controls-row">
-   <button class="music-ctl" id="musicShuffleBtn" type="button" aria-label="تشغيل عشوائي">🔀</button>
-   <button class="music-ctl" id="musicPrevBtn" type="button" aria-label="الأغنية اللي قبلها">⏮️</button>
-   <button class="music-ctl" id="musicRepeatBtn" type="button" aria-label="تكرار">🔁</button>
+   <button class="music-ctl" id="musicShuffleBtn" type="button" aria-label="تشغيل عشوائي" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 3h5v5"/><path d="M4 20 21 3"/><path d="M21 16v5h-5"/><path d="m15 15 6 6"/><path d="M4 4l5 5"/></svg></button>
+   <button class="music-ctl" id="musicPrevBtn" type="button" aria-label="الأغنية اللي قبلها"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19 6.5v11L10.5 12z"/><rect x="5.9" y="6" width="2.6" height="12" rx="1"/></svg></button>
+   <button class="music-ctl main" id="musicPlayBtn" type="button" aria-label="تشغيل أو إيقاف"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg></button>
+   <button class="music-ctl" id="musicNextBtn" type="button" aria-label="الأغنية اللي بعدها"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 6.5v11l8.5-5.5z"/><rect x="15.5" y="6" width="2.6" height="12" rx="1"/></svg></button>
+   <button class="music-ctl" id="musicRepeatBtn" type="button" aria-label="تكرار" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg></button>
   </div>
   <div id="musicStatus" role="status"></div>
  </div>
 </div>
-<button id="musicDot" type="button" aria-label="تشغيل أو إيقاف الأغنية"><span id="musicDotIcon">▶️</span></button>
+<button id="musicDot" type="button" aria-label="تشغيل أو إيقاف الأغنية"><span id="musicDotIcon"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg></span></button>
 <nav class="bottom-nav" aria-label="التنقل بين أقسام الموقع"><button class="nav-btn active" type="button" data-page="messagesPage"><span class="nav-icon">💌</span><span>Chat</span></button><button class="nav-btn" type="button" data-page="gamePage"><span class="nav-icon">🧩</span><span>Know Me</span></button><button class="nav-btn" type="button" data-page="studyPage"><span class="nav-icon">📚</span><span>Study</span></button><button class="nav-btn" type="button" data-page="memoriesPage"><span class="nav-icon">💗</span><span>Memories</span></button><button class="nav-btn" type="button" data-page="comingPage"><span class="nav-icon">💌</span><span>Our Message</span></button><button class="nav-btn" type="button" data-page="gamesPage"><span class="nav-icon">🎮</span><span>Games</span></button><button class="nav-btn" type="button" data-page="musicPage"><span class="nav-icon">🎵</span><span>Music</span></button></nav><div class="touch-surprise" id="touchSurprise"><div class="surprise-box"><div class="big-heart">💗</div><p>عارفة يا وزتي؟ 🥹<br>كل لمسة منك هنا بتفكرني<br>قد إيه إنتي مميزة عندي ❤️</p><button class="surprise-close" id="closeSurprise">بحبك يا وزة 💕</button></div></div><script>
 (function(){var form=document.getElementById("weztyLoginForm");var err=document.getElementById("weztyAuthError");window.addEventListener("error",function(e){if(err&&e&&e.message){err.textContent="خطأ في تحميل التطبيق: "+e.message;}});setTimeout(function(){if(!window.__weztyLoginReady&&err){err.textContent="التطبيق بيحمّل ببطء شديد. اقفل التطبيق خالص وافتحه تاني، ولو فضلت المشكلة امسح ذاكرة التخزين بتاعة التطبيق من إعدادات الموبايل.";}},15000);if(!form)return;form.addEventListener("submit",function(e){e.preventDefault();setTimeout(function(){if(!window.__weztyLoginReady&&err){err.textContent="كود الدخول مشتغلش في التطبيق. اقفل التطبيق خالص وافتحه تاني، ولو فضلت المشكلة امسح ذاكرة التخزين بتاعة التطبيق من إعدادات الموبايل.";}},2000);},true);})();
 </script>
@@ -2433,6 +2471,12 @@ function favKey(){return "weztyMusicFavs:"+(window.weztyCurrentRole||"guest")}
 function loadFavs(){try{var v=JSON.parse(localStorage.getItem(favKey())||"[]");return Array.isArray(v)?v:[]}catch(e){return[]}}
 function isFav(song){return loadFavs().indexOf(song.src)>-1}
 function toggleFav(song){var f=loadFavs(),i=f.indexOf(song.src);if(i>-1)f.splice(i,1);else f.push(song.src);try{localStorage.setItem(favKey(),JSON.stringify(f))}catch(e){}renderList()}
+var MUSIC_ICONS={
+ play:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>',
+ pause:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6.5" y="5" width="3.8" height="14" rx="1.2"/><rect x="13.7" y="5" width="3.8" height="14" rx="1.2"/></svg>',
+ repeat:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg>',
+ repeatOne:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/><text x="12" y="15.5" text-anchor="middle" font-size="8" font-weight="800" fill="currentColor" stroke="none" font-family="inherit">1</text></svg>'
+};
 var dock=$("musicDock"),listEl=$("musicList");
 if(!dock||!listEl)return;
 function esc(v){return String(v==null?"":v).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
@@ -2457,7 +2501,7 @@ function renderList(){
    +'<span class="music-art">🎵</span>'
    +'<span class="music-meta"><strong dir="auto">'+esc(s.title)+'</strong><small dir="auto">'+esc(s.artist)+'</small></span>'
    +'<span class="music-dur">'+esc(s.duration||"")+'</span>'
-   +'<span class="music-row-btn">'+(playing&&!audio.paused?"⏸️":"▶️")+'</span></button>'
+   +'<span class="music-row-btn">'+(playing&&!audio.paused?MUSIC_ICONS.pause:MUSIC_ICONS.play)+'</span></button>'
    +'<button class="music-fav'+(fav?" on":"")+'" type="button" data-music-fav="'+i+'" aria-label="المفضلة">'+(fav?"❤️":"🤍")+'</button></div>';
  }).join("");
  listEl.querySelectorAll("[data-music-index]").forEach(function(row){
@@ -2471,13 +2515,13 @@ function updateDock(){
  var song=currentSection&&WEZTY_SONGS[currentSection]?WEZTY_SONGS[currentSection][currentIndex]:null;
  var dot=$("musicDot");
  if(!song){dock.classList.remove("show");if(dot)dot.classList.remove("show","playing");return}
- if(dot){dot.classList.add("show");dot.classList.toggle("playing",!audio.paused);$("musicDotIcon").textContent=audio.paused?"▶️":"⏸️"}
+ if(dot){dot.classList.add("show");dot.classList.toggle("playing",!audio.paused);$("musicDotIcon").innerHTML=audio.paused?MUSIC_ICONS.play:MUSIC_ICONS.pause}
  dock.classList.add("show");
  $("musicDockTitle").textContent=song.title;
  $("musicDockArtist").textContent=song.artist+(currentSection==="wezty"?" • 💗 أغاني وزتي":" • 💙 أغاني عبدالرحمن");
- $("musicPlayBtn").textContent=audio.paused?"▶️":"⏸️";
- $("musicShuffleBtn").classList.toggle("on",shuffle);
- var rb=$("musicRepeatBtn");rb.classList.toggle("on",repeatMode>0);rb.textContent=repeatMode===2?"🔂":"🔁";
+ $("musicPlayBtn").innerHTML=audio.paused?MUSIC_ICONS.play:MUSIC_ICONS.pause;
+ var sb=$("musicShuffleBtn");sb.classList.toggle("on",shuffle);sb.setAttribute("aria-pressed",shuffle?"true":"false");
+ var rb=$("musicRepeatBtn");rb.classList.toggle("on",repeatMode>0);rb.setAttribute("aria-pressed",repeatMode>0?"true":"false");rb.innerHTML=repeatMode===2?MUSIC_ICONS.repeatOne:MUSIC_ICONS.repeat;
 }
 function cacheInBackground(url){
  if(!("caches" in window))return;
@@ -2584,7 +2628,7 @@ setInterval(function(){
  var onMusic=$("musicPage")&&$("musicPage").classList.contains("active");
  dock.classList.toggle("expanded",!!onMusic);
  var dot=$("musicDot");
- if(dot)dot.style.display=onMusic?"none":"";
+ if(dot){dot.classList.toggle("on-music",!!onMusic);dot.style.display=onMusic?"none":""}
  if(favKey()!==lastFavKey){lastFavKey=favKey();renderList()}
 },400);
 /* Pause on logout so music never plays over the login screen. */
