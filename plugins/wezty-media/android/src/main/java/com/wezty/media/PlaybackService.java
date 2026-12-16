@@ -3,6 +3,7 @@ package com.wezty.media;
 import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
+import android.app.PendingIntent;
 import android.content.Intent;
 import android.content.pm.ServiceInfo;
 import android.os.Build;
@@ -80,6 +81,7 @@ public class PlaybackService extends MediaSessionService {
     private final Handler handler = new Handler(Looper.getMainLooper());
     /** Last state computed on the main thread; safe to read from any thread. */
     private volatile JSObject lastState = emptyState();
+    private String lastNotificationKey = "";
     private final Runnable ticker = new Runnable() {
         @Override
         public void run() {
@@ -169,17 +171,18 @@ public class PlaybackService extends MediaSessionService {
             mediaSession = new MediaSession.Builder(this, player)
                     .setId("wezty-music")
                     .build();
-            addSession(mediaSession);
             DefaultMediaNotificationProvider provider =
                     new DefaultMediaNotificationProvider.Builder(this)
                             .setChannelId(CHANNEL_ID)
                             .setNotificationId(NOTIFICATION_ID)
                             .build();
-            try {
-                provider.setSmallIcon(android.R.drawable.ic_media_play);
-            } catch (Throwable ignored) {
-            }
+            // Must be set BEFORE addSession(): addSession() builds the
+            // notification manager with the provider set at that moment
+            // (the default one if none), and a provider set afterwards
+            // is silently never used -- only the placeholder foreground
+            // notification showed, with no title or controls.
             setMediaNotificationProvider(provider);
+            addSession(mediaSession);
         } catch (Throwable t) {
             Log.e(TAG, "Media session setup failed", t);
         }
@@ -199,6 +202,17 @@ public class PlaybackService extends MediaSessionService {
             Log.e(TAG, "super.onStartCommand failed", t);
         }
         promoteToForeground();
+        if (intent != null && intent.getAction() != null
+                && intent.getAction().startsWith("WEZTY_")) {
+            switch (intent.getAction()) {
+                case "WEZTY_PLAY": play(); break;
+                case "WEZTY_PAUSE": pause(); break;
+                case "WEZTY_NEXT": next(); break;
+                case "WEZTY_PREV": previous(); break;
+                default: break;
+            }
+            updateMediaNotification();
+        }
         if (intent != null && "PLAY_QUEUE".equals(intent.getAction())) {
             playQueue(
                     intent.getStringExtra("tracksJson"),
@@ -344,7 +358,11 @@ public class PlaybackService extends MediaSessionService {
             return;
         }
         try {
-            if (player != null) player.seekTo(Math.max(0, positionMs));
+            if (player != null) {
+                player.seekTo(Math.max(0, positionMs));
+                emitState();
+                updateMediaNotification();
+            }
         } catch (Throwable t) {
             Log.e(TAG, "seekTo failed", t);
         }
@@ -422,6 +440,107 @@ public class PlaybackService extends MediaSessionService {
         }
     }
 
+    private PendingIntent actionIntent(String action, int requestCode) {
+        Intent intent = new Intent(this, PlaybackService.class);
+        intent.setAction(action);
+        int flags = PendingIntent.FLAG_UPDATE_CURRENT;
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            flags |= PendingIntent.FLAG_IMMUTABLE;
+        }
+        return PendingIntent.getService(this, requestCode, intent, flags);
+    }
+
+    /**
+     * Our own media notification (title, artist, prev/play-pause/next,
+     * system seek bar via the media session token), refreshed on every
+     * state change. The Media3 provider alone left only the placeholder
+     * "WEZTY Music" notification on the user's phone, so this guarantees
+     * title + controls in the shade and on the lock screen.
+     */
+    public void updateMediaNotification() {
+        if (!onMainThread()) {
+            handler.post(this::updateMediaNotification);
+            return;
+        }
+        try {
+            if (player == null || player.getCurrentMediaItem() == null) return;
+            MediaMetadata metadata = player.getCurrentMediaItem().mediaMetadata;
+            CharSequence title = metadata.title != null ? metadata.title : "WEZTY Music";
+            CharSequence artist = metadata.artist != null ? metadata.artist : "";
+            boolean playing = player.isPlaying();
+            // emitState() runs on a 500ms ticker; only re-post the
+            // notification when track or play state actually changes.
+            String key = player.getCurrentMediaItemIndex() + "|" + title
+                    + "|" + artist + "|" + playing;
+            if (key.equals(lastNotificationKey)) return;
+            lastNotificationKey = key;
+            ensureChannel();
+            Notification.Builder builder = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
+                    ? new Notification.Builder(this, CHANNEL_ID)
+                    : new Notification.Builder(this);
+            builder.setContentTitle(title)
+                    .setContentText(artist)
+                    .setSubText("WEZTY Music")
+                    .setSmallIcon(android.R.drawable.ic_media_play)
+                    .setCategory(Notification.CATEGORY_TRANSPORT)
+                    .setVisibility(Notification.VISIBILITY_PUBLIC)
+                    .setOngoing(playing)
+                    .setOnlyAlertOnce(true)
+                    .setShowWhen(false);
+            Intent launch = getPackageManager()
+                    .getLaunchIntentForPackage(getPackageName());
+            if (launch != null) {
+                int flags = PendingIntent.FLAG_UPDATE_CURRENT;
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                    flags |= PendingIntent.FLAG_IMMUTABLE;
+                }
+                builder.setContentIntent(
+                        PendingIntent.getActivity(this, 4700, launch, flags));
+            }
+            builder.addAction(new Notification.Action.Builder(
+                    android.R.drawable.ic_media_previous, "Previous",
+                    actionIntent("WEZTY_PREV", 4702)).build());
+            builder.addAction(new Notification.Action.Builder(
+                    playing ? android.R.drawable.ic_media_pause
+                            : android.R.drawable.ic_media_play,
+                    playing ? "Pause" : "Play",
+                    actionIntent(playing ? "WEZTY_PAUSE" : "WEZTY_PLAY", 4703)).build());
+            builder.addAction(new Notification.Action.Builder(
+                    android.R.drawable.ic_media_next, "Next",
+                    actionIntent("WEZTY_NEXT", 4704)).build());
+            Notification.MediaStyle style = new Notification.MediaStyle()
+                    .setShowActionsInCompactView(0, 1, 2);
+            if (mediaSession != null) {
+                Object token = mediaSession.getPlatformToken();
+                if (token instanceof android.media.session.MediaSession.Token) {
+                    style.setMediaSession(
+                            (android.media.session.MediaSession.Token) token);
+                }
+            }
+            builder.setStyle(style);
+            Notification notification = builder.build();
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                startForeground(NOTIFICATION_ID, notification,
+                        ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK);
+            } else {
+                startForeground(NOTIFICATION_ID, notification);
+            }
+        } catch (Throwable t) {
+            Log.e(TAG, "updateMediaNotification failed", t);
+        }
+    }
+
+    private void ensureChannel() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return;
+        NotificationManager manager =
+                (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
+        if (manager != null && manager.getNotificationChannel(CHANNEL_ID) == null) {
+            manager.createNotificationChannel(new NotificationChannel(
+                    CHANNEL_ID, "WEZTY Music",
+                    NotificationManager.IMPORTANCE_LOW));
+        }
+    }
+
     private void emitState() {
         try {
             JSObject state = currentState();
@@ -429,6 +548,7 @@ public class PlaybackService extends MediaSessionService {
             if (listener != null) {
                 listener.onState(state);
             }
+            updateMediaNotification();
         } catch (Throwable t) {
             Log.e(TAG, "emitState failed", t);
         }
