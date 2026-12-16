@@ -2467,9 +2467,13 @@ var WEZTY_SONGS={
  ]
 };
 var $=function(id){return document.getElementById(id)};
-var audio=new Audio();audio.preload="metadata";
+var audio=new Audio();audio.preload="auto";
 var tab="wezty",currentSection=null,currentIndex=-1,shuffle=false,repeatMode=0,seeking=false;
 var blobUrl=null,playToken=0,lastFavKey="";
+/* Next track pre-resolved while current plays, so the ended handler can
+   set src + play() synchronously. An async cache lookup first breaks
+   background advance: the WebView throttles/blocks play() after promises. */
+var preparedNext=null,preparedToken=0;
 function favKey(){return "weztyMusicFavs:"+(window.weztyCurrentRole||"guest")}
 function loadFavs(){try{var v=JSON.parse(localStorage.getItem(favKey())||"[]");return Array.isArray(v)?v:[]}catch(e){return[]}}
 function isFav(song){return loadFavs().indexOf(song.src)>-1}
@@ -2527,6 +2531,76 @@ function updateDock(){
  var sb=$("musicShuffleBtn");sb.classList.toggle("on",shuffle);sb.setAttribute("aria-pressed",shuffle?"true":"false");
  var rb=$("musicRepeatBtn");rb.classList.toggle("on",repeatMode>0);rb.setAttribute("aria-pressed",repeatMode>0?"true":"false");rb.innerHTML=repeatMode===2?MUSIC_ICONS.repeatOne:MUSIC_ICONS.repeat;
 }
+
+function absSrc(song){try{return new URL(song.src,location.href).href}catch(e){return song.src}}
+function nextIndexFor(auto){
+ var songs=WEZTY_SONGS[currentSection]||[];if(!songs.length||currentIndex<0)return -1;
+ if(shuffle&&songs.length>1){
+  if(preparedNext&&preparedNext.section===currentSection&&preparedNext.fromIndex===currentIndex&&preparedNext.index!==currentIndex)return preparedNext.index;
+  var n;do{n=Math.floor(Math.random()*songs.length)}while(n===currentIndex);return n;
+ }
+ var next=currentIndex+1;
+ if(next>=songs.length){if(auto&&repeatMode===0)return -1;next=0}
+ return next;
+}
+function dropPrepared(){
+ if(preparedNext&&preparedNext.isBlob&&preparedNext.src&&preparedNext.src!==blobUrl){try{URL.revokeObjectURL(preparedNext.src)}catch(e){}}
+ preparedNext=null;
+}
+function prepareNext(){
+ if(!currentSection||currentIndex<0||repeatMode===2){dropPrepared();return}
+ var songs=WEZTY_SONGS[currentSection]||[];
+ var idx=nextIndexFor(true);
+ if(idx<0){dropPrepared();return}
+ if(preparedNext&&preparedNext.section===currentSection&&preparedNext.index===idx&&preparedNext.fromIndex===currentIndex)return;
+ dropPrepared();
+ var song=songs[idx];if(!song)return;
+ var entry={section:currentSection,index:idx,fromIndex:currentIndex,src:song.src,isBlob:false,ready:true};
+ preparedNext=entry;
+ var token=++preparedToken,url=absSrc(song);
+ if("caches" in window){
+  caches.open("wezty-music-v1").then(function(cache){return cache.match(url)}).then(function(hit){
+   if(token!==preparedToken||preparedNext!==entry)return;
+   if(hit){return hit.blob().then(function(b){
+    if(token!==preparedToken||preparedNext!==entry)return;
+    entry.src=URL.createObjectURL(b);entry.isBlob=true;
+   })}
+   /* Not cached yet: prefetch into cache shortly, so it is ready (and
+      works offline) by the time this song ends. Delayed so it does not
+      compete with the song that just started streaming. */
+   setTimeout(function(){if(preparedNext===entry)cacheInBackground(url)},3000);
+  }).catch(function(){});
+ }
+}
+function updateMediaSession(){
+ try{
+  if(!("mediaSession" in navigator))return;
+  var song=currentSection&&WEZTY_SONGS[currentSection]?WEZTY_SONGS[currentSection][currentIndex]:null;
+  if(song&&window.MediaMetadata){
+   navigator.mediaSession.metadata=new MediaMetadata({
+    title:song.title,
+    artist:song.artist||(currentSection==="wezty"?"Wezty":"Abdelrhman"),
+    album:"WEZTY Music"
+   });
+  }
+  navigator.mediaSession.playbackState=audio.paused?"paused":"playing";
+ }catch(e){}
+}
+function setupMediaSession(){
+ try{
+  if(!("mediaSession" in navigator)||!navigator.mediaSession.setActionHandler)return;
+  navigator.mediaSession.setActionHandler("play",function(){audio.play().catch(function(){})});
+  navigator.mediaSession.setActionHandler("pause",function(){audio.pause()});
+  navigator.mediaSession.setActionHandler("nexttrack",function(){step(1,false)});
+  navigator.mediaSession.setActionHandler("previoustrack",function(){
+   if(audio.currentTime>3){audio.currentTime=0;return}
+   step(-1,false);
+  });
+  navigator.mediaSession.setActionHandler("seekto",function(d){
+   if(d&&isFinite(d.seekTime))audio.currentTime=d.seekTime;
+  });
+ }catch(e){}
+}
 function cacheInBackground(url){
  if(!("caches" in window))return;
  try{
@@ -2544,27 +2618,42 @@ function playSong(section,index,userTap){
   if(audio.paused){audio.play().catch(function(){})}else{audio.pause()}
   updateDock();renderList();return;
  }
- currentSection=section;currentIndex=index;
  var token=++playToken;
- setStatus("جاري تحميل الأغنية... 🎵");
- updateDock();renderList();
- var absUrl;
- try{absUrl=new URL(song.src,location.href).href}catch(e){absUrl=song.src}
  function start(src,isBlob){
   if(token!==playToken)return;
-  if(blobUrl){try{URL.revokeObjectURL(blobUrl)}catch(e){}blobUrl=null}
-  if(isBlob)blobUrl=src;
-  audio.src=src;audio.load();
+  if(blobUrl&&blobUrl!==src){try{URL.revokeObjectURL(blobUrl)}catch(e){}}
+  blobUrl=isBlob?src:null;
+  audio.src=src;
   var p=audio.play();
   if(p&&p.catch)p.catch(function(){});
+  setStatus("جاري تحميل الأغنية... 🎵");
+  updateDock();renderList();updateMediaSession();
+  cacheInBackground(absSrc(song));
+  prepareNext();
  }
+ /* Synchronous start when the next track was pre-resolved (the background
+    ended -> next path), or when auto-advancing: no promise chain between
+    the ended event and play(), so the OS keeps the audio session alive. */
+ var prep=(preparedNext&&preparedNext.section===section&&preparedNext.index===index)?preparedNext:null;
+ currentSection=section;currentIndex=index;
+ if(prep){
+  preparedNext=null;preparedToken++;
+  start(prep.src,prep.isBlob);
+  return;
+ }
+ if(userTap===false){
+  start(song.src,false);
+  return;
+ }
+ setStatus("جاري تحميل الأغنية... 🎵");
+ updateDock();renderList();
+ var absUrl=absSrc(song);
  if("caches" in window){
   caches.open("wezty-music-v1").then(function(cache){return cache.match(absUrl)}).then(function(hit){
    if(token!==playToken)return;
    if(hit){return hit.blob().then(function(b){start(URL.createObjectURL(b),true)})}
    start(song.src,false);
-   cacheInBackground(absUrl);
-  }).catch(function(){start(song.src,false);cacheInBackground(absUrl)});
+  }).catch(function(){start(song.src,false)});
  }else{
   start(song.src,false);
  }
@@ -2573,19 +2662,26 @@ function step(dir,auto){
  if(!currentSection)return;
  var songs=WEZTY_SONGS[currentSection]||[];if(!songs.length)return;
  var next;
- if(shuffle&&songs.length>1){do{next=Math.floor(Math.random()*songs.length)}while(next===currentIndex)}
+ if(dir>0){
+  next=nextIndexFor(auto);
+  if(next<0){audio.pause();audio.currentTime=0;dropPrepared();updateDock();renderList();updateMediaSession();return}
+ }else if(shuffle&&songs.length>1){do{next=Math.floor(Math.random()*songs.length)}while(next===currentIndex)}
  else{
   next=currentIndex+dir;
-  if(next>=songs.length){if(auto&&repeatMode===0){audio.pause();audio.currentTime=0;updateDock();renderList();return}next=0}
   if(next<0)next=songs.length-1;
  }
+ if(next!==currentIndex||!preparedNext||preparedNext.index!==next)dropPreparedUnless(next);
  currentIndex=-1; /* force reload even if same index wraps */
- playSong(currentSection,next,false);
+ playSong(currentSection,next,!auto);
 }
-audio.addEventListener("playing",function(){setStatus("");updateDock();renderList()});
-audio.addEventListener("pause",function(){updateDock();renderList()});
+function dropPreparedUnless(next){
+ if(preparedNext&&preparedNext.section===currentSection&&preparedNext.index===next)return;
+ dropPrepared();
+}
+audio.addEventListener("playing",function(){setStatus("");updateDock();renderList();updateMediaSession();prepareNext()});
+audio.addEventListener("pause",function(){updateDock();renderList();updateMediaSession()});
 audio.addEventListener("ended",function(){
- if(repeatMode===2){audio.currentTime=0;audio.play().catch(function(){});return}
+ if(repeatMode===2){audio.currentTime=0;audio.play().catch(function(){});updateMediaSession();return}
  step(1,true);
 });
 audio.addEventListener("error",function(){
@@ -2611,10 +2707,10 @@ $("musicPrevBtn").addEventListener("click",function(){
  if(audio.currentTime>3){audio.currentTime=0;return}
  step(-1,false);
 });
-$("musicShuffleBtn").addEventListener("click",function(){shuffle=!shuffle;updateDock()});
-$("musicRepeatBtn").addEventListener("click",function(){repeatMode=(repeatMode+1)%3;updateDock()});
+$("musicShuffleBtn").addEventListener("click",function(){shuffle=!shuffle;dropPrepared();updateDock();prepareNext()});
+$("musicRepeatBtn").addEventListener("click",function(){repeatMode=(repeatMode+1)%3;dropPrepared();updateDock();prepareNext()});
 $("musicDockClose").addEventListener("click",function(){
- playToken++;audio.pause();audio.removeAttribute("src");audio.load();
+ playToken++;preparedToken++;dropPrepared();audio.pause();audio.removeAttribute("src");audio.load();
  if(blobUrl){try{URL.revokeObjectURL(blobUrl)}catch(e){}blobUrl=null}
  currentSection=null;currentIndex=-1;setStatus("");updateDock();renderList();
 });
@@ -2638,6 +2734,7 @@ setInterval(function(){
 /* Pause on logout so music never plays over the login screen. */
 var logoutBtn=$("weztyLogout");
 if(logoutBtn)logoutBtn.addEventListener("click",function(){try{audio.pause()}catch(e){}});
+setupMediaSession();
 renderList();
 })();
 </script>
