@@ -2453,7 +2453,7 @@ var WEZTY_SONGS={
   {title:"مشاعر",artist:"شيرين",duration:"4:52",src:"assets/music/mashaeer.mp3"}
  ],
  abdelrhman:[
-  {title:"Cold",duration:"2:18",src:"assets/music/cold.mp3"},
+  {title:"Cold",duration:"2:24",src:"assets/music/cold.mp3"},
   {title:"Perfect",duration:"4:42",src:"assets/music/perfect.mp3"},
   {title:"Snowman",duration:"2:52",src:"assets/music/snowman.mp3"},
   {title:"RED ROSE",duration:"2:50",src:"assets/music/red-rose.mp3"},
@@ -2680,7 +2680,7 @@ function playSong(section,index,userTap){
   currentSection=section;currentIndex=index;
   nativeState.index=index;nativeState.playing=true;nativeState.position=0;nativeState.duration=0;
   nativePlugin.playQueue({
-   tracks:songs.map(function(s){return{url:absSrc(s),title:s.title,artist:s.artist||(section==="wezty"?"Wezty":"Abdelrhman"),album:"WEZTY Music"}}),
+   tracks:songs.map(function(s){return{url:absSrc(s),title:s.title,artist:s.artist||(section==="wezty"?"Wezty":"Abdelrhman"),album:(section==="wezty"?"Wezty":"Abdelrhman")+" \u2022 WEZTY Music"}}),
    startIndex:index,repeatMode:repeatMode,shuffle:shuffle
   }).catch(function(){
    /* Native playback failed: fall back to HTML audio for this session
@@ -2831,10 +2831,13 @@ var seek=$("musicSeek");
    near it. */
 seek.addEventListener("pointerdown",function(){seeking=true});
 seek.addEventListener("input",function(){seeking=true;var d=curDur();if(d)$("musicCur").textContent=fmt(seek.value/1000*d)});
-seek.addEventListener("change",function(){
+var lastSeekCommit={target:-1,at:0};
+function commitSeek(){
  var d=curDur(),frac=Number(seek.value)/1000;
  if(d>0&&isFinite(frac)){
   var target=frac*d;
+  if(Math.abs(target-lastSeekCommit.target)<0.5&&Date.now()-lastSeekCommit.at<800)return;
+  lastSeekCommit={target:target,at:Date.now()};
   seekTargetPos=target;seekGuardUntil=Date.now()+2500;
   if(useNative){nativeState.position=target;nativePlugin.seekTo({positionMs:Math.round(target*1000)})}
   else{try{audio.currentTime=target}catch(e){}}
@@ -2842,7 +2845,10 @@ seek.addEventListener("change",function(){
   if(d)$("musicDur").textContent=fmt(d);
  }
  seeking=false;armEarlyTimer();
-});
+}
+seek.addEventListener("change",commitSeek);
+seek.addEventListener("pointerup",function(){if(seeking)commitSeek()});
+seek.addEventListener("pointercancel",function(){seeking=false});
 $("musicPlayBtn").addEventListener("click",function(){
  if(!currentSection)return;
  if(useNative){nativeToggle()}else if(audio.paused){audio.play().catch(function(){})}else{audio.pause()}

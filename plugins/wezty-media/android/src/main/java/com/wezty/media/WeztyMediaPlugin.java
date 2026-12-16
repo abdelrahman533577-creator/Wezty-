@@ -125,8 +125,16 @@ public class WeztyMediaPlugin extends Plugin {
         try {
             PlaybackService service = PlaybackService.getInstance();
             if (service != null) {
-                Long positionMs = call.getLong("positionMs", 0L);
-                service.seekTo(positionMs != null ? positionMs : 0L);
+                // Capacitor's PluginCall.getLong() only returns a value when
+                // the JSON number was parsed as java.lang.Long. Numbers from
+                // JS arrive as Integer, so getLong() silently returned the
+                // 0 default and EVERY seek restarted the song from 0.
+                // Parse any Number instead.
+                Object raw = call.getData().opt("positionMs");
+                long positionMs = raw instanceof Number
+                        ? ((Number) raw).longValue() : 0L;
+                Log.i(TAG, "seekTo positionMs=" + positionMs);
+                service.seekTo(positionMs);
             }
             call.resolve();
         } catch (Throwable t) {

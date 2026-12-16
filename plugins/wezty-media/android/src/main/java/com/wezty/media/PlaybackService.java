@@ -6,6 +6,10 @@ import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.content.Intent;
 import android.content.pm.ServiceInfo;
+import android.graphics.Bitmap;
+import android.graphics.Canvas;
+import android.graphics.drawable.Drawable;
+import android.os.Bundle;
 import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
@@ -25,7 +29,8 @@ import androidx.media3.datasource.cache.LeastRecentlyUsedCacheEvictor;
 import androidx.media3.datasource.cache.SimpleCache;
 import androidx.media3.exoplayer.ExoPlayer;
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory;
-import androidx.media3.session.DefaultMediaNotificationProvider;
+import androidx.media3.session.CommandButton;
+import androidx.media3.session.MediaNotification;
 import androidx.media3.session.MediaSession;
 import androidx.media3.session.MediaSessionService;
 
@@ -37,6 +42,8 @@ import org.json.JSONObject;
 import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
+
+import com.google.common.collect.ImmutableList;
 
 /**
  * Native music playback for WEZTY.
@@ -81,7 +88,9 @@ public class PlaybackService extends MediaSessionService {
     private final Handler handler = new Handler(Looper.getMainLooper());
     /** Last state computed on the main thread; safe to read from any thread. */
     private volatile JSObject lastState = emptyState();
-    private String lastNotificationKey = "";
+    private PendingIntent lastPrevIntent;
+    private PendingIntent lastPlayPauseIntent;
+    private PendingIntent lastNextIntent;
     private final Runnable ticker = new Runnable() {
         @Override
         public void run() {
@@ -171,17 +180,11 @@ public class PlaybackService extends MediaSessionService {
             mediaSession = new MediaSession.Builder(this, player)
                     .setId("wezty-music")
                     .build();
-            DefaultMediaNotificationProvider provider =
-                    new DefaultMediaNotificationProvider.Builder(this)
-                            .setChannelId(CHANNEL_ID)
-                            .setNotificationId(NOTIFICATION_ID)
-                            .build();
+            ensureChannel();
+            // Our own Soft Glass media notification is the ONLY poster.
             // Must be set BEFORE addSession(): addSession() builds the
-            // notification manager with the provider set at that moment
-            // (the default one if none), and a provider set afterwards
-            // is silently never used -- only the placeholder foreground
-            // notification showed, with no title or controls.
-            setMediaNotificationProvider(provider);
+            // notification manager with the provider set at that moment.
+            setMediaNotificationProvider(new SoftGlassNotificationProvider());
             addSession(mediaSession);
         } catch (Throwable t) {
             Log.e(TAG, "Media session setup failed", t);
@@ -211,7 +214,6 @@ public class PlaybackService extends MediaSessionService {
                 case "WEZTY_PREV": previous(); break;
                 default: break;
             }
-            updateMediaNotification();
         }
         if (intent != null && "PLAY_QUEUE".equals(intent.getAction())) {
             playQueue(
@@ -223,28 +225,41 @@ public class PlaybackService extends MediaSessionService {
         return START_STICKY;
     }
 
+    /**
+     * Satisfy the startForegroundService() contract. CRITICAL: Media3's
+     * MediaNotificationManager.startForeground() first calls
+     * startForegroundService(startSelfIntent) and only then posts the
+     * media notification -- so this onStartCommand arrives AFTER the
+     * good notification and a placeholder here overwrites it, leaving
+     * only "WEZTY Music" with no title/controls (the user's screenshot).
+     * Therefore: if a track is loaded, re-post the SAME Soft Glass media
+     * notification; the placeholder is only for the very first start
+     * before any track exists.
+     */
     private void promoteToForeground() {
         try {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                NotificationManager manager =
-                        (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
-                if (manager != null
-                        && manager.getNotificationChannel(CHANNEL_ID) == null) {
-                    manager.createNotificationChannel(new NotificationChannel(
-                            CHANNEL_ID,
-                            "WEZTY Music",
-                            NotificationManager.IMPORTANCE_LOW));
-                }
+            ensureChannel();
+            Notification notification;
+            if (player != null && player.getCurrentMediaItem() != null) {
+                notification = buildMediaNotification(
+                        lastPrevIntent != null ? lastPrevIntent
+                                : actionIntent("WEZTY_PREV", 4702),
+                        lastPlayPauseIntent != null ? lastPlayPauseIntent
+                                : actionIntent(player.isPlaying()
+                                        ? "WEZTY_PAUSE" : "WEZTY_PLAY", 4703),
+                        lastNextIntent != null ? lastNextIntent
+                                : actionIntent("WEZTY_NEXT", 4704));
+            } else {
+                Notification.Builder builder = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
+                        ? new Notification.Builder(this, CHANNEL_ID)
+                        : new Notification.Builder(this);
+                notification = builder
+                        .setContentTitle("WEZTY Music")
+                        .setContentText("\uD83C\uDFB5")
+                        .setSmallIcon(appIconRes())
+                        .setOngoing(true)
+                        .build();
             }
-            Notification.Builder builder = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
-                    ? new Notification.Builder(this, CHANNEL_ID)
-                    : new Notification.Builder(this);
-            Notification notification = builder
-                    .setContentTitle("WEZTY Music")
-                    .setContentText("🎵")
-                    .setSmallIcon(android.R.drawable.ic_media_play)
-                    .setOngoing(true)
-                    .build();
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                 startForeground(NOTIFICATION_ID, notification,
                         ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK);
@@ -361,7 +376,6 @@ public class PlaybackService extends MediaSessionService {
             if (player != null) {
                 player.seekTo(Math.max(0, positionMs));
                 emitState();
-                updateMediaNotification();
             }
         } catch (Throwable t) {
             Log.e(TAG, "seekTo failed", t);
@@ -447,86 +461,140 @@ public class PlaybackService extends MediaSessionService {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
             flags |= PendingIntent.FLAG_IMMUTABLE;
         }
+        // getForegroundService: a plain getService PendingIntent cannot
+        // start the service from the background on modern Android.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            return PendingIntent.getForegroundService(this, requestCode, intent, flags);
+        }
         return PendingIntent.getService(this, requestCode, intent, flags);
     }
 
-    /**
-     * Our own media notification (title, artist, prev/play-pause/next,
-     * system seek bar via the media session token), refreshed on every
-     * state change. The Media3 provider alone left only the placeholder
-     * "WEZTY Music" notification on the user's phone, so this guarantees
-     * title + controls in the shade and on the lock screen.
-     */
-    public void updateMediaNotification() {
-        if (!onMainThread()) {
-            handler.post(this::updateMediaNotification);
-            return;
-        }
+    private int appIconRes() {
+        int icon = getApplicationInfo().icon;
+        return icon != 0 ? icon : android.R.drawable.ic_media_play;
+    }
+
+    private int actionIconRes(String name, int fallback) {
+        int id = getResources().getIdentifier(name, "drawable", getPackageName());
+        return id != 0 ? id : fallback;
+    }
+
+    private Bitmap appIconBitmap() {
         try {
-            if (player == null || player.getCurrentMediaItem() == null) return;
-            MediaMetadata metadata = player.getCurrentMediaItem().mediaMetadata;
-            CharSequence title = metadata.title != null ? metadata.title : "WEZTY Music";
-            CharSequence artist = metadata.artist != null ? metadata.artist : "";
-            boolean playing = player.isPlaying();
-            // emitState() runs on a 500ms ticker; only re-post the
-            // notification when track or play state actually changes.
-            String key = player.getCurrentMediaItemIndex() + "|" + title
-                    + "|" + artist + "|" + playing;
-            if (key.equals(lastNotificationKey)) return;
-            lastNotificationKey = key;
-            ensureChannel();
-            Notification.Builder builder = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
-                    ? new Notification.Builder(this, CHANNEL_ID)
-                    : new Notification.Builder(this);
-            builder.setContentTitle(title)
-                    .setContentText(artist)
-                    .setSubText("WEZTY Music")
-                    .setSmallIcon(android.R.drawable.ic_media_play)
-                    .setCategory(Notification.CATEGORY_TRANSPORT)
-                    .setVisibility(Notification.VISIBILITY_PUBLIC)
-                    .setOngoing(playing)
-                    .setOnlyAlertOnce(true)
-                    .setShowWhen(false);
-            Intent launch = getPackageManager()
-                    .getLaunchIntentForPackage(getPackageName());
-            if (launch != null) {
-                int flags = PendingIntent.FLAG_UPDATE_CURRENT;
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                    flags |= PendingIntent.FLAG_IMMUTABLE;
-                }
-                builder.setContentIntent(
-                        PendingIntent.getActivity(this, 4700, launch, flags));
-            }
-            builder.addAction(new Notification.Action.Builder(
-                    android.R.drawable.ic_media_previous, "Previous",
-                    actionIntent("WEZTY_PREV", 4702)).build());
-            builder.addAction(new Notification.Action.Builder(
-                    playing ? android.R.drawable.ic_media_pause
-                            : android.R.drawable.ic_media_play,
-                    playing ? "Pause" : "Play",
-                    actionIntent(playing ? "WEZTY_PAUSE" : "WEZTY_PLAY", 4703)).build());
-            builder.addAction(new Notification.Action.Builder(
-                    android.R.drawable.ic_media_next, "Next",
-                    actionIntent("WEZTY_NEXT", 4704)).build());
-            Notification.MediaStyle style = new Notification.MediaStyle()
-                    .setShowActionsInCompactView(0, 1, 2);
-            if (mediaSession != null) {
-                Object token = mediaSession.getPlatformToken();
-                if (token instanceof android.media.session.MediaSession.Token) {
-                    style.setMediaSession(
-                            (android.media.session.MediaSession.Token) token);
-                }
-            }
-            builder.setStyle(style);
-            Notification notification = builder.build();
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                startForeground(NOTIFICATION_ID, notification,
-                        ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK);
-            } else {
-                startForeground(NOTIFICATION_ID, notification);
-            }
+            Drawable drawable = getPackageManager()
+                    .getApplicationIcon(getPackageName());
+            int size = 192;
+            Bitmap bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888);
+            Canvas canvas = new Canvas(bitmap);
+            drawable.setBounds(0, 0, size, size);
+            drawable.draw(canvas);
+            return bitmap;
         } catch (Throwable t) {
-            Log.e(TAG, "updateMediaNotification failed", t);
+            Log.e(TAG, "app icon bitmap failed", t);
+            return null;
+        }
+    }
+
+    /**
+     * Soft Glass media notification (user's style 1): song title,
+     * "Abdelrhman/Wezty \u2022 WEZTY Music", WEZTY app icon as large +
+     * small icon, dusty-rose colour, round rose prev / play-pause / next
+     * actions. Android's MediaStyle renders the actions and the system
+     * seek bar (from the media session) in the shade and on the lock
+     * screen; fully custom glass buttons are not possible there, this is
+     * as close as the platform allows.
+     */
+    private Notification buildMediaNotification(PendingIntent prevIntent,
+                                                PendingIntent playPauseIntent,
+                                                PendingIntent nextIntent) {
+        MediaMetadata metadata = player != null && player.getCurrentMediaItem() != null
+                ? player.getCurrentMediaItem().mediaMetadata : null;
+        CharSequence title = metadata != null && metadata.title != null
+                ? metadata.title : "WEZTY Music";
+        CharSequence text = metadata != null && metadata.albumTitle != null
+                ? metadata.albumTitle
+                : (metadata != null && metadata.artist != null
+                        ? metadata.artist : "WEZTY Music");
+        boolean playing = player != null && player.isPlaying();
+        ensureChannel();
+        Notification.Builder builder = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
+                ? new Notification.Builder(this, CHANNEL_ID)
+                : new Notification.Builder(this);
+        builder.setContentTitle(title)
+                .setContentText(text)
+                .setSmallIcon(appIconRes())
+                .setCategory(Notification.CATEGORY_TRANSPORT)
+                .setVisibility(Notification.VISIBILITY_PUBLIC)
+                .setOngoing(playing)
+                .setOnlyAlertOnce(true)
+                .setShowWhen(false)
+                .setColor(0xFFC0698C);
+        Bitmap largeIcon = appIconBitmap();
+        if (largeIcon != null) {
+            builder.setLargeIcon(largeIcon);
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            builder.setColorized(true);
+        }
+        Intent launch = getPackageManager()
+                .getLaunchIntentForPackage(getPackageName());
+        if (launch != null) {
+            int flags = PendingIntent.FLAG_UPDATE_CURRENT;
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                flags |= PendingIntent.FLAG_IMMUTABLE;
+            }
+            builder.setContentIntent(
+                    PendingIntent.getActivity(this, 4700, launch, flags));
+        }
+        builder.addAction(new Notification.Action.Builder(
+                actionIconRes("ic_wezty_prev", android.R.drawable.ic_media_previous),
+                "Previous", prevIntent).build());
+        builder.addAction(new Notification.Action.Builder(
+                playing
+                        ? actionIconRes("ic_wezty_pause", android.R.drawable.ic_media_pause)
+                        : actionIconRes("ic_wezty_play", android.R.drawable.ic_media_play),
+                playing ? "Pause" : "Play", playPauseIntent).build());
+        builder.addAction(new Notification.Action.Builder(
+                actionIconRes("ic_wezty_next", android.R.drawable.ic_media_next),
+                "Next", nextIntent).build());
+        Notification.MediaStyle style = new Notification.MediaStyle()
+                .setShowActionsInCompactView(0, 1, 2);
+        if (mediaSession != null) {
+            Object token = mediaSession.getPlatformToken();
+            if (token instanceof android.media.session.MediaSession.Token) {
+                style.setMediaSession(
+                        (android.media.session.MediaSession.Token) token);
+            }
+        }
+        builder.setStyle(style);
+        Log.i(TAG, "media notification: " + title + " / " + text
+                + " playing=" + playing);
+        return builder.build();
+    }
+
+    /** Media3 provider: the single source of the media notification. */
+    private class SoftGlassNotificationProvider implements MediaNotification.Provider {
+        @Override
+        public MediaNotification createNotification(
+                MediaSession session,
+                ImmutableList<CommandButton> mediaButtonPreferences,
+                MediaNotification.ActionFactory actionFactory,
+                MediaNotification.Provider.Callback onNotificationChangedCallback) {
+            lastPrevIntent = actionFactory.createMediaActionPendingIntent(
+                    session, Player.COMMAND_SEEK_TO_PREVIOUS);
+            lastPlayPauseIntent = actionFactory.createMediaActionPendingIntent(
+                    session, Player.COMMAND_PLAY_PAUSE);
+            lastNextIntent = actionFactory.createMediaActionPendingIntent(
+                    session, Player.COMMAND_SEEK_TO_NEXT);
+            return new MediaNotification(NOTIFICATION_ID,
+                    buildMediaNotification(lastPrevIntent, lastPlayPauseIntent,
+                            lastNextIntent));
+        }
+
+        @Override
+        public boolean handleCustomCommand(MediaSession session, String action,
+                                           Bundle extras) {
+            return false;
         }
     }
 
@@ -548,7 +616,6 @@ public class PlaybackService extends MediaSessionService {
             if (listener != null) {
                 listener.onState(state);
             }
-            updateMediaNotification();
         } catch (Throwable t) {
             Log.e(TAG, "emitState failed", t);
         }
@@ -572,7 +639,6 @@ public class PlaybackService extends MediaSessionService {
             Log.e(TAG, "onTaskRemoved stop failed", t);
         }
         lastState = emptyState();
-        lastNotificationKey = "";
         try {
             stopForeground(true);
         } catch (Throwable ignored) {
