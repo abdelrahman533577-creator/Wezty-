@@ -534,6 +534,48 @@ body::before{content:none!important;}
  .number-secret-box,.game-entry{animation:none!important;transition:none!important}
 }
 </style>
+
+<style id="wezty-music-player">
+/* أغانيّنا — مشغل أغاني WEZTY (ملفات MP3 محلية، من غير إعلانات) */
+#musicPage{padding-top:6px;padding-bottom:190px}
+.music-tabs{display:flex;gap:10px;margin:14px 0 16px}
+.music-tab{flex:1;border:1px solid var(--wezty-border,#d58aff55);border-radius:999px;padding:12px 8px;background:var(--wezty-soft,rgba(49,27,67,.72));color:var(--wezty-muted,#c6a8df);font:800 15px inherit;cursor:pointer;font-family:inherit;transition:all .25s}
+.music-tab.active{background:linear-gradient(135deg,#d88aa5,#c0698c);color:#fff;border-color:transparent;box-shadow:0 10px 24px rgba(170,95,125,.35)}
+.music-list{display:grid;gap:10px}
+.music-row{display:flex;align-items:center;gap:12px;width:100%;box-sizing:border-box;text-align:right;padding:12px;border:1px solid var(--wezty-border,#d58aff40);border-radius:18px;background:var(--wezty-soft,rgba(49,27,67,.6));color:var(--wezty-text,#f8eaff);cursor:pointer;font-family:inherit}
+.music-row.playing{border-color:#d88aa5;background:linear-gradient(135deg,rgba(216,138,165,.28),rgba(192,105,140,.18));box-shadow:0 8px 22px rgba(170,95,125,.25)}
+.music-art{flex:0 0 54px;width:54px;height:54px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:24px;background:radial-gradient(circle at 35% 30%,#e8b7c9,#a86a8c 70%,#764860);box-shadow:inset 0 0 0 3px rgba(255,246,238,.35),0 6px 16px rgba(0,0,0,.3)}
+.music-row.playing .music-art{animation:musicSpin 7s linear infinite}
+@keyframes musicSpin{to{transform:rotate(360deg)}}
+.music-meta{flex:1;min-width:0}
+.music-meta strong{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.music-meta small{display:block;color:var(--wezty-muted,#c6a8df);font-size:12px;margin-top:2px}
+.music-dur{color:var(--wezty-muted,#c6a8df);font-size:12px;font-variant-numeric:tabular-nums}
+.music-row-btn{flex:0 0 40px;width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#d88aa5,#c0698c);color:#fff;font-size:15px}
+.music-empty{text-align:center;padding:44px 20px;border:1px dashed var(--wezty-border,#d58aff55);border-radius:22px;color:var(--wezty-muted,#c6a8df);line-height:2}
+.music-empty .big{font-size:46px;display:block;margin-bottom:6px}
+#musicDock{position:fixed;z-index:9999;left:50%;transform:translateX(-50%);width:min(540px,calc(100% - 16px));bottom:calc(92px + env(safe-area-inset-bottom));border:1px solid rgba(216,138,165,.55);border-radius:22px;background:linear-gradient(160deg,rgba(62,40,62,.97),rgba(90,58,82,.97));box-shadow:0 18px 44px rgba(0,0,0,.5);color:#fff6ee;padding:10px 12px;box-sizing:border-box;display:none}
+#musicDock.show{display:block}
+body:not(.app-started) #musicDock{display:none!important}
+.music-dock-main{display:flex;align-items:center;gap:11px}
+#musicDock .music-art{flex-basis:48px;width:48px;height:48px;font-size:21px;cursor:pointer}
+#musicDockInfo{flex:1;min-width:0;cursor:pointer;background:none;border:0;color:inherit;text-align:right;font-family:inherit;padding:0}
+#musicDockInfo strong{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#musicDockInfo small{display:block;color:#e3c8d4;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.music-ctl{flex:0 0 auto;width:42px;height:42px;border-radius:50%;border:0;background:rgba(255,246,238,.14);color:#fff6ee;font-size:16px;cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:center}
+.music-ctl.main{width:52px;height:52px;background:linear-gradient(135deg,#d88aa5,#c0698c);font-size:20px;box-shadow:0 8px 20px rgba(170,95,125,.45)}
+.music-ctl.on{background:rgba(216,138,165,.5);color:#fff}
+#musicDockClose{width:30px;height:30px;font-size:13px;background:none;color:#e3c8d4}
+#musicDockExtra{display:none;margin-top:10px}
+#musicDock.expanded #musicDockExtra{display:block}
+.music-progress-row{display:flex;align-items:center;gap:9px;direction:ltr}
+.music-progress-row span{font-size:11px;color:#e3c8d4;font-variant-numeric:tabular-nums;min-width:34px;text-align:center}
+#musicSeek{flex:1;accent-color:#d88aa5;height:26px;cursor:pointer}
+.music-controls-row{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:4px}
+#musicStatus{text-align:center;font-size:12px;color:#f0d3df;min-height:18px;margin-top:6px;line-height:1.7}
+@media(max-width:600px){#musicDock{bottom:calc(84px + env(safe-area-inset-bottom))}}
+@media(prefers-reduced-motion:reduce){.music-row.playing .music-art{animation:none!important}}
+</style>
 </head><body>
 <div id="numberWinCelebration" class="number-win-celebration" aria-hidden="true">
   <div class="win-confetti" aria-hidden="true"></div>
@@ -557,6 +599,7 @@ body::before{content:none!important;}
     <button class="center-game-card" id="openOpenWhen" type="button"><span>💌</span><strong>افتحي لما...</strong><small>رسايل مني ليكي، افتحي اللي يناسب حالتك</small></button>
     <button class="center-game-card" id="openWishStar" type="button"><span>⭐</span><strong>نجمة الأمنية</strong><small>علّق أمنية أو دعاء على نجمة في سماكم</small></button>
     <button class="center-game-card" id="openNumberHub" type="button"><span>🔢</span><strong>Guess the Number</strong><small>كل واحد يخمن الرقم السري للتاني</small></button>
+    <button class="center-game-card" id="openMusic" type="button"><span>🎵</span><strong>أغانيّنا</strong><small>أغاني وزتي وأغاني عبدالرحمن، اسمعوها كاملة من غير إعلانات</small></button>
    </div>
    <div class="center-coming">✨ ألعاب جديدة قريبًا</div>
   </div>
@@ -614,9 +657,40 @@ body::before{content:none!important;}
    <div class="number-secret-box"><strong>سجل التخمينات</strong><div id="numberHistory" class="number-history">لسه مفيش تخمينات.</div></div>
    <button id="numberNewRound" class="center-back" type="button">بدء جولة جديدة ↻</button>
   </div>
+
+  <div id="musicPage" class="center-hidden">
+   <button class="center-back" type="button" data-center-back>خروج ← مركز الألعاب</button>
+   <div class="center-kicker">🎵 OUR SONGS</div>
+   <h2 class="center-title">أغانيّنا</h2>
+   <p class="center-subtitle">اختاروا الأغنية واسمعوها كاملة 💗<br>والمشغل هيفضل شغال وانتوا بتتنقلوا في الأبلكيشن.</p>
+   <div class="music-tabs" role="tablist">
+    <button class="music-tab" id="musicTabWezty" type="button" data-music-tab="wezty">💗 أغاني وزتي</button>
+    <button class="music-tab active" id="musicTabAbdelrhman" type="button" data-music-tab="abdelrhman">💙 أغاني عبدالرحمن</button>
+   </div>
+   <div id="musicList" class="music-list"></div>
+   <p class="center-status" id="musicPageStatus" role="status"></p>
+  </div>
  </main>
 </section>
-<section class="page-section" id="comingPage"><main class="private-chat"><div class="coming-badge">💌 Private messages</div><h2 class="coming-title">Messages</h2><p class="coming-subtitle">أي رسالة تبعتها هتظهر عند الطرف التاني مباشرة ❤️</p><div id="privateChatStatus" class="chat-status">جاري الاتصال...</div><div id="weztyPushStatus" class="chat-status">الإشعارات: جاري التحقق...</div><button id="weztyPushRetry" class="game-action" type="button" style="margin:4px 0 8px;padding:6px 10px;font-size:12px">إعادة تسجيل الإشعارات 🔔</button><div id="privateChatMessages" class="private-chat-messages" aria-live="polite"></div><form id="privateChatForm" class="private-chat-form"><textarea id="privateChatInput" maxlength="2000" rows="2" placeholder="اكتب رسالتك هنا..." required></textarea><button id="privateChatSend" class="game-action" type="submit">إرسال 💌</button></form></main></section><nav class="bottom-nav" aria-label="التنقل بين أقسام الموقع"><button class="nav-btn active" type="button" data-page="messagesPage"><span class="nav-icon">💌</span><span>Chat</span></button><button class="nav-btn" type="button" data-page="gamePage"><span class="nav-icon">🧩</span><span>Know Me</span></button><button class="nav-btn" type="button" data-page="studyPage"><span class="nav-icon">📚</span><span>Study</span></button><button class="nav-btn" type="button" data-page="memoriesPage"><span class="nav-icon">💗</span><span>Memories</span></button><button class="nav-btn" type="button" data-page="comingPage"><span class="nav-icon">💌</span><span>Our Message</span></button><button class="nav-btn" type="button" data-page="gamesPage"><span class="nav-icon">🎮</span><span>Games</span></button></nav><div class="touch-surprise" id="touchSurprise"><div class="surprise-box"><div class="big-heart">💗</div><p>عارفة يا وزتي؟ 🥹<br>كل لمسة منك هنا بتفكرني<br>قد إيه إنتي مميزة عندي ❤️</p><button class="surprise-close" id="closeSurprise">بحبك يا وزة 💕</button></div></div><script>
+<section class="page-section" id="comingPage"><main class="private-chat"><div class="coming-badge">💌 Private messages</div><h2 class="coming-title">Messages</h2><p class="coming-subtitle">أي رسالة تبعتها هتظهر عند الطرف التاني مباشرة ❤️</p><div id="privateChatStatus" class="chat-status">جاري الاتصال...</div><div id="weztyPushStatus" class="chat-status">الإشعارات: جاري التحقق...</div><button id="weztyPushRetry" class="game-action" type="button" style="margin:4px 0 8px;padding:6px 10px;font-size:12px">إعادة تسجيل الإشعارات 🔔</button><div id="privateChatMessages" class="private-chat-messages" aria-live="polite"></div><form id="privateChatForm" class="private-chat-form"><textarea id="privateChatInput" maxlength="2000" rows="2" placeholder="اكتب رسالتك هنا..." required></textarea><button id="privateChatSend" class="game-action" type="submit">إرسال 💌</button></form></main></section><div id="musicDock" aria-label="مشغل الأغاني">
+ <div class="music-dock-main">
+  <div class="music-art" id="musicDockArt">🎵</div>
+  <button id="musicDockInfo" type="button"><strong id="musicDockTitle">—</strong><small id="musicDockArtist">—</small></button>
+  <button class="music-ctl main" id="musicPlayBtn" type="button" aria-label="تشغيل أو إيقاف">▶️</button>
+  <button class="music-ctl" id="musicNextBtn" type="button" aria-label="الأغنية اللي بعدها">⏭️</button>
+  <button class="music-ctl" id="musicDockClose" type="button" aria-label="قفل المشغل">✕</button>
+ </div>
+ <div id="musicDockExtra">
+  <div class="music-progress-row"><span id="musicCur">0:00</span><input id="musicSeek" type="range" min="0" max="1000" value="0" aria-label="تقديم الأغنية"><span id="musicDur">0:00</span></div>
+  <div class="music-controls-row">
+   <button class="music-ctl" id="musicShuffleBtn" type="button" aria-label="تشغيل عشوائي">🔀</button>
+   <button class="music-ctl" id="musicPrevBtn" type="button" aria-label="الأغنية اللي قبلها">⏮️</button>
+   <button class="music-ctl" id="musicRepeatBtn" type="button" aria-label="تكرار">🔁</button>
+  </div>
+  <div id="musicStatus" role="status"></div>
+ </div>
+</div>
+<nav class="bottom-nav" aria-label="التنقل بين أقسام الموقع"><button class="nav-btn active" type="button" data-page="messagesPage"><span class="nav-icon">💌</span><span>Chat</span></button><button class="nav-btn" type="button" data-page="gamePage"><span class="nav-icon">🧩</span><span>Know Me</span></button><button class="nav-btn" type="button" data-page="studyPage"><span class="nav-icon">📚</span><span>Study</span></button><button class="nav-btn" type="button" data-page="memoriesPage"><span class="nav-icon">💗</span><span>Memories</span></button><button class="nav-btn" type="button" data-page="comingPage"><span class="nav-icon">💌</span><span>Our Message</span></button><button class="nav-btn" type="button" data-page="gamesPage"><span class="nav-icon">🎮</span><span>Games</span></button></nav><div class="touch-surprise" id="touchSurprise"><div class="surprise-box"><div class="big-heart">💗</div><p>عارفة يا وزتي؟ 🥹<br>كل لمسة منك هنا بتفكرني<br>قد إيه إنتي مميزة عندي ❤️</p><button class="surprise-close" id="closeSurprise">بحبك يا وزة 💕</button></div></div><script>
 (function(){var form=document.getElementById("weztyLoginForm");var err=document.getElementById("weztyAuthError");window.addEventListener("error",function(e){if(err&&e&&e.message){err.textContent="خطأ في تحميل التطبيق: "+e.message;}});setTimeout(function(){if(!window.__weztyLoginReady&&err){err.textContent="التطبيق بيحمّل ببطء شديد. اقفل التطبيق خالص وافتحه تاني، ولو فضلت المشكلة امسح ذاكرة التخزين بتاعة التطبيق من إعدادات الموبايل.";}},15000);if(!form)return;form.addEventListener("submit",function(e){e.preventDefault();setTimeout(function(){if(!window.__weztyLoginReady&&err){err.textContent="كود الدخول مشتغلش في التطبيق. اقفل التطبيق خالص وافتحه تاني، ولو فضلت المشكلة امسح ذاكرة التخزين بتاعة التطبيق من إعدادات الموبايل.";}},2000);},true);})();
 </script>
 <script type="module">
@@ -2019,7 +2093,7 @@ function gcEscape(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":"&
    present, its backButton listener is used instead (no history push,
    so back is never handled twice). All fail-safe: any error leaves
    normal navigation and login untouched. */
-const WEZTY_GAME_PANELS=["numberGame","heartCatch","missHeartsPage","openWhenPage","wishStarPage"];
+const WEZTY_GAME_PANELS=["numberGame","heartCatch","missHeartsPage","openWhenPage","wishStarPage","musicPage"];
 const weztyAppPlugin=(()=>{try{const p=window.Capacitor?.Plugins?.App;return p&&typeof p.addListener==="function"?p:null}catch(e){return null}})();
 let weztyBackStack=[],weztyNavFromBack=false;
 function weztyPushBack(entry){
@@ -2299,4 +2373,150 @@ function cairoDateKey(){const parts=new Intl.DateTimeFormat("en-CA",{timeZone:"A
  }
  updateMemoryCounters();setInterval(updateMemoryCounters,1000);
 })();
-</script></body></html>
+</script>
+<script>
+/* أغانيّنا — مشغل MP3 محلي من غير إعلانات.
+   عشان تزود أغنية: حط ملفها في assets/music/ وزود سطر في القائمة دي. */
+(function(){
+"use strict";
+var WEZTY_SONGS={
+ wezty:[
+  /* أغاني وزتي هتتحط هنا أول ما تتجمع */
+ ],
+ abdelrhman:[
+  {title:"Killer, Baby",artist:"Alfie Castley",duration:"2:46",src:"assets/music/killer-baby.mp3"},
+  {title:"Those Eyes",artist:"New West",duration:"3:40",src:"assets/music/those-eyes.mp3"},
+  {title:"RED ROSE",artist:"Johnny Huynh",duration:"2:49",src:"assets/music/red-rose.mp3"}
+ ]
+};
+var $=function(id){return document.getElementById(id)};
+var audio=new Audio();audio.preload="metadata";
+var tab="abdelrhman",currentSection=null,currentIndex=-1,shuffle=false,repeatMode=0,seeking=false;
+var dock=$("musicDock"),listEl=$("musicList");
+if(!dock||!listEl)return;
+function esc(v){return String(v==null?"":v).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function fmt(s){if(!isFinite(s)||s<0)return"0:00";s=Math.floor(s);return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")}
+function setStatus(t){var el=$("musicStatus");if(el)el.textContent=t||"";var p=$("musicPageStatus");if(p)p.textContent=t||""}
+function renderList(){
+ document.querySelectorAll("[data-music-tab]").forEach(function(b){b.classList.toggle("active",b.dataset.musicTab===tab)});
+ var songs=WEZTY_SONGS[tab]||[];
+ if(!songs.length){
+  listEl.innerHTML='<div class="music-empty"><span class="big">🎵💗</span>لسه بنجمع أغاني وزتي 🎵<br><small>قريب هتلاقي أغانيكي المفضلة هنا يا وزة</small></div>';
+  return;
+ }
+ listEl.innerHTML=songs.map(function(s,i){
+  var playing=(currentSection===tab&&currentIndex===i);
+  return '<button class="music-row'+(playing?" playing":"")+'" type="button" data-music-index="'+i+'">'
+   +'<span class="music-art">🎵</span>'
+   +'<span class="music-meta"><strong dir="auto">'+esc(s.title)+'</strong><small dir="auto">'+esc(s.artist)+'</small></span>'
+   +'<span class="music-dur">'+esc(s.duration||"")+'</span>'
+   +'<span class="music-row-btn">'+(playing&&!audio.paused?"⏸️":"▶️")+'</span></button>';
+ }).join("");
+ listEl.querySelectorAll("[data-music-index]").forEach(function(row){
+  row.addEventListener("click",function(){playSong(tab,Number(row.dataset.musicIndex),true)});
+ });
+}
+function updateDock(){
+ var song=currentSection&&WEZTY_SONGS[currentSection]?WEZTY_SONGS[currentSection][currentIndex]:null;
+ if(!song){dock.classList.remove("show");return}
+ dock.classList.add("show");
+ $("musicDockTitle").textContent=song.title;
+ $("musicDockArtist").textContent=song.artist+(currentSection==="wezty"?" • 💗 أغاني وزتي":" • 💙 أغاني عبدالرحمن");
+ $("musicPlayBtn").textContent=audio.paused?"▶️":"⏸️";
+ $("musicShuffleBtn").classList.toggle("on",shuffle);
+ var rb=$("musicRepeatBtn");rb.classList.toggle("on",repeatMode>0);rb.textContent=repeatMode===2?"🔂":"🔁";
+}
+function playSong(section,index,userTap){
+ var songs=WEZTY_SONGS[section]||[];var song=songs[index];if(!song)return;
+ if(currentSection===section&&currentIndex===index&&audio.src){
+  if(audio.paused){audio.play().catch(function(){})}else{audio.pause()}
+  updateDock();renderList();return;
+ }
+ currentSection=section;currentIndex=index;
+ setStatus("جاري تحميل الأغنية... 🎵");
+ audio.src=song.src;audio.load();
+ var p=audio.play();
+ if(p&&p.catch)p.catch(function(){/* error handler below shows the message */});
+ updateDock();renderList();
+}
+function step(dir,auto){
+ if(!currentSection)return;
+ var songs=WEZTY_SONGS[currentSection]||[];if(!songs.length)return;
+ var next;
+ if(shuffle&&songs.length>1){do{next=Math.floor(Math.random()*songs.length)}while(next===currentIndex)}
+ else{
+  next=currentIndex+dir;
+  if(next>=songs.length){if(auto&&repeatMode===0){audio.pause();audio.currentTime=0;updateDock();renderList();return}next=0}
+  if(next<0)next=songs.length-1;
+ }
+ currentIndex=-1; /* force reload even if same index wraps */
+ playSong(currentSection,next,false);
+}
+audio.addEventListener("playing",function(){setStatus("");updateDock();renderList()});
+audio.addEventListener("pause",function(){updateDock();renderList()});
+audio.addEventListener("ended",function(){
+ if(repeatMode===2){audio.currentTime=0;audio.play().catch(function(){});return}
+ step(1,true);
+});
+audio.addEventListener("error",function(){
+ if(!currentSection)return;
+ setStatus("الأغنية لسه بتتجهز 🎵 أول ما ملفها يوصل هتشتغل هنا على طول.");
+ updateDock();renderList();
+});
+audio.addEventListener("loadedmetadata",function(){$("musicDur").textContent=fmt(audio.duration)});
+audio.addEventListener("timeupdate",function(){
+ if(seeking)return;
+ $("musicCur").textContent=fmt(audio.currentTime);
+ if(audio.duration)$("musicSeek").value=Math.round(audio.currentTime/audio.duration*1000);
+});
+var seek=$("musicSeek");
+seek.addEventListener("input",function(){seeking=true;if(audio.duration)$("musicCur").textContent=fmt(seek.value/1000*audio.duration)});
+seek.addEventListener("change",function(){if(audio.duration)audio.currentTime=seek.value/1000*audio.duration;seeking=false});
+$("musicPlayBtn").addEventListener("click",function(){
+ if(!currentSection)return;
+ if(audio.paused){audio.play().catch(function(){})}else{audio.pause()}
+});
+$("musicNextBtn").addEventListener("click",function(){step(1,false)});
+$("musicPrevBtn").addEventListener("click",function(){
+ if(audio.currentTime>3){audio.currentTime=0;return}
+ step(-1,false);
+});
+$("musicShuffleBtn").addEventListener("click",function(){shuffle=!shuffle;updateDock()});
+$("musicRepeatBtn").addEventListener("click",function(){repeatMode=(repeatMode+1)%3;updateDock()});
+$("musicDockClose").addEventListener("click",function(){
+ audio.pause();audio.removeAttribute("src");audio.load();
+ currentSection=null;currentIndex=-1;setStatus("");updateDock();renderList();
+});
+document.querySelectorAll("[data-music-tab]").forEach(function(b){
+ b.addEventListener("click",function(){tab=b.dataset.musicTab;renderList()});
+});
+function openMusicPanel(push){
+ ["gameCenterHome","numberGame","heartCatch","missHeartsPage","openWhenPage","wishStarPage"].forEach(function(id){var el=$(id);if(el)el.classList.add("center-hidden")});
+ var panel=$("musicPage");if(panel)panel.classList.remove("center-hidden");
+ var page=document.querySelector("#gamesPage .game-center-page");if(page)page.scrollTop=0;
+ if(push!==false){try{history.pushState({weztyBack:"panel"},"","#wezty-panel-music")}catch(e){}}
+ renderList();
+}
+var openBtn=$("openMusic");
+if(openBtn)openBtn.addEventListener("click",function(){openMusicPanel(true)});
+function returnToPlayer(){
+ var gamesBtn=document.querySelector('.nav-btn[data-page="gamesPage"]');
+ var onGames=$("gamesPage")&&$("gamesPage").classList.contains("active");
+ if(gamesBtn&&!onGames)gamesBtn.click();
+ setTimeout(function(){openMusicPanel(true)},60);
+}
+$("musicDockInfo").addEventListener("click",returnToPlayer);
+$("musicDockArt").addEventListener("click",returnToPlayer);
+/* Expanded dock on the music page, mini player everywhere else. */
+setInterval(function(){
+ var onMusic=$("gamesPage")&&$("gamesPage").classList.contains("active")
+  &&$("musicPage")&&!$("musicPage").classList.contains("center-hidden");
+ dock.classList.toggle("expanded",!!onMusic);
+},400);
+/* Pause on logout so music never plays over the login screen. */
+var logoutBtn=$("weztyLogout");
+if(logoutBtn)logoutBtn.addEventListener("click",function(){try{audio.pause()}catch(e){}});
+renderList();
+})();
+</script>
+</body></html>
