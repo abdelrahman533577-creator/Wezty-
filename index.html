@@ -725,11 +725,11 @@ body:not(.app-started) #musicDot{display:none!important}
 <section class="page-section" id="musicPage"><main class="music-page">
    <div class="music-hero">
     <div class="music-kicker">WEZTY • MUSIC</div>
-    <h2 class="music-title">Music</h2>
+    <h2 class="music-title" id="musicHeroTitle">Wezty Music</h2>
    </div>
    <div class="music-tabs" role="tablist">
-    <button class="music-tab active" id="musicTabWezty" type="button" data-music-tab="wezty">💗 أغاني وزتي</button>
-    <button class="music-tab" id="musicTabAbdelrhman" type="button" data-music-tab="abdelrhman">💙 أغاني عبدالرحمن</button>
+    <button class="music-tab active" id="musicTabWezty" type="button" data-music-tab="wezty">💗 Wezty</button>
+    <button class="music-tab" id="musicTabAbdelrhman" type="button" data-music-tab="abdelrhman">💙 Abdelrhman</button>
    </div>
    <div id="musicList" class="music-list"></div>
    <p class="center-status" id="musicPageStatus" role="status"></p>
@@ -2457,9 +2457,17 @@ var WEZTY_SONGS={
   {title:"مشاعر",artist:"شيرين",duration:"4:52",src:"assets/music/mashaeer.mp3"}
  ],
  abdelrhman:[
-  {title:"Killer, Baby",artist:"Alfie Castley",duration:"2:46",src:"assets/music/killer-baby.mp3"},
-  {title:"Those Eyes",artist:"New West",duration:"3:40",src:"assets/music/those-eyes.mp3"},
-  {title:"RED ROSE",artist:"Johnny Huynh",duration:"2:49",src:"assets/music/red-rose.mp3"}
+  {title:"Cold",duration:"2:18",src:"assets/music/cold.mp3"},
+  {title:"Perfect",duration:"4:42",src:"assets/music/perfect.mp3"},
+  {title:"Snowman",duration:"2:52",src:"assets/music/snowman.mp3"},
+  {title:"RED ROSE",duration:"2:50",src:"assets/music/red-rose.mp3"},
+  {title:"Teeth",duration:"3:25",src:"assets/music/teeth.mp3"},
+  {title:"Killer, Baby",duration:"2:48",src:"assets/music/killer-baby.mp3"},
+  {title:"Heaven's On Fire",duration:"2:55",src:"assets/music/heavens-on-fire.mp3"},
+  {title:"Fairy",duration:"3:00",src:"assets/music/fairy.mp3"},
+  {title:"Love Me Not",duration:"3:34",src:"assets/music/love-me-not.mp3"},
+  {title:"Sword And Shield",duration:"2:48",src:"assets/music/sword-and-shield.mp3"},
+  {title:"back to friends",duration:"3:22",src:"assets/music/back-to-friends.mp3"}
  ]
 };
 var $=function(id){return document.getElementById(id)};
@@ -2483,6 +2491,7 @@ function fmt(s){if(!isFinite(s)||s<0)return"0:00";s=Math.floor(s);return Math.fl
 function setStatus(t){var el=$("musicStatus");if(el)el.textContent=t||"";var p=$("musicPageStatus");if(p)p.textContent=t||""}
 function renderList(){
  document.querySelectorAll("[data-music-tab]").forEach(function(b){b.classList.toggle("active",b.dataset.musicTab===tab)});
+ var heroTitle=$("musicHeroTitle");if(heroTitle)heroTitle.textContent=tab==="wezty"?"Wezty Music":"Abdelrhman Music";
  var songs=WEZTY_SONGS[tab]||[];
  if(!songs.length){
   listEl.innerHTML='<div class="music-empty"><span class="big">🎵💗</span>لسه بنجمع الأغاني هنا 🎵</div>';
@@ -2498,7 +2507,7 @@ function renderList(){
   return '<div class="music-row'+(playing?" playing":"")+'">'
    +'<button class="music-row-main" type="button" data-music-index="'+i+'">'
    +'<span class="music-art">🎵</span>'
-   +'<span class="music-meta"><strong dir="auto">'+esc(s.title)+'</strong><small dir="auto">'+esc(s.artist)+'</small></span>'
+   +'<span class="music-meta"><strong dir="auto">'+esc(s.title)+'</strong>'+(s.artist?'<small dir="auto">'+esc(s.artist)+'</small>':'')+'</span>'
    +'<span class="music-dur">'+esc(s.duration||"")+'</span>'
    +'<span class="music-row-btn">'+(playing&&!audio.paused?MUSIC_ICONS.pause:MUSIC_ICONS.play)+'</span></button>'
    +'<button class="music-fav'+(fav?" on":"")+'" type="button" data-music-fav="'+i+'" aria-label="المفضلة">'+(fav?"❤️":"🤍")+'</button></div>';
@@ -2517,7 +2526,7 @@ function updateDock(){
  if(dot){dot.classList.add("show");dot.classList.toggle("playing",!audio.paused);$("musicDotIcon").innerHTML=audio.paused?MUSIC_ICONS.play:MUSIC_ICONS.pause}
  dock.classList.add("show");
  $("musicDockTitle").textContent=song.title;
- $("musicDockArtist").textContent=song.artist+(currentSection==="wezty"?" • 💗 أغاني وزتي":" • 💙 أغاني عبدالرحمن");
+ $("musicDockArtist").textContent=(song.artist?song.artist+" • ":"")+(currentSection==="wezty"?"💗 Wezty":"💙 Abdelrhman");
  $("musicPlayBtn").innerHTML=audio.paused?MUSIC_ICONS.play:MUSIC_ICONS.pause;
  var sb=$("musicShuffleBtn");sb.classList.toggle("on",shuffle);sb.setAttribute("aria-pressed",shuffle?"true":"false");
  var rb=$("musicRepeatBtn");rb.classList.toggle("on",repeatMode>0);rb.setAttribute("aria-pressed",repeatMode>0?"true":"false");rb.innerHTML=repeatMode===2?MUSIC_ICONS.repeatOne:MUSIC_ICONS.repeat;
