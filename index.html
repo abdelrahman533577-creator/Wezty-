@@ -632,6 +632,11 @@ body:not(.app-started) #musicDot{display:none!important}
 #musicDot{background:linear-gradient(145deg,rgba(232,183,201,.92),rgba(192,105,140,.92));backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
 #musicDockClose{background:rgba(255,246,238,.1);border:1px solid rgba(255,246,238,.22)}
 </style>
+<style id="weztyNoTapHighlight">
+html,body,button,a,input,textarea,select,label,[role="button"],*{ -webkit-tap-highlight-color:transparent!important; tap-highlight-color:transparent!important; }
+button:focus,button:active,a:focus,a:active,.nav-btn:focus,.nav-btn:active,#weztyAdminToggle:focus,#weztyAdminToggle:active{outline:none!important;}
+.nav-btn:focus:not(.active),.nav-btn:active:not(.active){background:transparent!important;}
+</style>
 </head><body>
 <div id="numberWinCelebration" class="number-win-celebration" aria-hidden="true">
   <div class="win-confetti" aria-hidden="true"></div>
