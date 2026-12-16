@@ -2478,6 +2478,16 @@ audioEls.forEach(function(el){el.preload="auto"});
 var audio=audioEls[0];
 function standbyEl(){return audioEls[0]===audio?audioEls[1]:audioEls[0]}
 var tab="wezty",currentSection=null,currentIndex=-1,shuffle=false,repeatMode=0,seeking=false;
+/* Native playback (new APK): ExoPlayer queue in a foreground
+   MediaSessionService, so auto-advance + notification/lock-screen
+   controls work in background. Old APK/browser keep HTML audio. */
+var nativePlugin=(window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.WeztyMedia)||null;
+var useNative=!!nativePlugin;
+var nativeState={playing:false,position:0,duration:0,index:-1};
+function isPaused(){return useNative?!nativeState.playing:audio.paused}
+function curPos(){return useNative?nativeState.position:audio.currentTime}
+function curDur(){return useNative?nativeState.duration:audio.duration}
+function nativeToggle(){if(nativeState.playing){nativePlugin.pause()}else{nativePlugin.play()}}
 var blobUrl=null,playToken=0,lastFavKey="";
 /* Next track pre-resolved while current plays, so the ended handler can
    set src + play() synchronously. An async cache lookup first breaks
@@ -2520,7 +2530,7 @@ function renderList(){
    +'<span class="music-art">🎵</span>'
    +'<span class="music-meta"><strong dir="auto">'+esc(s.title)+'</strong>'+(s.artist?'<small dir="auto">'+esc(s.artist)+'</small>':'')+'</span>'
    +'<span class="music-dur">'+esc(s.duration||"")+'</span>'
-   +'<span class="music-row-btn">'+(playing&&!audio.paused?MUSIC_ICONS.pause:MUSIC_ICONS.play)+'</span></button>'
+   +'<span class="music-row-btn">'+(playing&&!isPaused()?MUSIC_ICONS.pause:MUSIC_ICONS.play)+'</span></button>'
    +'<button class="music-fav'+(fav?" on":"")+'" type="button" data-music-fav="'+i+'" aria-label="المفضلة">'+(fav?"❤️":"🤍")+'</button></div>';
  }).join("");
  listEl.querySelectorAll("[data-music-index]").forEach(function(row){
@@ -2534,11 +2544,11 @@ function updateDock(){
  var song=currentSection&&WEZTY_SONGS[currentSection]?WEZTY_SONGS[currentSection][currentIndex]:null;
  var dot=$("musicDot");
  if(!song){dock.classList.remove("show");if(dot)dot.classList.remove("show","playing");return}
- if(dot){dot.classList.add("show");dot.classList.toggle("playing",!audio.paused);$("musicDotIcon").innerHTML=audio.paused?MUSIC_ICONS.play:MUSIC_ICONS.pause}
+ if(dot){dot.classList.add("show");dot.classList.toggle("playing",!isPaused());$("musicDotIcon").innerHTML=isPaused()?MUSIC_ICONS.play:MUSIC_ICONS.pause}
  dock.classList.add("show");
  $("musicDockTitle").textContent=song.title;
  $("musicDockArtist").textContent=(song.artist?song.artist+" • ":"")+(currentSection==="wezty"?"💗 Wezty":"💙 Abdelrhman");
- $("musicPlayBtn").innerHTML=audio.paused?MUSIC_ICONS.play:MUSIC_ICONS.pause;
+ $("musicPlayBtn").innerHTML=isPaused()?MUSIC_ICONS.play:MUSIC_ICONS.pause;
  var sb=$("musicShuffleBtn");sb.classList.toggle("on",shuffle);sb.setAttribute("aria-pressed",shuffle?"true":"false");
  var rb=$("musicRepeatBtn");rb.classList.toggle("on",repeatMode>0);rb.setAttribute("aria-pressed",repeatMode>0?"true":"false");rb.innerHTML=repeatMode===2?MUSIC_ICONS.repeatOne:MUSIC_ICONS.repeat;
 }
@@ -2581,6 +2591,7 @@ function preloadStandbyNow(entry){
  }catch(e){}
 }
 function prepareNext(){
+ if(useNative)return;
  if(!currentSection||currentIndex<0||repeatMode===2){dropPrepared();return}
  var songs=WEZTY_SONGS[currentSection]||[];
  var idx=nextIndexFor(true);
@@ -2632,21 +2643,21 @@ function updateMediaSession(){
     album:"WEZTY Music"
    });
   }
-  navigator.mediaSession.playbackState=audio.paused?"paused":"playing";
+  navigator.mediaSession.playbackState=isPaused()?"paused":"playing";
  }catch(e){}
 }
 function setupMediaSession(){
  try{
   if(!("mediaSession" in navigator)||!navigator.mediaSession.setActionHandler)return;
-  navigator.mediaSession.setActionHandler("play",function(){audio.play().catch(function(){})});
-  navigator.mediaSession.setActionHandler("pause",function(){audio.pause()});
+  navigator.mediaSession.setActionHandler("play",function(){if(useNative){nativePlugin.play()}else{audio.play().catch(function(){})}});
+  navigator.mediaSession.setActionHandler("pause",function(){if(useNative){nativePlugin.pause()}else{audio.pause()}});
   navigator.mediaSession.setActionHandler("nexttrack",function(){step(1,false)});
   navigator.mediaSession.setActionHandler("previoustrack",function(){
-   if(audio.currentTime>3){audio.currentTime=0;return}
+   if(curPos()>3){if(useNative){nativePlugin.seekTo({positionMs:0})}else{audio.currentTime=0}return}
    step(-1,false);
   });
   navigator.mediaSession.setActionHandler("seekto",function(d){
-   if(d&&isFinite(d.seekTime))audio.currentTime=d.seekTime;
+   if(d&&isFinite(d.seekTime)){if(useNative){nativePlugin.seekTo({positionMs:Math.round(d.seekTime*1000)})}else{audio.currentTime=d.seekTime}}
   });
  }catch(e){}
 }
@@ -2663,6 +2674,17 @@ function cacheInBackground(url){
 }
 function playSong(section,index,userTap){
  var songs=WEZTY_SONGS[section]||[];var song=songs[index];if(!song)return;
+ if(useNative){
+  if(currentSection===section&&currentIndex===index){nativeToggle();updateDock();renderList();return}
+  currentSection=section;currentIndex=index;
+  nativeState.index=index;nativeState.playing=true;nativeState.position=0;nativeState.duration=0;
+  nativePlugin.playQueue({
+   tracks:songs.map(function(s){return{url:absSrc(s),title:s.title,artist:s.artist||(section==="wezty"?"Wezty":"Abdelrhman"),album:"WEZTY Music"}}),
+   startIndex:index,repeatMode:repeatMode,shuffle:shuffle
+  }).catch(function(){setStatus("الأغنية لسه بتتجهز 🎵")});
+  setStatus("");updateDock();renderList();
+  return;
+ }
  if(currentSection===section&&currentIndex===index&&audio.src){
   if(audio.paused){audio.play().catch(function(){})}else{audio.pause()}
   updateDock();renderList();return;
@@ -2721,6 +2743,7 @@ function playSong(section,index,userTap){
 }
 function step(dir,auto){
  if(!currentSection)return;
+ if(useNative){if(dir>0){nativePlugin.next()}else{nativePlugin.previous()}return}
  var songs=WEZTY_SONGS[currentSection]||[];if(!songs.length)return;
  var next;
  if(dir>0){
@@ -2743,6 +2766,7 @@ function dropPreparedUnless(next){
    so play() for the next song happens with an active media session instead
    of after "ended" in a backgrounded WebView (where it gets blocked). */
 function checkEarlyAdvance(){
+ if(useNative)return;
  if(!currentSection||currentIndex<0||audio.paused||seeking)return;
  var d=audio.duration;if(!d||!isFinite(d)||d<3)return;
  var remain=d-audio.currentTime;
@@ -2752,6 +2776,7 @@ function checkEarlyAdvance(){
  step(1,true);
 }
 function armEarlyTimer(){
+ if(useNative)return;
  if(earlyTimer){clearTimeout(earlyTimer);earlyTimer=null}
  if(!currentSection||audio.paused)return;
  var d=audio.duration;if(!d||!isFinite(d))return;
@@ -2791,21 +2816,22 @@ audioEls.forEach(function(el){
  });
 });
 var seek=$("musicSeek");
-seek.addEventListener("input",function(){seeking=true;if(audio.duration)$("musicCur").textContent=fmt(seek.value/1000*audio.duration)});
-seek.addEventListener("change",function(){if(audio.duration)audio.currentTime=seek.value/1000*audio.duration;seeking=false;armEarlyTimer()});
+seek.addEventListener("input",function(){seeking=true;var d=curDur();if(d)$("musicCur").textContent=fmt(seek.value/1000*d)});
+seek.addEventListener("change",function(){var d=curDur();if(d){if(useNative){nativePlugin.seekTo({positionMs:Math.round(seek.value/1000*d*1000)})}else{audio.currentTime=seek.value/1000*d}}seeking=false;armEarlyTimer()});
 $("musicPlayBtn").addEventListener("click",function(){
  if(!currentSection)return;
- if(audio.paused){audio.play().catch(function(){})}else{audio.pause()}
+ if(useNative){nativeToggle()}else if(audio.paused){audio.play().catch(function(){})}else{audio.pause()}
 });
 $("musicNextBtn").addEventListener("click",function(){step(1,false)});
 $("musicPrevBtn").addEventListener("click",function(){
- if(audio.currentTime>3){audio.currentTime=0;return}
+ if(curPos()>3){if(useNative){nativePlugin.seekTo({positionMs:0})}else{audio.currentTime=0}return}
  step(-1,false);
 });
-$("musicShuffleBtn").addEventListener("click",function(){shuffle=!shuffle;dropPrepared();updateDock();prepareNext()});
-$("musicRepeatBtn").addEventListener("click",function(){repeatMode=(repeatMode+1)%3;dropPrepared();updateDock();prepareNext()});
+$("musicShuffleBtn").addEventListener("click",function(){shuffle=!shuffle;if(useNative){nativePlugin.setShuffle({enabled:shuffle})}dropPrepared();updateDock();prepareNext()});
+$("musicRepeatBtn").addEventListener("click",function(){repeatMode=(repeatMode+1)%3;if(useNative){nativePlugin.setRepeatMode({mode:repeatMode})}dropPrepared();updateDock();prepareNext()});
 $("musicDockClose").addEventListener("click",function(){
  playToken++;preparedToken++;dropPrepared();pendingRetry=null;
+ if(useNative){nativePlugin.stop();nativeState={playing:false,position:0,duration:0,index:-1}}
  audioEls.forEach(function(el){try{el.pause();el.removeAttribute("src");el.load()}catch(e){}});
  if(blobUrl){try{URL.revokeObjectURL(blobUrl)}catch(e){}blobUrl=null}
  currentSection=null;currentIndex=-1;setStatus("");updateDock();renderList();
@@ -2816,7 +2842,7 @@ document.querySelectorAll("[data-music-tab]").forEach(function(b){
 var dotBtn=$("musicDot");
 if(dotBtn)dotBtn.addEventListener("click",function(){
  if(!currentSection)return;
- if(audio.paused){audio.play().catch(function(){})}else{audio.pause()}
+ if(useNative){nativeToggle()}else if(audio.paused){audio.play().catch(function(){})}else{audio.pause()}
  updateDock();renderList();
 });
 /* Expanded player inside Music page only; small dot everywhere else. */
@@ -2829,7 +2855,29 @@ setInterval(function(){
 },400);
 /* Pause on logout so music never plays over the login screen. */
 var logoutBtn=$("weztyLogout");
-if(logoutBtn)logoutBtn.addEventListener("click",function(){audioEls.forEach(function(el){try{el.pause()}catch(e){}})});
+if(logoutBtn)logoutBtn.addEventListener("click",function(){if(useNative){nativePlugin.pause()}audioEls.forEach(function(el){try{el.pause()}catch(e){}})});
+if(useNative){
+ var applyNativeState=function(st){
+  if(!st)return;
+  nativeState.playing=!!st.playing;
+  nativeState.position=(st.positionMs||0)/1000;
+  nativeState.duration=(st.durationMs||0)/1000;
+  if(currentSection&&typeof st.index==="number"&&st.index>=0&&st.index!==currentIndex){
+   currentIndex=st.index;renderList();
+  }
+  nativeState.index=st.index;
+  if(!seeking){
+   $("musicCur").textContent=fmt(nativeState.position);
+   if(nativeState.duration){$("musicDur").textContent=fmt(nativeState.duration);$("musicSeek").value=Math.round(nativeState.position/nativeState.duration*1000)}
+  }
+  updateDock();
+ };
+ try{nativePlugin.addListener("stateChanged",applyNativeState)}catch(e){}
+ setInterval(function(){
+  if(!currentSection)return;
+  nativePlugin.getState().then(applyNativeState).catch(function(){});
+ },700);
+}
 setupMediaSession();
 renderList();
 })();

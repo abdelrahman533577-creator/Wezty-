@@ -1,0 +1,1 @@
+{"capacitor":{"android":{"src":"android"}},"description":"WEZTY native music playback (Media3 ExoPlayer + MediaSessionService)","license":"UNLICENSED","main":"index.js","name":"wezty-media","private":true,"version":"1.0.0"}
