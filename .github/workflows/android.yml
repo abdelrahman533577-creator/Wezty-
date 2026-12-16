@@ -32,8 +32,7 @@ jobs:
 
       - name: Exclude bundled music from APK
         run: rm -rf www/assets/music
-              
-        - name: Verify remote update configuration
+      - name: Verify remote update configuration
         run: |
           python3 - <<'PYCODE'
           import json
