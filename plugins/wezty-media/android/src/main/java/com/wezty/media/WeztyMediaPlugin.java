@@ -68,7 +68,7 @@ public class WeztyMediaPlugin extends Plugin {
             call.resolve();
         } catch (Throwable t) {
             Log.e(TAG, "playQueue failed", t);
-            call.reject("Native playback unavailable", t);
+            call.reject("Native playback unavailable", String.valueOf(t));
         }
     }
 
@@ -80,7 +80,7 @@ public class WeztyMediaPlugin extends Plugin {
             call.resolve();
         } catch (Throwable t) {
             Log.e(TAG, "play failed", t);
-            call.reject("Native playback unavailable", t);
+            call.reject("Native playback unavailable", String.valueOf(t));
         }
     }
 
@@ -104,7 +104,7 @@ public class WeztyMediaPlugin extends Plugin {
             call.resolve();
         } catch (Throwable t) {
             Log.e(TAG, "next failed", t);
-            call.reject("Native playback unavailable", t);
+            call.reject("Native playback unavailable", String.valueOf(t));
         }
     }
 
@@ -116,7 +116,7 @@ public class WeztyMediaPlugin extends Plugin {
             call.resolve();
         } catch (Throwable t) {
             Log.e(TAG, "previous failed", t);
-            call.reject("Native playback unavailable", t);
+            call.reject("Native playback unavailable", String.valueOf(t));
         }
     }
 
