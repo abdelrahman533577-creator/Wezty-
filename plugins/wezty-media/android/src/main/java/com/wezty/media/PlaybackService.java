@@ -554,6 +554,41 @@ public class PlaybackService extends MediaSessionService {
         }
     }
 
+    /**
+     * User swiped the app away from recents: stop the music and clear
+     * the notification. Normal backgrounding (home button, switching
+     * apps, screen lock) does NOT call this, so playback keeps going
+     * in the background as intended -- only removing the task stops it.
+     */
+    @Override
+    public void onTaskRemoved(Intent rootIntent) {
+        try {
+            handler.removeCallbacks(ticker);
+            if (player != null) {
+                player.stop();
+                player.clearMediaItems();
+            }
+        } catch (Throwable t) {
+            Log.e(TAG, "onTaskRemoved stop failed", t);
+        }
+        lastState = emptyState();
+        lastNotificationKey = "";
+        try {
+            stopForeground(true);
+        } catch (Throwable ignored) {
+        }
+        try {
+            NotificationManager manager =
+                    (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
+            if (manager != null) {
+                manager.cancel(NOTIFICATION_ID);
+            }
+        } catch (Throwable ignored) {
+        }
+        stopSelf();
+        super.onTaskRemoved(rootIntent);
+    }
+
     @Override
     public void onDestroy() {
         handler.removeCallbacks(ticker);
