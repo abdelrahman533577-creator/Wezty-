@@ -2467,13 +2467,24 @@ var WEZTY_SONGS={
  ]
 };
 var $=function(id){return document.getElementById(id)};
-var audio=new Audio();audio.preload="auto";
+/* Two alternating elements: the next track is preloaded into the standby
+   element and started BEFORE the current one ends, while playback (and the
+   media session) is still active. Waiting for "ended" then calling play()
+   is blocked by the backgrounded WebView on the user's phone: the title
+   advanced but the next song never actually played. `audio` always points
+   at the active element; every control reads it dynamically. */
+var audioEls=[new Audio(),new Audio()];
+audioEls.forEach(function(el){el.preload="auto"});
+var audio=audioEls[0];
+function standbyEl(){return audioEls[0]===audio?audioEls[1]:audioEls[0]}
 var tab="wezty",currentSection=null,currentIndex=-1,shuffle=false,repeatMode=0,seeking=false;
 var blobUrl=null,playToken=0,lastFavKey="";
 /* Next track pre-resolved while current plays, so the ended handler can
    set src + play() synchronously. An async cache lookup first breaks
    background advance: the WebView throttles/blocks play() after promises. */
 var preparedNext=null,preparedToken=0;
+var EARLY_LEAD=1.0; /* start next track this many seconds before the end */
+var earlyTimer=null,pendingRetry=null;
 function favKey(){return "weztyMusicFavs:"+(window.weztyCurrentRole||"guest")}
 function loadFavs(){try{var v=JSON.parse(localStorage.getItem(favKey())||"[]");return Array.isArray(v)?v:[]}catch(e){return[]}}
 function isFav(song){return loadFavs().indexOf(song.src)>-1}
@@ -2547,6 +2558,28 @@ function dropPrepared(){
  if(preparedNext&&preparedNext.isBlob&&preparedNext.src&&preparedNext.src!==blobUrl){try{URL.revokeObjectURL(preparedNext.src)}catch(e){}}
  preparedNext=null;
 }
+function preloadStandby(entry){
+ try{
+  var st=standbyEl();
+  if(st.src&&(st.src===entry.src||st.src.endsWith("/"+entry.src)))return;
+  if(!entry.isBlob){
+   /* Network preload waits a few seconds so it does not compete with the
+      song that just started; cached blobs preload immediately. Even if
+      this has not landed, the early switch still starts the next track
+      while the current one is playing. */
+   setTimeout(function(){if(preparedNext===entry)preloadStandbyNow(entry)},3000);
+   return;
+  }
+  preloadStandbyNow(entry);
+ }catch(e){}
+}
+function preloadStandbyNow(entry){
+ try{
+  var st=standbyEl();
+  if(st.src&&(st.src===entry.src||st.src.endsWith("/"+entry.src)))return;
+  st.pause();st.src=entry.src;st.load();
+ }catch(e){}
+}
 function prepareNext(){
  if(!currentSection||currentIndex<0||repeatMode===2){dropPrepared();return}
  var songs=WEZTY_SONGS[currentSection]||[];
@@ -2557,13 +2590,14 @@ function prepareNext(){
  var song=songs[idx];if(!song)return;
  var entry={section:currentSection,index:idx,fromIndex:currentIndex,src:song.src,isBlob:false,ready:true};
  preparedNext=entry;
+ preloadStandby(entry);
  var token=++preparedToken,url=absSrc(song);
  if("caches" in window){
   caches.open("wezty-music-v1").then(function(cache){return cache.match(url)}).then(function(hit){
    if(token!==preparedToken||preparedNext!==entry)return;
    if(hit){return hit.blob().then(function(b){
     if(token!==preparedToken||preparedNext!==entry)return;
-    entry.src=URL.createObjectURL(b);entry.isBlob=true;
+    entry.src=URL.createObjectURL(b);entry.isBlob=true;preloadStandby(entry);
    })}
    /* Not cached yet: prefetch into cache shortly, so it is ready (and
       works offline) by the time this song ends. Delayed so it does not
@@ -2579,7 +2613,7 @@ function prepareNext(){
       if(!hit2||token!==preparedToken||preparedNext!==entry||entry.isBlob)return;
       return hit2.blob().then(function(b){
        if(token!==preparedToken||preparedNext!==entry||entry.isBlob)return;
-       entry.src=URL.createObjectURL(b);entry.isBlob=true;
+       entry.src=URL.createObjectURL(b);entry.isBlob=true;preloadStandby(entry);
       });
      });
     }).catch(function(){});
@@ -2638,13 +2672,25 @@ function playSong(section,index,userTap){
   if(token!==playToken)return;
   if(blobUrl&&blobUrl!==src){try{URL.revokeObjectURL(blobUrl)}catch(e){}}
   blobUrl=isBlob?src:null;
-  audio.src=src;
-  var p=audio.play();
-  if(p&&p.catch)p.catch(function(){});
+  var st=standbyEl();
+  if(st.src&&(st.src===src||st.src.endsWith("/"+src))){
+   /* Next track already preloaded in standby: swap roles and start it
+      while the old element is still playing, then silence the old one.
+      No src change on the playing element, no ended gap. */
+   var old=audio;audio=st;
+   try{audio.currentTime=0}catch(e){}
+   var p=audio.play();
+   if(p&&p.catch)p.catch(function(){pendingRetry={section:section,index:index}});
+   try{old.pause();old.removeAttribute("src");old.load()}catch(e){}
+  }else{
+   audio.src=src;
+   var p2=audio.play();
+   if(p2&&p2.catch)p2.catch(function(){pendingRetry={section:section,index:index}});
+  }
   setStatus("جاري تحميل الأغنية... 🎵");
   updateDock();renderList();updateMediaSession();
   cacheInBackground(absSrc(song));
-  prepareNext();
+  prepareNext();armEarlyTimer();
  }
  /* Synchronous start when the next track was pre-resolved (the background
     ended -> next path), or when auto-advancing: no promise chain between
@@ -2693,26 +2739,60 @@ function dropPreparedUnless(next){
  if(preparedNext&&preparedNext.section===currentSection&&preparedNext.index===next)return;
  dropPrepared();
 }
-audio.addEventListener("playing",function(){setStatus("");updateDock();renderList();updateMediaSession();prepareNext()});
-audio.addEventListener("pause",function(){updateDock();renderList();updateMediaSession()});
-audio.addEventListener("ended",function(){
- if(repeatMode===2){audio.currentTime=0;var rp=audio.play();if(rp&&rp.catch)rp.catch(function(){});updateMediaSession();return}
+/* Early advance: switch to the next track while this one is still playing,
+   so play() for the next song happens with an active media session instead
+   of after "ended" in a backgrounded WebView (where it gets blocked). */
+function checkEarlyAdvance(){
+ if(!currentSection||currentIndex<0||audio.paused||seeking)return;
+ var d=audio.duration;if(!d||!isFinite(d)||d<3)return;
+ var remain=d-audio.currentTime;
+ if(remain>EARLY_LEAD||remain<=0)return;
+ if(repeatMode===2){audio.currentTime=0;armEarlyTimer();return}
+ if(nextIndexFor(true)<0)return; /* last song, repeat off: let it finish */
  step(1,true);
+}
+function armEarlyTimer(){
+ if(earlyTimer){clearTimeout(earlyTimer);earlyTimer=null}
+ if(!currentSection||audio.paused)return;
+ var d=audio.duration;if(!d||!isFinite(d))return;
+ var ms=(d-audio.currentTime-EARLY_LEAD)*1000;
+ if(ms<0)ms=0;
+ earlyTimer=setTimeout(function(){earlyTimer=null;checkEarlyAdvance()},Math.min(ms,2147483647));
+}
+setInterval(checkEarlyAdvance,250);
+document.addEventListener("visibilitychange",function(){
+ if(document.visibilityState!=="visible"||!pendingRetry)return;
+ var r=pendingRetry;pendingRetry=null;
+ if(currentSection===r.section&&currentIndex===r.index&&audio.paused){
+  var p=audio.play();if(p&&p.catch)p.catch(function(){});
+ }
 });
-audio.addEventListener("error",function(){
- if(!currentSection)return;
- setStatus("الأغنية لسه بتتجهز 🎵 أول ما ملفها يوصل هتشتغل هنا على طول.");
- updateDock();renderList();
-});
-audio.addEventListener("loadedmetadata",function(){$("musicDur").textContent=fmt(audio.duration)});
-audio.addEventListener("timeupdate",function(){
- if(seeking)return;
- $("musicCur").textContent=fmt(audio.currentTime);
- if(audio.duration)$("musicSeek").value=Math.round(audio.currentTime/audio.duration*1000);
+audioEls.forEach(function(el){
+ el.addEventListener("playing",function(){if(el!==audio)return;pendingRetry=null;setStatus("");updateDock();renderList();updateMediaSession();prepareNext();armEarlyTimer()});
+ el.addEventListener("pause",function(){if(el!==audio)return;updateDock();renderList();updateMediaSession()});
+ el.addEventListener("ended",function(){
+  if(el!==audio)return;
+  if(repeatMode===2){audio.currentTime=0;var rp=audio.play();if(rp&&rp.catch)rp.catch(function(){pendingRetry={section:currentSection,index:currentIndex}});updateMediaSession();return}
+  step(1,true);
+ });
+ el.addEventListener("error",function(){
+  if(el!==audio||!currentSection)return;
+  setStatus("الأغنية لسه بتتجهز 🎵 أول ما ملفها يوصل هتشتغل هنا على طول.");
+  updateDock();renderList();
+ });
+ el.addEventListener("loadedmetadata",function(){if(el!==audio)return;$("musicDur").textContent=fmt(audio.duration);armEarlyTimer()});
+ el.addEventListener("seeked",function(){if(el!==audio)return;armEarlyTimer();checkEarlyAdvance()});
+ el.addEventListener("timeupdate",function(){
+  if(el!==audio)return;
+  checkEarlyAdvance();
+  if(seeking)return;
+  $("musicCur").textContent=fmt(audio.currentTime);
+  if(audio.duration)$("musicSeek").value=Math.round(audio.currentTime/audio.duration*1000);
+ });
 });
 var seek=$("musicSeek");
 seek.addEventListener("input",function(){seeking=true;if(audio.duration)$("musicCur").textContent=fmt(seek.value/1000*audio.duration)});
-seek.addEventListener("change",function(){if(audio.duration)audio.currentTime=seek.value/1000*audio.duration;seeking=false});
+seek.addEventListener("change",function(){if(audio.duration)audio.currentTime=seek.value/1000*audio.duration;seeking=false;armEarlyTimer()});
 $("musicPlayBtn").addEventListener("click",function(){
  if(!currentSection)return;
  if(audio.paused){audio.play().catch(function(){})}else{audio.pause()}
@@ -2725,7 +2805,8 @@ $("musicPrevBtn").addEventListener("click",function(){
 $("musicShuffleBtn").addEventListener("click",function(){shuffle=!shuffle;dropPrepared();updateDock();prepareNext()});
 $("musicRepeatBtn").addEventListener("click",function(){repeatMode=(repeatMode+1)%3;dropPrepared();updateDock();prepareNext()});
 $("musicDockClose").addEventListener("click",function(){
- playToken++;preparedToken++;dropPrepared();audio.pause();audio.removeAttribute("src");audio.load();
+ playToken++;preparedToken++;dropPrepared();pendingRetry=null;
+ audioEls.forEach(function(el){try{el.pause();el.removeAttribute("src");el.load()}catch(e){}});
  if(blobUrl){try{URL.revokeObjectURL(blobUrl)}catch(e){}blobUrl=null}
  currentSection=null;currentIndex=-1;setStatus("");updateDock();renderList();
 });
@@ -2748,7 +2829,7 @@ setInterval(function(){
 },400);
 /* Pause on logout so music never plays over the login screen. */
 var logoutBtn=$("weztyLogout");
-if(logoutBtn)logoutBtn.addEventListener("click",function(){try{audio.pause()}catch(e){}});
+if(logoutBtn)logoutBtn.addEventListener("click",function(){audioEls.forEach(function(el){try{el.pause()}catch(e){}})});
 setupMediaSession();
 renderList();
 })();
