@@ -1734,7 +1734,7 @@ document.getElementById("weztySaveOpenWhen").addEventListener("click",async()=>{
 // افتحي لما (shared_pets/open_when_opens). نفس سبب shared_pets: قواعد
 // Firestore الحالية تسمح للحسابين هناك من غير نشر قواعد. تسجيل الدخول
 // fail-safe ولا يوقف تسجيل الدخول ولا فتح التطبيق، ودخول الأدمن لا يتحسب.
-let viewerAppOpenRecorded=false,adminAppOpensState=null,adminOpenWhenState=null,adminAppOpensUnsub=null,adminOpenWhenUnsub=null;
+let viewerAppOpenLastMs=0,viewerAppHiddenAtMs=0,adminAppOpensState=null,adminOpenWhenState=null,adminAppOpensUnsub=null,adminOpenWhenUnsub=null;
 const adminActivityOpen={app:false,ow:false};
 function actCairoDateKey(){const t=owCairoYmd();return t.y+"-"+String(t.m).padStart(2,"0")+"-"+String(t.d).padStart(2,"0");}
 function actFormatMs(ms){
@@ -1748,9 +1748,11 @@ function actFormatMs(ms){
 }
 function recordViewerAppOpen(user){
  try{
-  if(viewerAppOpenRecorded||currentWeztyRole!=="viewer"||!user||user.uid!==WEZTY_VIEWER_UID)return;
-  viewerAppOpenRecorded=true;
-  const now=Date.now(),dateKey=actCairoDateKey();
+  if(currentWeztyRole!=="viewer"||!user||user.uid!==WEZTY_VIEWER_UID)return;
+  const now=Date.now();
+  if(now-viewerAppOpenLastMs<60000)return;
+  viewerAppOpenLastMs=now;
+  const dateKey=actCairoDateKey();
   const event={id:user.uid+"_"+now+"_"+Math.random().toString(36).slice(2,8),openedAtMs:now,dateKey:dateKey,uid:user.uid,role:"viewer"};
   const ref=doc(db,"shared_pets","app_opens");
   runTransaction(db,async(tx)=>{
@@ -1765,6 +1767,13 @@ function recordViewerAppOpen(user){
   }).catch(err=>console.error("WEZTY app-open record:",err));
  }catch(err){console.error("WEZTY app-open record:",err);}
 }
+document.addEventListener("visibilitychange",()=>{
+ if(document.visibilityState==="hidden"){viewerAppHiddenAtMs=Date.now();return;}
+ if(document.visibilityState!=="visible")return;
+ if(currentWeztyRole==="admin"){renderAdminActivity();return;}
+ if(viewerAppHiddenAtMs&&Date.now()-viewerAppHiddenAtMs>=30000&&auth.currentUser)recordViewerAppOpen(auth.currentUser);
+ viewerAppHiddenAtMs=0;
+});
 function actStat(label,value){return `<div style="flex:1;min-width:110px;background:rgba(255,255,255,.07);border:1px solid #bd8bdd55;border-radius:12px;padding:10px;text-align:center"><div style="font-size:22px;font-weight:900">${owEscape(value)}</div><div style="font-size:12px;opacity:.85">${owEscape(label)}</div></div>`;}
 function actRecentList(items,emptyText){
  if(!items.length)return `<p style="opacity:.85">${owEscape(emptyText)}</p>`;
