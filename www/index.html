@@ -1238,6 +1238,21 @@ function renderPrivateChat(snapshot){
  }).join("");
  privateChatMessages.scrollTop=privateChatMessages.scrollHeight;
 }
+/* Opening the private chat always lands on the last message: rendering
+   while the page is hidden cannot scroll (no layout), so scroll again
+   whenever the chat page becomes active. */
+function weztyScrollChatToBottom(){
+ const el=document.getElementById("privateChatMessages");if(!el)return;
+ const go=()=>{el.scrollTop=el.scrollHeight};
+ requestAnimationFrame(()=>{go();requestAnimationFrame(go)});
+ setTimeout(go,120);setTimeout(go,350);
+}
+try{
+ const chatPage=document.getElementById("comingPage");
+ if(chatPage)new MutationObserver(()=>{
+  if(chatPage.classList.contains("active"))weztyScrollChatToBottom();
+ }).observe(chatPage,{attributes:true,attributeFilter:["class"]});
+}catch(e){}
 privateChatMessages.addEventListener("click",async event=>{
  const btn=event.target.closest(".private-chat-delete");
  if(!btn||currentWeztyRole!=="admin")return;
