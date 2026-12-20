@@ -651,7 +651,78 @@ html,body,button,a,input,textarea,select,label,[role="button"],*{ -webkit-tap-hi
 button:focus,button:active,a:focus,a:active,.nav-btn:focus,.nav-btn:active,#weztyAdminToggle:focus,#weztyAdminToggle:active{outline:none!important;}
 .nav-btn:focus:not(.active),.nav-btn:active:not(.active){background:transparent!important;}
 </style>
+
+<style id="wezty-animations-v1">
+/* WEZTY animations v1: chat slide-in, playing-song halo, time-of-day tint, goose heart.
+   Soft dusty palette only; respects the selected theme (tint sits above the themed
+   background/canvas and below all content, so theme colours stay in charge). */
+
+/* 3) Time-of-day tint (Cairo): colours are interpolated by JS every minute and
+   transitioned slowly, so the background drifts morning -> dusk -> night. */
+@property --wezty-time-top{syntax:"<color>";inherits:false;initial-value:rgba(70,58,110,.20)}
+@property --wezty-time-bottom{syntax:"<color>";inherits:false;initial-value:rgba(38,30,72,.24)}
+#weztyTimeOverlay{position:fixed;inset:0;z-index:1;pointer-events:none;
+  --wezty-time-top:rgba(70,58,110,.20);--wezty-time-bottom:rgba(38,30,72,.24);
+  background:radial-gradient(ellipse at 50% -12%,var(--wezty-time-top),transparent 62%),
+             linear-gradient(180deg,transparent 52%,var(--wezty-time-bottom));
+  transition:--wezty-time-top 55s linear,--wezty-time-bottom 55s linear}
+
+/* 1) Chat: new messages slide in from below (WhatsApp-like). Only bubbles that
+   arrive after the first history render get .wezty-msg-enter (see renderPrivateChat). */
+.private-chat-bubble.wezty-msg-enter{animation:weztyMsgIn .38s cubic-bezier(.2,.9,.25,1) both;transform-origin:50% 100%}
+@keyframes weztyMsgIn{from{opacity:0;transform:translateY(16px) scale(.96)}60%{opacity:1}to{opacity:1;transform:translateY(0) scale(1)}}
+
+/* 2) Music: pulsing dusty-pink halo on the card that is actually playing now
+   (both compact-grid sections). Paused current song keeps only a faint ring. */
+.music-row.is-playing-now{position:relative;z-index:1;border-color:#e3a7bd!important;
+  animation:weztySongHalo 2.2s ease-in-out infinite}
+@keyframes weztySongHalo{
+  0%,100%{box-shadow:0 0 0 1px rgba(216,138,165,.45),0 0 10px rgba(216,138,165,.28)}
+  50%{box-shadow:0 0 0 1px rgba(232,167,189,.80),0 0 22px rgba(216,138,165,.55),0 0 36px rgba(192,105,140,.30)}}
+.music-row.playing:not(.is-playing-now){box-shadow:0 0 0 1px rgba(216,138,165,.22),0 4px 14px rgba(170,95,125,.15)}
+
+/* 4) Two geese above the daily-message box, each carrying half a heart.
+   data-state: none (apart, dim) / her / me (that side closer + brighter) /
+   both (halves joined, gentle pulse). Her goose is on the right (pink bow),
+   his on the left (dusty-blue bow); drawings are mirrored in the SVG. */
+.goose-heart-scene{width:min(340px,100%);height:84px;margin:2px auto 0;line-height:0}
+.goose-heart-scene svg{width:100%;height:100%;overflow:visible}
+.goose-side{transition:transform .9s cubic-bezier(.25,.8,.3,1),opacity .9s ease,filter .9s ease;opacity:.55;filter:saturate(.55)}
+.goose-me{transform:translateX(-18px)}
+.goose-her{transform:translateX(18px)}
+.goose-heart-scene[data-state="me"] .goose-me,
+.goose-heart-scene[data-state="her"] .goose-her{opacity:1;filter:none}
+.goose-heart-scene[data-state="me"] .goose-me{transform:translateX(-4px)}
+.goose-heart-scene[data-state="her"] .goose-her{transform:translateX(4px)}
+.goose-heart-scene[data-state="both"] .goose-side{opacity:1;filter:none;transform:translateX(0)}
+.goose-heart-scene[data-state="both"] .goose-draw{animation:weztyGooseBob 2.4s ease-in-out infinite}
+.goose-heart-scene[data-state="both"] .goose-her .goose-draw{animation-delay:.35s}
+@keyframes weztyGooseBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2.5px)}}
+.heart-half{transform-box:fill-box;transform-origin:100% 50%}
+.goose-me .heart-half{fill:#93a8d8}
+.goose-her .heart-half{fill:#d88aa5}
+.goose-heart-scene[data-state="both"] .heart-half{animation:weztyHeartJoin 1.9s ease-in-out infinite;
+  filter:drop-shadow(0 0 7px rgba(216,138,165,.65))}
+@keyframes weztyHeartJoin{0%,100%{transform:scale(1)}50%{transform:scale(1.09)}}
+.goose-bow-me{fill:#93a8d8}
+.goose-bow-her{fill:#d88aa5}
+@media screen and (max-width:600px) and (max-height:950px){
+  .goose-heart-scene{height:66px;width:min(300px,100%)}
+}
+@media screen and (max-width:600px) and (max-height:700px){
+  .goose-heart-scene{height:56px}
+  #messagesPage .message{max-height:30svh}
+}
+@media (prefers-reduced-motion:reduce){
+  .private-chat-bubble.wezty-msg-enter,.music-row.is-playing-now,
+  .goose-heart-scene[data-state="both"] .goose-draw,
+  .goose-heart-scene[data-state="both"] .heart-half{animation:none!important}
+  .goose-side{transition:none}
+  .music-row.is-playing-now{box-shadow:0 0 0 1px rgba(216,138,165,.6),0 0 16px rgba(216,138,165,.4)}
+}
+</style>
 </head><body>
+<div id="weztyTimeOverlay" aria-hidden="true"></div>
 <div id="numberWinCelebration" class="number-win-celebration" aria-hidden="true">
   <div class="win-confetti" aria-hidden="true"></div>
   <div class="win-celebration-card">
@@ -661,7 +732,7 @@ button:focus,button:active,a:focus,a:active,.nav-btn:focus,.nav-btn:active,#wezt
     <div class="win-sparkles">✨ 💖 ✨</div>
   </div>
 </div>
-<div id="weztyAuthGate"><div class="auth-card"><div style="font-size:48px">🪿💗</div><h1>WEZTY</h1><div id="weztyAuthSplash"><div class="wezty-splash-goose">🪿</div><p>جاري فتح عالم WEZTY... 💗</p></div><p class="auth-subtitle">سجّل دخولك مرة واحدة بس عشان تدخل عالم WEZTY</p><form id="weztyLoginForm"><input id="weztyEmail" type="email" autocomplete="username" placeholder="Gmail" required><input id="weztyPassword" type="password" autocomplete="current-password" placeholder="كلمة المرور" required><button type="submit" disabled>جاري تحميل التطبيق...</button></form><div id="weztyAuthError"></div></div></div><div id="weztyAdminBar"><button id="weztyAdminToggle">⚙️ الإدارة</button></div><div id="weztyAdminPanel"><div class="admin-inner"><button id="weztyAdminClose">إغلاق ✕</button><h2>WEZTY — مركز الإدارة</h2><p id="weztyAdminWelcome">مرحبًا Abdelrahman</p><section class="admin-editor" id="weztyActivitySection"><h3>👀 نشاط وزه</h3><p>دخولها الأبلكيشن وفتحها لرسايل افتحي لما، وبيتحدثوا لايف. عدّ دخول الأبلكيشن بيبدأ من وقت إضافة الميزة دي، فالدخول اللي قبل كده مش محسوب.</p><div id="weztyActivityBody" role="status">جاري تحميل النشاط...</div></section><section class="admin-editor"><h3>💌 إدارة الرسائل اليومية</h3><p>كل رسالة في سطر مستقل داخل محرر JSON. يمكنك تعديل النصوص أو إضافة رسائل جديدة.</p><textarea id="weztyMessagesEditor" dir="ltr" spellcheck="false" style="width:100%;min-height:280px;background:#100a1b;color:#fff;border:1px solid #bd8bdd66;border-radius:12px;padding:12px;font:13px/1.6 monospace"></textarea><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button id="weztyLoadMessages">تحميل الرسائل الحالية</button><button id="weztySaveMessages">حفظ الرسائل على Firebase</button></div><p id="weztyAdminStatus" role="status"></p></section><section class="admin-editor"><h3>🧩 إدارة أسئلة اللعبة</h3><p>عدّل أسئلة كل مستوى. احتفظ بمفاتيح light وfeelings وdeep.</p><textarea id="weztyQuestionsEditor" dir="ltr" spellcheck="false" style="width:100%;min-height:260px;background:#100a1b;color:#fff;border:1px solid #bd8bdd66;border-radius:12px;padding:12px;font:13px/1.6 monospace"></textarea></section><section class="admin-editor"><h3>🎨 الثيمات</h3><p>اختار الثيم؛ هيتطبق فورًا ويتحفظ تلقائيًا على Firebase.</p><select id="weztyThemeSelect" style="width:100%;padding:12px;border-radius:10px;background:#100a1b;color:white"><option value="galaxy">Galaxy — البنفسجي الأصلي</option><option value="rose">Rose — الوردي</option><option value="nebulaViolet">Nebula Violet — سديم بنفسجي</option><option value="midnightNebula">Midnight Nebula — سديم منتصف الليل</option><option value="dustyRose">Dusty Rose — وردي هادي</option></select></section><div style="display:flex;gap:8px;flex-wrap:wrap"><button id="weztyLoadAll">تحميل كل الإعدادات</button><button id="weztySaveAll">حفظ الإعدادات على Firebase</button></div><p id="weztyAllStatus" role="status"></p><p style="font-size:12px;color:#e7b8dc">تنبيه: حماية Firestore الفعلية تتطلب نشر القواعد المقترحة ومراجعة اختبارها في Firebase Console. إخفاء أدوات الإدارة وحده ليس حماية.</p><section class="admin-editor"><h3>💌 رسائل افتحي لما</h3><p>كل قسم في JSON: emoji وtitle وmessages (قائمة رسايل القسم، وبتظهر رسالة واحدة بس كل يوم بالتناوب). الصيغة القديمة body لسه شغالة.</p><textarea id="weztyOpenWhenEditor" dir="ltr" spellcheck="false" style="width:100%;min-height:220px;background:#100a1b;color:#fff;border:1px solid #bd8bdd66;border-radius:12px;padding:12px;font:13px/1.6 monospace"></textarea><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button id="weztyLoadOpenWhen" type="button">تحميل الرسائل الحالية</button><button id="weztySaveOpenWhen" type="button">حفظ على Firebase</button></div><p id="weztyOpenWhenStatus" role="status"></p></section><section class="admin-editor"><h3>💗 مفاجأة Do You Love Me</h3><p>كارت مفاجأة بيظهر لوزه أول ما تفتح التطبيق، وزرار NO بيهرب منها لحد ما تدوس YES 😂</p><p id="loveAdminStatus" role="status">جاري تحميل الحالة...</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button id="loveSendBtn" type="button">ابعت المفاجأة 💗</button><button id="lovePreviewBtn" type="button">معاينة 👀</button></div></section><button id="weztyLogout">تسجيل الخروج</button></div></div><div id="loveSurprise" role="dialog" aria-label="Do You Love Me?"><div class="love-hearts" id="loveHearts"></div><button id="lovePreviewClose" type="button" aria-label="إغلاق المعاينة">✕</button><div class="love-card"><div id="loveAskView"><div class="love-teddies">🧸 <span style="font-size:44px">💗</span></div><div class="love-teddies">🧸</div><div class="love-title">Do You Love Me?</div><div class="love-sub">I have a little question for you... 💗</div><div class="love-btns"><button id="loveYesBtn" type="button">YES</button><button id="loveNoBtn" type="button">NO 🥺</button></div></div><div id="loveYesView" style="display:none"><div class="love-big-heart">❤️</div><div class="love-knew">I KNEW IT!</div><div class="love-sub">I knew you loved me! 🥺</div><div class="love-forever">Love you forever 💗</div><div class="love-teddies" style="margin-top:14px">🧸 💞</div><div class="love-teddies">🧸</div><button id="loveCloseBtn" type="button">كمّلي يومك 💗</button></div></div></div><canvas id="galaxyCanvas"></canvas><section class="intro-screen" id="introScreen" aria-label="صفحة البداية"><div class="intro-card"><div class="intro-art"><div class="intro-orbit"></div><div class="intro-goose">🪿</div></div><h2>حدث خطأ ما</h2><p>مش تايهة ولا حاجة... رسالتك الحلوة ومفاجأة النهارده مستنيينكي هنا 💌</p><button class="intro-button" id="goHomeButton" type="button">Go to Home</button><span class="intro-note">A little message made just for you ✨</span></div></section><section class="page-section active" id="messagesPage"><main class="card"><div class="heart">💗</div><h1>وزتي، يا أجمل حاجة في دنيتي</h1><div class="sub">كل يوم رسالة مخصوصة ليكي يا وزة 💌</div><div class="message" id="message">جاري تحميل رسالة النهارده...</div><div class="date" id="date"></div><div class="read-section"><p>خلصتي قراءة رسالة النهارده يا وزتي؟ 💗</p><button class="read-btn" id="herRead">أنا وزه ❤️ قريت الرسالة</button><button class="read-btn" id="myRead">أنا عبدالرحمن 💙 قريت الرسالة</button><div id="readStatus">جاري تحميل حالة القراءة...</div><div id="readScore" style="margin-top:12px"></div></div><div class="footer">ربنا يخليكي ليا ويحفظك من كل شر يا حبيبتي 🤍</div></main></section><section class="page-section" id="gamePage"><section class="game-section"><h2>🧩 اعرفيني أكتر</h2><div class="game-sub">سؤال ليكي وسؤال ليا... نشوف قد إيه عارفين بعض؟ ❤️</div><div class="game-sub" id="roleStatus">هويتك بتتحدد تلقائيًا من حساب تسجيل الدخول ❤️</div><div id="gameSetup"><div class="game-sub">اختاروا مستوى الأسئلة وابدأوا جولتكوا</div><div class="game-levels"><button class="level-btn selected" data-level="light">🌸 خفيف</button><button class="level-btn" data-level="feelings">❤️ مشاعر</button><button class="level-btn" data-level="deep">🧠 عميق</button></div><button class="game-action" id="startGame">ابدأوا اللعب 🎀</button></div><div id="gamePlay" class="game-panel game-hidden"><div class="game-turn" id="gameTurn"></div><div class="game-question" id="gameQuestion"></div><textarea class="game-answer" id="gameAnswer" placeholder="اكتب إجابتك هنا..."></textarea><button class="game-action" id="saveAnswer">احفظ الإجابة وكمل</button><div class="game-progress" id="gameProgress"></div><div class="game-summary" id="gameLiveAnswers"></div></div><div id="gameDone" class="game-panel game-hidden"><h3 style="color:#ff9cdd">خلصتوا الجولة! 🎉</h3><div class="game-summary" id="gameSummary"></div><button class="game-action" id="newGame">العبوا جولة جديدة</button></div></section></section><section class="page-section" id="studyPage"><main class="study-page"><h2>📚 سباق المذاكرة</h2><div class="game-sub">الفاينل — مين يخلص الأول؟ 💪</div><div id="studyRaceCard" class="game-panel"></div><div id="studyLoserCard" class="game-panel" style="margin-top:12px"></div><div id="studySectionsView" style="margin-top:12px"><div class="game-sub" style="text-align:right;font-weight:800">📖 الأقسام</div><div id="studySectionsList" class="study-grid"></div></div><div id="studyLecturesView" class="game-hidden" style="margin-top:12px"><button id="studyBackBtn" class="game-action" type="button" style="margin-bottom:10px">‹ رجوع للأقسام</button><h3 id="studySectionTitle" style="margin:4px 0 2px"></h3><div id="studySectionSub" class="game-sub" style="text-align:right"></div><div id="studyLecturesList" class="study-grid" style="margin-top:10px"></div></div></main></section><section class="page-section" id="memoriesPage"><main class="memories-page"><h2 class="memories-title">♡ Our Memories ♡</h2><p class="memories-subtitle">Two confessions... One beautiful story. ❤️</p><article class="memory-counter" aria-live="off"><h3 class="memory-label"><span class="memory-icon">♥</span>The Day You First Said "I Love You"</h3><p class="memory-date">June 23, 2026 · 2:14 PM</p><div class="memory-days" id="memoryYouDays">0 <span>Days</span></div><div class="memory-units"><div class="memory-unit"><b id="memoryYouHours">00</b>Hours</div><div class="memory-unit"><b id="memoryYouMinutes">00</b>Minutes</div><div class="memory-unit"><b id="memoryYouSeconds">00</b>Seconds</div></div></article><article class="memory-counter" aria-live="off"><h3 class="memory-label"><span class="memory-icon">✉</span>The Day I First Said "I Love You"</h3><p class="memory-date">May 19, 2026 · 1:14 AM</p><div class="memory-days" id="memoryIDays">0 <span>Days</span></div><div class="memory-units"><div class="memory-unit"><b id="memoryIHours">00</b>Hours</div><div class="memory-unit"><b id="memoryIMinutes">00</b>Minutes</div><div class="memory-unit"><b id="memoryISeconds">00</b>Seconds</div></div></article><p class="memory-footer"><span class="memory-sparkle">✦</span> Every second since then has been a beautiful memory. ❤️</p></main></section>
+<div id="weztyAuthGate"><div class="auth-card"><div style="font-size:48px">🪿💗</div><h1>WEZTY</h1><div id="weztyAuthSplash"><div class="wezty-splash-goose">🪿</div><p>جاري فتح عالم WEZTY... 💗</p></div><p class="auth-subtitle">سجّل دخولك مرة واحدة بس عشان تدخل عالم WEZTY</p><form id="weztyLoginForm"><input id="weztyEmail" type="email" autocomplete="username" placeholder="Gmail" required><input id="weztyPassword" type="password" autocomplete="current-password" placeholder="كلمة المرور" required><button type="submit" disabled>جاري تحميل التطبيق...</button></form><div id="weztyAuthError"></div></div></div><div id="weztyAdminBar"><button id="weztyAdminToggle">⚙️ الإدارة</button></div><div id="weztyAdminPanel"><div class="admin-inner"><button id="weztyAdminClose">إغلاق ✕</button><h2>WEZTY — مركز الإدارة</h2><p id="weztyAdminWelcome">مرحبًا Abdelrahman</p><section class="admin-editor" id="weztyActivitySection"><h3>👀 نشاط وزه</h3><p>دخولها الأبلكيشن وفتحها لرسايل افتحي لما، وبيتحدثوا لايف. عدّ دخول الأبلكيشن بيبدأ من وقت إضافة الميزة دي، فالدخول اللي قبل كده مش محسوب.</p><div id="weztyActivityBody" role="status">جاري تحميل النشاط...</div></section><section class="admin-editor"><h3>💌 إدارة الرسائل اليومية</h3><p>كل رسالة في سطر مستقل داخل محرر JSON. يمكنك تعديل النصوص أو إضافة رسائل جديدة.</p><textarea id="weztyMessagesEditor" dir="ltr" spellcheck="false" style="width:100%;min-height:280px;background:#100a1b;color:#fff;border:1px solid #bd8bdd66;border-radius:12px;padding:12px;font:13px/1.6 monospace"></textarea><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button id="weztyLoadMessages">تحميل الرسائل الحالية</button><button id="weztySaveMessages">حفظ الرسائل على Firebase</button></div><p id="weztyAdminStatus" role="status"></p></section><section class="admin-editor"><h3>🧩 إدارة أسئلة اللعبة</h3><p>عدّل أسئلة كل مستوى. احتفظ بمفاتيح light وfeelings وdeep.</p><textarea id="weztyQuestionsEditor" dir="ltr" spellcheck="false" style="width:100%;min-height:260px;background:#100a1b;color:#fff;border:1px solid #bd8bdd66;border-radius:12px;padding:12px;font:13px/1.6 monospace"></textarea></section><section class="admin-editor"><h3>🎨 الثيمات</h3><p>اختار الثيم؛ هيتطبق فورًا ويتحفظ تلقائيًا على Firebase.</p><select id="weztyThemeSelect" style="width:100%;padding:12px;border-radius:10px;background:#100a1b;color:white"><option value="galaxy">Galaxy — البنفسجي الأصلي</option><option value="rose">Rose — الوردي</option><option value="nebulaViolet">Nebula Violet — سديم بنفسجي</option><option value="midnightNebula">Midnight Nebula — سديم منتصف الليل</option><option value="dustyRose">Dusty Rose — وردي هادي</option></select></section><div style="display:flex;gap:8px;flex-wrap:wrap"><button id="weztyLoadAll">تحميل كل الإعدادات</button><button id="weztySaveAll">حفظ الإعدادات على Firebase</button></div><p id="weztyAllStatus" role="status"></p><p style="font-size:12px;color:#e7b8dc">تنبيه: حماية Firestore الفعلية تتطلب نشر القواعد المقترحة ومراجعة اختبارها في Firebase Console. إخفاء أدوات الإدارة وحده ليس حماية.</p><section class="admin-editor"><h3>💌 رسائل افتحي لما</h3><p>كل قسم في JSON: emoji وtitle وmessages (قائمة رسايل القسم، وبتظهر رسالة واحدة بس كل يوم بالتناوب). الصيغة القديمة body لسه شغالة.</p><textarea id="weztyOpenWhenEditor" dir="ltr" spellcheck="false" style="width:100%;min-height:220px;background:#100a1b;color:#fff;border:1px solid #bd8bdd66;border-radius:12px;padding:12px;font:13px/1.6 monospace"></textarea><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button id="weztyLoadOpenWhen" type="button">تحميل الرسائل الحالية</button><button id="weztySaveOpenWhen" type="button">حفظ على Firebase</button></div><p id="weztyOpenWhenStatus" role="status"></p></section><section class="admin-editor"><h3>💗 مفاجأة Do You Love Me</h3><p>كارت مفاجأة بيظهر لوزه أول ما تفتح التطبيق، وزرار NO بيهرب منها لحد ما تدوس YES 😂</p><p id="loveAdminStatus" role="status">جاري تحميل الحالة...</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button id="loveSendBtn" type="button">ابعت المفاجأة 💗</button><button id="lovePreviewBtn" type="button">معاينة 👀</button></div></section><button id="weztyLogout">تسجيل الخروج</button></div></div><div id="loveSurprise" role="dialog" aria-label="Do You Love Me?"><div class="love-hearts" id="loveHearts"></div><button id="lovePreviewClose" type="button" aria-label="إغلاق المعاينة">✕</button><div class="love-card"><div id="loveAskView"><div class="love-teddies">🧸 <span style="font-size:44px">💗</span></div><div class="love-teddies">🧸</div><div class="love-title">Do You Love Me?</div><div class="love-sub">I have a little question for you... 💗</div><div class="love-btns"><button id="loveYesBtn" type="button">YES</button><button id="loveNoBtn" type="button">NO 🥺</button></div></div><div id="loveYesView" style="display:none"><div class="love-big-heart">❤️</div><div class="love-knew">I KNEW IT!</div><div class="love-sub">I knew you loved me! 🥺</div><div class="love-forever">Love you forever 💗</div><div class="love-teddies" style="margin-top:14px">🧸 💞</div><div class="love-teddies">🧸</div><button id="loveCloseBtn" type="button">كمّلي يومك 💗</button></div></div></div><canvas id="galaxyCanvas"></canvas><section class="intro-screen" id="introScreen" aria-label="صفحة البداية"><div class="intro-card"><div class="intro-art"><div class="intro-orbit"></div><div class="intro-goose">🪿</div></div><h2>حدث خطأ ما</h2><p>مش تايهة ولا حاجة... رسالتك الحلوة ومفاجأة النهارده مستنيينكي هنا 💌</p><button class="intro-button" id="goHomeButton" type="button">Go to Home</button><span class="intro-note">A little message made just for you ✨</span></div></section><section class="page-section active" id="messagesPage"><main class="card"><div class="heart">💗</div><h1>وزتي، يا أجمل حاجة في دنيتي</h1><div class="sub">كل يوم رسالة مخصوصة ليكي يا وزة 💌</div><div class="goose-heart-scene" id="gooseHeartScene" data-state="none" role="img" aria-label="وزتين كل واحدة شايلة نص قلب، مستنيين تسجيل قراءة رسالة النهارده"><svg viewBox="0 0 320 96" aria-hidden="true" focusable="false"><g class="goose-side goose-me"><g class="goose-draw"><path d="M70 76 L67 89 M87 76 L89 89" stroke="#e89b4a" stroke-width="3" stroke-linecap="round" fill="none"/><path d="M61 90 h11 M83 90 h11" stroke="#e89b4a" stroke-width="3" stroke-linecap="round" fill="none"/><path d="M40 60 Q23 52 24 38 Q38 43 48 51 Q42 56 40 60Z" fill="#fff6ee" stroke="#e3cfc6" stroke-width="1.5"/><path d="M33 65 Q35 47 61 42 Q91 39 102 55 Q109 70 92 79 Q59 87 42 77 Q31 73 33 65Z" fill="#fff6ee" stroke="#e3cfc6" stroke-width="1.5"/><path d="M51 58 Q69 47 89 55 Q82 71 60 71 Q49 67 51 58Z" fill="#f0ddd3"/><path d="M95 55 Q113 45 111 27 Q110 17 119 13" stroke="#e3cfc6" stroke-width="13" stroke-linecap="round" fill="none"/><path d="M95 55 Q113 45 111 27 Q110 17 119 13" stroke="#fff6ee" stroke-width="10" stroke-linecap="round" fill="none"/><circle cx="122" cy="13" r="9.5" fill="#fff6ee" stroke="#e3cfc6" stroke-width="1.5"/><path d="M130 9 L144 14 L130 19 Q126 14 130 9Z" fill="#e89b4a"/><circle cx="124" cy="11" r="1.7" fill="#3e283e"/><ellipse cx="118" cy="17" rx="3.6" ry="2.2" fill="#e8a7bd" opacity=".75"/><g class="goose-bow-me"><path d="M116 4 L105 -3 L106 9Z"/><path d="M118 4 L128 -4 L129 8Z"/><circle cx="117" cy="4" r="3.2"/></g></g><path class="heart-half" d="M160 57 C141 43 129 33 129 22 C129 13 136 7.5 144 7.5 C151.5 7.5 157.5 12.5 160 19.5Z" stroke="rgba(255,246,238,.55)" stroke-width="1.2"/></g><g class="goose-side goose-her"><g transform="translate(320 0) scale(-1 1)"><g class="goose-draw"><path d="M70 76 L67 89 M87 76 L89 89" stroke="#e89b4a" stroke-width="3" stroke-linecap="round" fill="none"/><path d="M61 90 h11 M83 90 h11" stroke="#e89b4a" stroke-width="3" stroke-linecap="round" fill="none"/><path d="M40 60 Q23 52 24 38 Q38 43 48 51 Q42 56 40 60Z" fill="#fff6ee" stroke="#e3cfc6" stroke-width="1.5"/><path d="M33 65 Q35 47 61 42 Q91 39 102 55 Q109 70 92 79 Q59 87 42 77 Q31 73 33 65Z" fill="#fff6ee" stroke="#e3cfc6" stroke-width="1.5"/><path d="M51 58 Q69 47 89 55 Q82 71 60 71 Q49 67 51 58Z" fill="#f0ddd3"/><path d="M95 55 Q113 45 111 27 Q110 17 119 13" stroke="#e3cfc6" stroke-width="13" stroke-linecap="round" fill="none"/><path d="M95 55 Q113 45 111 27 Q110 17 119 13" stroke="#fff6ee" stroke-width="10" stroke-linecap="round" fill="none"/><circle cx="122" cy="13" r="9.5" fill="#fff6ee" stroke="#e3cfc6" stroke-width="1.5"/><path d="M130 9 L144 14 L130 19 Q126 14 130 9Z" fill="#e89b4a"/><circle cx="124" cy="11" r="1.7" fill="#3e283e"/><ellipse cx="118" cy="17" rx="3.6" ry="2.2" fill="#e8a7bd" opacity=".75"/><g class="goose-bow-her"><path d="M116 4 L105 -3 L106 9Z"/><path d="M118 4 L128 -4 L129 8Z"/><circle cx="117" cy="4" r="3.2"/></g></g><path class="heart-half" d="M160 57 C141 43 129 33 129 22 C129 13 136 7.5 144 7.5 C151.5 7.5 157.5 12.5 160 19.5Z" stroke="rgba(255,246,238,.55)" stroke-width="1.2"/></g></g></svg></div><div class="message" id="message">جاري تحميل رسالة النهارده...</div><div class="date" id="date"></div><div class="read-section"><p>خلصتي قراءة رسالة النهارده يا وزتي؟ 💗</p><button class="read-btn" id="herRead">أنا وزه ❤️ قريت الرسالة</button><button class="read-btn" id="myRead">أنا عبدالرحمن 💙 قريت الرسالة</button><div id="readStatus">جاري تحميل حالة القراءة...</div><div id="readScore" style="margin-top:12px"></div></div><div class="footer">ربنا يخليكي ليا ويحفظك من كل شر يا حبيبتي 🤍</div></main></section><section class="page-section" id="gamePage"><section class="game-section"><h2>🧩 اعرفيني أكتر</h2><div class="game-sub">سؤال ليكي وسؤال ليا... نشوف قد إيه عارفين بعض؟ ❤️</div><div class="game-sub" id="roleStatus">هويتك بتتحدد تلقائيًا من حساب تسجيل الدخول ❤️</div><div id="gameSetup"><div class="game-sub">اختاروا مستوى الأسئلة وابدأوا جولتكوا</div><div class="game-levels"><button class="level-btn selected" data-level="light">🌸 خفيف</button><button class="level-btn" data-level="feelings">❤️ مشاعر</button><button class="level-btn" data-level="deep">🧠 عميق</button></div><button class="game-action" id="startGame">ابدأوا اللعب 🎀</button></div><div id="gamePlay" class="game-panel game-hidden"><div class="game-turn" id="gameTurn"></div><div class="game-question" id="gameQuestion"></div><textarea class="game-answer" id="gameAnswer" placeholder="اكتب إجابتك هنا..."></textarea><button class="game-action" id="saveAnswer">احفظ الإجابة وكمل</button><div class="game-progress" id="gameProgress"></div><div class="game-summary" id="gameLiveAnswers"></div></div><div id="gameDone" class="game-panel game-hidden"><h3 style="color:#ff9cdd">خلصتوا الجولة! 🎉</h3><div class="game-summary" id="gameSummary"></div><button class="game-action" id="newGame">العبوا جولة جديدة</button></div></section></section><section class="page-section" id="studyPage"><main class="study-page"><h2>📚 سباق المذاكرة</h2><div class="game-sub">الفاينل — مين يخلص الأول؟ 💪</div><div id="studyRaceCard" class="game-panel"></div><div id="studyLoserCard" class="game-panel" style="margin-top:12px"></div><div id="studySectionsView" style="margin-top:12px"><div class="game-sub" style="text-align:right;font-weight:800">📖 الأقسام</div><div id="studySectionsList" class="study-grid"></div></div><div id="studyLecturesView" class="game-hidden" style="margin-top:12px"><button id="studyBackBtn" class="game-action" type="button" style="margin-bottom:10px">‹ رجوع للأقسام</button><h3 id="studySectionTitle" style="margin:4px 0 2px"></h3><div id="studySectionSub" class="game-sub" style="text-align:right"></div><div id="studyLecturesList" class="study-grid" style="margin-top:10px"></div></div></main></section><section class="page-section" id="memoriesPage"><main class="memories-page"><h2 class="memories-title">♡ Our Memories ♡</h2><p class="memories-subtitle">Two confessions... One beautiful story. ❤️</p><article class="memory-counter" aria-live="off"><h3 class="memory-label"><span class="memory-icon">♥</span>The Day You First Said "I Love You"</h3><p class="memory-date">June 23, 2026 · 2:14 PM</p><div class="memory-days" id="memoryYouDays">0 <span>Days</span></div><div class="memory-units"><div class="memory-unit"><b id="memoryYouHours">00</b>Hours</div><div class="memory-unit"><b id="memoryYouMinutes">00</b>Minutes</div><div class="memory-unit"><b id="memoryYouSeconds">00</b>Seconds</div></div></article><article class="memory-counter" aria-live="off"><h3 class="memory-label"><span class="memory-icon">✉</span>The Day I First Said "I Love You"</h3><p class="memory-date">May 19, 2026 · 1:14 AM</p><div class="memory-days" id="memoryIDays">0 <span>Days</span></div><div class="memory-units"><div class="memory-unit"><b id="memoryIHours">00</b>Hours</div><div class="memory-unit"><b id="memoryIMinutes">00</b>Minutes</div><div class="memory-unit"><b id="memoryISeconds">00</b>Seconds</div></div></article><p class="memory-footer"><span class="memory-sparkle">✦</span> Every second since then has been a beautiful memory. ❤️</p></main></section>
 <section class="page-section" id="gamesPage">
  <main class="game-center-page">
   <div id="gameCenterHome">
@@ -1093,7 +1164,7 @@ function renderReadScore(total,streak){
  const next=milestones.find(m=>m>total)||total+100;
  el.innerHTML=`🏆 سكور القراءة<br><b style="font-size:26px">${total}</b> يوم قرينا مع بعض 💗<br>🔥 السلسلة: ${streak} يوم ورا بعض<br>فاضل ${next-total} يوم وتوصلوا لـ ${next} يوم 🎉`;
 }
-async function refreshReadStatus(){const status=document.getElementById("readStatus"),herButton=document.getElementById("herRead"),myButton=document.getElementById("myRead"),dateKey=getDateKey();try{const[herDoc,myDoc]=await Promise.race([Promise.all([getDoc(doc(db,"message_reads",`${dateKey}_her`)),getDoc(doc(db,"message_reads",`${dateKey}_me`))]),new Promise((_,reject)=>setTimeout(()=>reject(new Error("WEZTY read status timed out")),8000))]);const herRead=herDoc.exists()&&herDoc.data().read===true,myRead=myDoc.exists()&&myDoc.data().read===true;herButton.textContent=herRead?"❤️ وزتي سجّلت قراءة رسالة النهارده ✅":"أنا وزتي ❤️ قريت الرسالة";myButton.textContent=myRead?"💙 عبدالرحمن سجّل قراءة رسالة النهارده ✅":"أنا عبدالرحمن 💙 قريت الرسالة";herButton.disabled=herRead;myButton.disabled=myRead;status.textContent="حالة قراءة رسالة النهارده 💌\nوزتي: "+(herRead?"❤️ قريتها وسجّلت القراءة":"لسه مسجلتش القراءة")+"\nعبدالرحمن: "+(myRead?"💙 قرأها وسجّل القراءة":"لسه مسجلش القراءة");if(herRead&&myRead)await updateReadScore(dateKey);try{const scoreDoc=await getDoc(doc(db,"read_scores","current"));const sd=scoreDoc.exists()?scoreDoc.data():{};renderReadScore(typeof sd.total==="number"?sd.total:0,typeof sd.streak==="number"?sd.streak:0)}catch(scoreError){console.error("WEZTY read score:",scoreError)}}catch(error){console.error(error);status.textContent="مش قادر أجيب حالة القراءة دلوقتي. جرّب تحدّث الصفحة."}}
+async function refreshReadStatus(){const status=document.getElementById("readStatus"),herButton=document.getElementById("herRead"),myButton=document.getElementById("myRead"),dateKey=getDateKey();try{const[herDoc,myDoc]=await Promise.race([Promise.all([getDoc(doc(db,"message_reads",`${dateKey}_her`)),getDoc(doc(db,"message_reads",`${dateKey}_me`))]),new Promise((_,reject)=>setTimeout(()=>reject(new Error("WEZTY read status timed out")),8000))]);const herRead=herDoc.exists()&&herDoc.data().read===true,myRead=myDoc.exists()&&myDoc.data().read===true;herButton.textContent=herRead?"❤️ وزتي سجّلت قراءة رسالة النهارده ✅":"أنا وزتي ❤️ قريت الرسالة";myButton.textContent=myRead?"💙 عبدالرحمن سجّل قراءة رسالة النهارده ✅":"أنا عبدالرحمن 💙 قريت الرسالة";herButton.disabled=herRead;myButton.disabled=myRead;status.textContent="حالة قراءة رسالة النهارده 💌\nوزتي: "+(herRead?"❤️ قريتها وسجّلت القراءة":"لسه مسجلتش القراءة")+"\nعبدالرحمن: "+(myRead?"💙 قرأها وسجّل القراءة":"لسه مسجلش القراءة");const gooseScene=document.getElementById("gooseHeartScene");if(gooseScene){gooseScene.dataset.state=(herRead&&myRead)?"both":herRead?"her":myRead?"me":"none";gooseScene.setAttribute("aria-label",(herRead&&myRead)?"الوزتين قرّبوا وكمّلوا القلب، انتوا الاتنين سجلتوا قراءة رسالة النهارده":herRead?"وزه سجلت قراءة رسالة النهارده ولسه عبدالرحمن":myRead?"عبدالرحمن سجل قراءة رسالة النهارده ولسه وزه":"وزتين كل واحدة شايلة نص قلب، مستنيين تسجيل قراءة رسالة النهارده");}if(herRead&&myRead)await updateReadScore(dateKey);try{const scoreDoc=await getDoc(doc(db,"read_scores","current"));const sd=scoreDoc.exists()?scoreDoc.data():{};renderReadScore(typeof sd.total==="number"?sd.total:0,typeof sd.streak==="number"?sd.streak:0)}catch(scoreError){console.error("WEZTY read score:",scoreError)}}catch(error){console.error(error);status.textContent="مش قادر أجيب حالة القراءة دلوقتي. جرّب تحدّث الصفحة."}}
 async function markAsRead(person,buttonId){const button=document.getElementById(buttonId);if(button.disabled)return;const originalText=button.textContent;button.disabled=true;button.textContent="جاري التسجيل... ❤️";try{const current=getDailyIndex(),dateKey=getDateKey();await setDoc(doc(db,"message_reads",`${dateKey}_${person}`),{person,messageNumber:current+1,read:true,dateKey,updatedAt:serverTimestamp()});button.classList.remove("pop");void button.offsetWidth;button.classList.add("pop");await refreshReadStatus()}catch(error){console.error(error);button.textContent=originalText;button.disabled=false;alert("التسجيل ما تمش. اتأكد من الإنترنت وإعدادات Firebase.")}}
 document.getElementById("herRead").addEventListener("click",()=>markAsRead("her","herRead"));document.getElementById("myRead").addEventListener("click",()=>markAsRead("me","myRead"));
 
@@ -1127,6 +1198,9 @@ window.__weztyLoginReady=true;
 try{const lb=document.querySelector("#weztyLoginForm button[type='submit']");if(lb){lb.disabled=false;lb.textContent="تسجيل الدخول";}const ae=document.getElementById("weztyAuthError");if(ae)ae.textContent="";}catch(e){}
 
 let unsubscribePrivateChat=null;
+/* Chat slide-in: ids already rendered once never re-animate; the first
+   history snapshot only baselines them, later arrivals animate. */
+const weztyChatSeenIds=new Set();let weztyChatHistoryLoaded=false;
 const PRIVATE_CHAT_ALLOWED=[WEZTY_ADMIN_UID,WEZTY_VIEWER_UID];
 const privateChatMessages=document.getElementById("privateChatMessages");
 const privateChatStatus=document.getElementById("privateChatStatus");
@@ -1138,11 +1212,20 @@ function formatPrivateChatTime(value){
 function renderPrivateChat(snapshot){
  const items=snapshot.docs;
  if(!items.length){privateChatMessages.innerHTML='<div class="private-chat-empty">لسه مفيش رسائل بينكم... ابدأوا الكلام 💗</div>';return;}
+ /* Only messages arriving after the first history render slide in, and at
+    most the last few if several land at once (e.g. reconnect catch-up). */
+ const freshIds=items.filter(item=>!weztyChatSeenIds.has(item.id)).map(item=>item.id);
+ const animateIds=weztyChatHistoryLoaded?freshIds.slice(-6):[];
+ const animateDelay={};animateIds.forEach((id,i)=>{animateDelay[id]=i*70});
+ items.forEach(item=>weztyChatSeenIds.add(item.id));
+ weztyChatHistoryLoaded=true;
  privateChatMessages.innerHTML=items.map(item=>{
   const data=item.data(),mine=data.senderUid===auth.currentUser?.uid;
   const sender=mine?(currentWeztyRole==="admin"?"عبدالرحمن":"وزتي"):(currentWeztyRole==="admin"?"وزتي":"عبدالرحمن");
   const canDelete=currentWeztyRole==="admin";
-  return `<article class="private-chat-bubble ${mine?"mine":"theirs"}"><div class="private-chat-meta">${sender} • ${formatPrivateChatTime(data.createdAt)}${canDelete?` <button class="private-chat-delete" type="button" data-id="${item.id}" title="مسح الرسالة">✕</button>`:""}</div><div class="private-chat-text">${gameEscape(data.text)}</div></article>`;
+  const enterClass=animateDelay[item.id]!==undefined?" wezty-msg-enter":"";
+  const enterStyle=enterClass?` style="animation-delay:${animateDelay[item.id]}ms"`:"";
+  return `<article class="private-chat-bubble ${mine?"mine":"theirs"}${enterClass}"${enterStyle}><div class="private-chat-meta">${sender} • ${formatPrivateChatTime(data.createdAt)}${canDelete?` <button class="private-chat-delete" type="button" data-id="${item.id}" title="مسح الرسالة">✕</button>`:""}</div><div class="private-chat-text">${gameEscape(data.text)}</div></article>`;
  }).join("");
  privateChatMessages.scrollTop=privateChatMessages.scrollHeight;
 }
@@ -2565,8 +2648,8 @@ function renderList(){
   return fa-fb||a-b;
  });
  listEl.innerHTML=order.map(function(i){
-  var s=songs[i],playing=(currentSection===tab&&currentIndex===i),fav=favs.indexOf(s.src)>-1;
-  return '<div class="music-row'+(playing?" playing":"")+'">'
+  var s=songs[i],playing=(currentSection===tab&&currentIndex===i),playingNow=playing&&!isPaused(),fav=favs.indexOf(s.src)>-1;
+  return '<div class="music-row'+(playing?" playing":"")+(playingNow?" is-playing-now":"")+'" data-music-section="'+tab+'" data-music-row-index="'+i+'">'
    +'<button class="music-row-main" type="button" data-music-index="'+i+'">'
    +'<span class="music-art">🎵</span>'
    +'<span class="music-meta"><strong dir="auto">'+esc(s.title)+'</strong>'+(s.artist?'<small dir="auto">'+esc(s.artist)+'</small>':'')+'</span>'
@@ -2584,6 +2667,15 @@ function renderList(){
 function updateDock(){
  var song=currentSection&&WEZTY_SONGS[currentSection]?WEZTY_SONGS[currentSection][currentIndex]:null;
  var dot=$("musicDot");
+ /* Halo follows real play/pause (incl. native notification controls, which
+    reach here via applyNativeState) without re-rendering the whole list. */
+ document.querySelectorAll(".music-row.is-playing-now").forEach(function(row){
+  if(!song||isPaused()||row.dataset.musicSection!==currentSection||Number(row.dataset.musicRowIndex)!==currentIndex)row.classList.remove("is-playing-now");
+ });
+ if(song&&!isPaused()){
+  var haloRow=document.querySelector('.music-row[data-music-section="'+currentSection+'"][data-music-row-index="'+currentIndex+'"]');
+  if(haloRow&&!haloRow.classList.contains("is-playing-now"))haloRow.classList.add("is-playing-now");
+ }
  if(!song){dock.classList.remove("show");if(dot)dot.classList.remove("show","playing");return}
  if(dot){dot.classList.add("show");dot.classList.toggle("playing",!isPaused());$("musicDotIcon").innerHTML=isPaused()?MUSIC_ICONS.play:MUSIC_ICONS.pause}
  dock.classList.add("show");
@@ -2951,6 +3043,54 @@ if(useNative){
 }
 setupMediaSession();
 renderList();
+})();
+</script>
+<script>
+/* WEZTY time-of-day background tint: soft dusty colours interpolated by Cairo
+   hour, refreshed every minute (and when the app returns to the foreground).
+   The overlay sits above the themed background and below all content, so the
+   selected theme (all 5) stays in charge; this only warms/cools the backdrop. */
+(function(){
+ var overlay=document.getElementById("weztyTimeOverlay");
+ if(!overlay)return;
+ /* [Cairo hour, top rgba, bottom rgba] keyframes: night, dawn, morning,
+    afternoon, dusk, night. Alphas stay low for eye comfort. */
+ var stops=[
+  [0,  [70,58,110,.20],  [38,30,72,.26]],
+  [5,  [70,58,110,.20],  [38,30,72,.26]],
+  [7.5,[226,164,160,.20],[120,84,110,.16]],
+  [10, [232,183,165,.17],[150,110,128,.12]],
+  [14, [216,170,180,.13],[128,96,128,.12]],
+  [17.5,[222,152,140,.19],[104,70,102,.20]],
+  [20, [86,64,118,.21],  [44,34,78,.25]],
+  [24, [70,58,110,.20],  [38,30,72,.26]]
+ ];
+ function cairoHour(){
+  try{
+   var parts=new Intl.DateTimeFormat("en-GB",{timeZone:"Africa/Cairo",hour:"numeric",minute:"numeric",hour12:false}).formatToParts(new Date());
+   var h=0,m=0;
+   parts.forEach(function(p){if(p.type==="hour")h=Number(p.value)%24;if(p.type==="minute")m=Number(p.value)});
+   return h+m/60;
+  }catch(e){var d=new Date();return d.getHours()+d.getMinutes()/60}
+ }
+ function mix(a,b,t){
+  return "rgba("+a.map(function(v,i){
+   var x=v+(b[i]-v)*t;
+   return i<3?Math.round(x):x.toFixed(3);
+  }).join(",")+")";
+ }
+ function apply(){
+  var hour=cairoHour(),i=0;
+  while(i<stops.length-2&&hour>stops[i+1][0])i++;
+  var a=stops[i],b=stops[i+1];
+  var t=b[0]>a[0]?Math.min(1,Math.max(0,(hour-a[0])/(b[0]-a[0]))):0;
+  overlay.style.setProperty("--wezty-time-top",mix(a[1],b[1],t));
+  overlay.style.setProperty("--wezty-time-bottom",mix(a[2],b[2],t));
+  overlay.dataset.cairoHour=hour.toFixed(2);
+ }
+ apply();
+ setInterval(apply,60000);
+ document.addEventListener("visibilitychange",function(){if(!document.hidden)apply()});
 })();
 </script>
 </body></html>
