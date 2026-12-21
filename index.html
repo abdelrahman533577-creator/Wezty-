@@ -261,8 +261,11 @@ body.heart-escape-locked #message,body.heart-escape-locked #messagesPage .read-s
 #weztyAuthSplash{overflow:visible}
 .wezty-splash-scene{width:100%;height:60vh}
 .wezty-splash-ring,.wezty-splash-heart{display:none}
-.wezty-splash-goose{font-size:96px;animation:weztyGooseZoom 1.6s ease-in forwards}
-@keyframes weztyGooseZoom{0%{transform:scale(.6);opacity:0}25%{opacity:1}100%{transform:scale(14);opacity:.15}}
+.wezty-splash-goose{font-size:96px;animation:weztyGooseZoom 3.4s cubic-bezier(.22,.61,.36,1) forwards}
+#weztyAuthGate{transition:background-color .9s ease,opacity .9s ease}
+#weztyAuthGate.wezty-revealing{background:#fff!important;opacity:0;pointer-events:none}
+#weztyAuthGate.wezty-revealing .wezty-splash-goose{opacity:0;transition:opacity .7s ease}
+@keyframes weztyGooseZoom{0%{transform:scale(.55);opacity:0}18%{opacity:1}55%{transform:scale(2.2);opacity:1}82%{transform:scale(6);opacity:.85}100%{transform:scale(14);opacity:.25}}
 @media(prefers-reduced-motion:reduce){.wezty-splash-goose{animation:none}}
 #weztyAdminBar{position:fixed;top:12px;left:12px;z-index:1000;display:none}
 /* مفاجأة Do You Love Me */
@@ -2617,6 +2620,15 @@ document.querySelectorAll(".nav-btn").forEach(function(btn){
 renderPhotos(false);
 
 let weztyAuthResolved=false;
+const weztySplashStartedAt=Date.now();
+let weztyRevealed=false;
+async function revealWeztyApp(){
+ if(weztyRevealed)return;weztyRevealed=true;
+ const wait=Math.max(0,3000-(Date.now()-weztySplashStartedAt));
+ if(wait)await new Promise(r=>setTimeout(r,wait));
+ authGate.classList.add("wezty-revealing");
+ setTimeout(()=>{authGate.style.display="none";authGate.classList.remove("wezty-revealing")},950);
+}
 const weztyAuthFailSafe=setTimeout(()=>{if(!weztyAuthResolved){authGate.classList.add("wezty-show-login");authError.textContent="الاتصال بطيء شوية. لو كنت مسجل دخولك قبل كده اقفل التطبيق وافتحه تاني، أو سجّل دخولك من هنا.";}},12000);
 onAuthStateChanged(auth,async user=>{
  weztyAuthResolved=true;clearTimeout(weztyAuthFailSafe);
@@ -2627,7 +2639,7 @@ onAuthStateChanged(auth,async user=>{
  if(!user){currentWeztyRole=null;window.weztyCurrentRole=null;try{localStorage.removeItem("weztySignedIn")}catch(e){}authGate.classList.add("wezty-show-login");authGate.style.display="flex";document.getElementById("weztyAdminBar").style.display="none";return}
  if(user.uid!==WEZTY_ADMIN_UID&&user.uid!==WEZTY_VIEWER_UID){await signOut(auth);authError.textContent="هذا الحساب غير مصرح له باستخدام WEZTY.";return}
  currentWeztyRole=user.uid===WEZTY_ADMIN_UID?"admin":"viewer";window.weztyCurrentRole=currentWeztyRole;
- try{localStorage.setItem("weztySignedIn","1")}catch(e){}authGate.classList.remove("wezty-show-login");authGate.style.display="none";
+ try{localStorage.setItem("weztySignedIn","1")}catch(e){}authGate.classList.remove("wezty-show-login");authGate.style.display="flex";
  authError.textContent="";
  setupWeztyPush(user);clearWeztyDeliveredNotifications();recordViewerAppOpen(user);listenToAdminActivity();
  const applyRemoteContent=saved=>{
@@ -2640,10 +2652,10 @@ onAuthStateChanged(auth,async user=>{
  render();try{const contentSnap=await Promise.race([getDoc(doc(db,"wezty_admin","content")),new Promise((_,reject)=>setTimeout(()=>reject(new Error("WEZTY content load timed out")),8000))]);if(contentSnap.exists())applyRemoteContent(contentSnap.data())}catch(loadErr){console.warn("WEZTY remote content unavailable; using bundled content",loadErr)}
  // Keep both devices synchronized while the app is open.
  unsubscribeWeztyContent=onSnapshot(doc(db,"wezty_admin","content"),snap=>{if(snap.exists())applyRemoteContent(snap.data())},error=>console.warn("WEZTY live settings listener:",error));
- authGate.style.display="none";render();listenToPrivateChat();listenToStudyRace();listenToLoveSurprise();listenToMissHearts();listenToHeartCatch();listenToWishStar();listenToPhotos();
+ render();listenToPrivateChat();listenToStudyRace();listenToLoveSurprise();listenToMissHearts();listenToHeartCatch();listenToWishStar();listenToPhotos();
  document.getElementById("weztyAdminBar").style.display=currentWeztyRole==="admin"?"block":"none";
  document.getElementById("weztyAdminWelcome").textContent=currentWeztyRole==="admin"?"مرحبًا Abdelrahman — Admin":"";
- try{await refreshReadStatus();listenToSharedGame();setRole(currentWeztyRole==="admin"?"me":"her")}catch(error){console.error("WEZTY data initialization:",error);document.getElementById("readStatus").textContent="تعذر الاتصال بقاعدة البيانات. راجع إعدادات Firebase."}
+ try{await refreshReadStatus();listenToSharedGame();setRole(currentWeztyRole==="admin"?"me":"her")}catch(error){console.error("WEZTY data initialization:",error);document.getElementById("readStatus").textContent="تعذر الاتصال بقاعدة البيانات. راجع إعدادات Firebase."}finally{await revealWeztyApp()}
  }catch(authInitError){
   console.error("WEZTY AUTH INITIALIZATION ERROR:",authInitError);
   authError.textContent="تم تسجيل الدخول لكن حدث خطأ أثناء فتح التطبيق: "+(authInitError.code||authInitError.message||"خطأ غير معروف");
