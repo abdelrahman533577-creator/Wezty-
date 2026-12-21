@@ -727,6 +727,11 @@ button:focus,button:active,a:focus,a:active,.nav-btn:focus,.nav-btn:active,#wezt
 .photos-card-main{display:block;width:100%;padding:0;border:0;background:none;cursor:pointer;font-family:inherit;color:#fff6ee;text-align:center}
 .photos-card-main img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover}
 .photos-card-meta{display:block;padding:7px 8px;font-size:11.5px;color:#f0d3df;background:rgba(62,40,62,.6);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.photos-pin{position:absolute;top:7px;inset-inline-start:7px;z-index:2;width:30px;height:30px;border-radius:50%;border:1px solid rgba(255,246,238,.45);background:rgba(50,28,48,.72);color:#fff6ee;font-size:14px;cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:center;padding:0}
+.photos-pin.pinned{background:linear-gradient(135deg,#d88aa5,#c0698c);box-shadow:0 6px 18px rgba(192,105,140,.55)}
+.photos-pinned-badge{position:absolute;top:7px;inset-inline-start:7px;z-index:2;border-radius:999px;background:linear-gradient(135deg,#d88aa5,#c0698c);color:#fff6ee;font:800 11px inherit;font-family:inherit;padding:5px 9px}
+#photosLightboxPin{margin-top:10px;border:1px solid rgba(255,246,238,.45);border-radius:999px;padding:9px 20px;background:rgba(80,48,74,.8);color:#fff6ee;font:800 14px inherit;font-family:inherit;cursor:pointer}
+#photosLightboxPin.pinned{background:linear-gradient(135deg,#d88aa5,#c0698c);box-shadow:0 8px 22px rgba(192,105,140,.55)}
 .photos-del{position:absolute;top:7px;inset-inline-end:7px;z-index:2;width:30px;height:30px;border-radius:50%;border:1px solid rgba(255,246,238,.45);background:rgba(50,28,48,.72);color:#fff6ee;font-size:13px;cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:center;padding:0}
 .photos-empty{grid-column:1/-1;text-align:center;padding:40px 20px;border:1px dashed var(--wezty-border,rgba(227,183,198,.45));border-radius:22px;color:var(--wezty-muted,#e3c8d4);line-height:2}
 .photos-empty .big{font-size:44px;display:block;margin-bottom:6px}
@@ -877,6 +882,7 @@ button:focus,button:active,a:focus,a:active,.nav-btn:focus,.nav-btn:active,#wezt
   <textarea id="photosCaptionInput" maxlength="500" placeholder="اكتب كلامك على الصورة دي..."></textarea>
   <button class="photos-save-btn" id="photosCaptionSave" type="button">احفظ كلام الصورة 💌</button>
  </div>
+ <button id="photosLightboxPin" type="button" style="display:none">📌 ثبّت دي الصورة الرئيسية</button>
  <button id="photosLightboxDelete" type="button" style="display:none">امسح الصورة 🗑️</button>
 </div>
 <section class="page-section" id="comingPage"><main class="private-chat"><div class="coming-badge">💌 Private messages</div><h2 class="coming-title">Messages</h2><p class="coming-subtitle">أي رسالة تبعتها هتظهر عند الطرف التاني مباشرة ❤️</p><div id="privateChatStatus" class="chat-status">جاري الاتصال...</div><div id="weztyPushStatus" class="chat-status">الإشعارات: جاري التحقق...</div><button id="weztyPushRetry" class="game-action" type="button" style="margin:4px 0 8px;padding:6px 10px;font-size:12px">إعادة تسجيل الإشعارات 🔔</button><div id="privateChatMessages" class="private-chat-messages" aria-live="polite"></div><form id="privateChatForm" class="private-chat-form"><textarea id="privateChatInput" maxlength="2000" rows="2" placeholder="اكتب رسالتك هنا..." required></textarea><button id="privateChatSend" class="game-action" type="submit">إرسال 💌</button></form></main></section><div id="musicDock" aria-label="مشغل الأغاني">
@@ -2149,7 +2155,7 @@ document.getElementById("privateChatForm").addEventListener("submit",async event
    the typed text lives in wezty_photos_text/main (admin writes, both
    read). Rules deployed for both collections. All fail-safe: errors
    show an Arabic status and never touch login/navigation. */
-let photosState=[],photosTextState="",photosUnsub=null,photosTextUnsub=null;
+let photosState=[],photosTextState="",photosPinnedId=null,photosPinBusy=false,photosUnsub=null,photosTextUnsub=null;
 let photosPageOpen=false,photosTypingTimer=null,photosLastTypedText=null,photosLightboxId=null,photosAdding=false,photosCaptionTimer=null,photosLikeBusy=false;
 const PHOTOS_DATAURL_RE=/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/;
 function photosSetStatus(t){const el=document.getElementById("photosStatus");if(el)el.textContent=t||"";}
@@ -2169,12 +2175,15 @@ function renderPhotos(animate){
   grid.innerHTML='<div class="photos-empty"><span class="big">🖼️</span>المعرض فاضي لسه...<br>دوسوا «ضيفوا صورة جديدة» وابدأوا الذكريات 💗</div>';
   return;
  }
- const first=photosState[0];
- hero.innerHTML='<button type="button" class="photos-hero" data-photo-open="'+owEscape(first.id)+'" aria-label="أحدث صورة"><img src="'+first.dataUrl+'" alt="أحدث صورة من ذكرياتكم 💗"><span class="photos-hero-meta">أحدث ذكرى 📸 — ضافها '+owEscape(photosWho(first))+(photosWhen(first)?" • "+owEscape(photosWhen(first)):"")+'</span></button>';
+ const pinned=photosPinnedId?photosState.find(function(x){return x.id===photosPinnedId;}):null;
+ const first=pinned||photosState[0];
+ hero.innerHTML='<button type="button" class="photos-hero" data-photo-open="'+owEscape(first.id)+'" aria-label="'+(pinned?"الصورة الرئيسية المثبتة":"أحدث صورة")+'"><img src="'+first.dataUrl+'" alt="صورة من ذكرياتكم 💗"><span class="photos-hero-meta">'+(pinned?"📌 صورتنا الرئيسية 💗 — ضافها ":"أحدث ذكرى 📸 — ضافها ")+owEscape(photosWho(first))+(photosWhen(first)?" • "+owEscape(photosWhen(first)):"")+'</span></button>';
  grid.innerHTML=photosState.map(function(ph,i){
   const del=photosCanDelete(ph)?'<button type="button" class="photos-del" data-photo-del="'+owEscape(ph.id)+'" aria-label="امسح الصورة">✕</button>':"";
+  const isPinned=ph.id===photosPinnedId;
+  const pin=currentWeztyRole==="admin"?'<button type="button" class="photos-pin'+(isPinned?" pinned":"")+'" data-photo-pin="'+owEscape(ph.id)+'" aria-label="'+(isPinned?"الصورة الرئيسية المثبتة":"ثبت الصورة الرئيسية")+'">📌</button>':(isPinned?'<span class="photos-pinned-badge">📌 الرئيسية</span>':"");
   const like='<button type="button" class="photos-like'+(photosILiked(ph)?" liked":"")+'" data-photo-like="'+owEscape(ph.id)+'" aria-label="حب الصورة">'+photosLikeLabel(ph)+'</button>';
-  return '<div class="photos-card" style="--d:'+(animate?Math.min(i*0.07,0.7):0)+'s"><button type="button" class="photos-card-main" data-photo-open="'+owEscape(ph.id)+'"><img src="'+ph.dataUrl+'" alt="صورة من ذكرياتكم 💗" loading="lazy"><span class="photos-card-meta">'+owEscape(photosWho(ph))+(photosWhen(ph)?" • "+owEscape(photosWhen(ph)):"")+'</span></button>'+like+del+'</div>';
+  return '<div class="photos-card" style="--d:'+(animate?Math.min(i*0.07,0.7):0)+'s"><button type="button" class="photos-card-main" data-photo-open="'+owEscape(ph.id)+'"><img src="'+ph.dataUrl+'" alt="صورة من ذكرياتكم 💗" loading="lazy"><span class="photos-card-meta">'+owEscape(photosWho(ph))+(photosWhen(ph)?" • "+owEscape(photosWhen(ph)):"")+'</span></button>'+pin+like+del+'</div>';
  }).join("");
 }
 function photosStopTyping(){if(photosTypingTimer){clearInterval(photosTypingTimer);photosTypingTimer=null;}}
@@ -2251,6 +2260,29 @@ async function photosCompress(file){
   if(objectUrl)try{URL.revokeObjectURL(objectUrl);}catch(e){}
  }
 }
+async function photosTogglePin(id){
+ if(currentWeztyRole!=="admin"||!auth.currentUser||photosPinBusy)return;
+ const next=photosPinnedId===id?null:id;
+ photosPinBusy=true;
+ try{
+  await setDoc(doc(db,"wezty_photos_text","main"),{text:String(photosTextState||""),pinnedPhotoId:next,pinnedUpdatedAtMs:Date.now(),updatedBy:auth.currentUser.uid,updatedAt:serverTimestamp()},{merge:true});
+  photosPinnedId=next;
+  renderPhotos(false);
+  syncPhotosLightboxPin();
+  photosSetStatus(next?"اتثبتت دي الصورة الرئيسية 📌 هتفضل أول صورة على طول مهما ضفتوا صور جديدة 💗":"اتشال التثبيت، والصورة الرئيسية هتبقى أحدث صورة 📸");
+ }catch(err){
+  console.error("WEZTY photos pin:",err);
+  photosSetStatus("التثبيت ما اتحفظش، راجع الاتصال وحاول تاني 💗");
+ }finally{photosPinBusy=false;}
+}
+function syncPhotosLightboxPin(){
+ const btn=document.getElementById("photosLightboxPin");if(!btn)return;
+ const show=currentWeztyRole==="admin"&&!!photosLightboxId;
+ btn.style.display=show?"block":"none";
+ const isPinned=!!photosLightboxId&&photosLightboxId===photosPinnedId;
+ btn.classList.toggle("pinned",isPinned);
+ btn.textContent=isPinned?"📌 دي الصورة الرئيسية — دوس لإلغاء التثبيت":"📌 ثبّت دي الصورة الرئيسية";
+}
 async function photosDelete(id){
  const ph=photosState.find(function(x){return x.id===id;});
  if(!ph||!photosCanDelete(ph))return;
@@ -2323,6 +2355,7 @@ function openPhotosLightbox(id){
  document.getElementById("photosLightboxMeta").textContent="ضافها "+photosWho(ph)+(photosWhen(ph)?" • "+photosWhen(ph):"")+" 📸";
  document.getElementById("photosLightboxDelete").style.display=photosCanDelete(ph)?"block":"none";
  syncPhotosLightboxLike(ph);
+ syncPhotosLightboxPin();
  const editBox=document.getElementById("photosCaptionEdit");
  if(editBox)editBox.style.display=currentWeztyRole==="admin"?"block":"none";
  const capInput=document.getElementById("photosCaptionInput");
@@ -2354,6 +2387,9 @@ function listenToPhotos(){
   });
   photosTextUnsub=onSnapshot(doc(db,"wezty_photos_text","main"),function(snap){
    photosTextState=snap.exists()&&typeof snap.data().text==="string"?snap.data().text:"";
+   photosPinnedId=snap.exists()&&typeof snap.data().pinnedPhotoId==="string"&&snap.data().pinnedPhotoId?snap.data().pinnedPhotoId:null;
+   renderPhotos(false);
+   syncPhotosLightboxPin();
    const input=document.getElementById("photosTextInput");
    if(input&&document.activeElement!==input)input.value=photosTextState;
    if(photosPageOpen&&String(photosTextState||"").trim()!==photosLastTypedText)startPhotosTyping();
@@ -2376,6 +2412,8 @@ function stopPhotosListeners(){
 document.getElementById("photosPage").addEventListener("click",function(event){
  const del=event.target.closest("[data-photo-del]");
  if(del){photosDelete(del.dataset.photoDel);return;}
+ const pin=event.target.closest("[data-photo-pin]");
+ if(pin){photosTogglePin(pin.dataset.photoPin);return;}
  const like=event.target.closest("[data-photo-like]");
  if(like){photosToggleLike(like.dataset.photoLike,like);return;}
  const open=event.target.closest("[data-photo-open]");
@@ -2387,6 +2425,9 @@ document.getElementById("photosLightbox").addEventListener("click",function(even
 });
 document.getElementById("photosLightboxDelete").addEventListener("click",function(){
  if(photosLightboxId)photosDelete(photosLightboxId);
+});
+document.getElementById("photosLightboxPin").addEventListener("click",function(){
+ if(photosLightboxId)photosTogglePin(photosLightboxId);
 });
 document.getElementById("photosLightboxLike").addEventListener("click",function(){
  if(photosLightboxId)photosToggleLike(photosLightboxId,this);

@@ -224,7 +224,12 @@ service cloud.firestore {
       allow read: if isAllowedUser();
       allow create, update: if isAdmin()
         && request.resource.data.text is string
-        && request.resource.data.text.size() <= 1000;
+        && request.resource.data.text.size() <= 1000
+        && (!('pinnedPhotoId' in request.resource.data)
+            || request.resource.data.pinnedPhotoId == null
+            || (request.resource.data.pinnedPhotoId is string
+                && request.resource.data.pinnedPhotoId.size() > 0
+                && request.resource.data.pinnedPhotoId.size() <= 128));
       allow delete: if false;
     }
   }
