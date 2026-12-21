@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="modulepreload" href="https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js"><link rel="modulepreload" href="https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js"><link rel="modulepreload" href="https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js"><title>WEZTY — عالمكم الخاص ❤️</title><style>
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="preconnect" href="https://www.gstatic.com" crossorigin><link rel="dns-prefetch" href="https://firestore.googleapis.com"><link rel="modulepreload" href="https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js"><link rel="modulepreload" href="https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js"><link rel="modulepreload" href="https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js"><title>WEZTY — عالمكم الخاص ❤️</title><style>
 *{box-sizing:border-box}
 body{margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:22px;padding:24px 16px 112px;font-family:Arial,sans-serif;background:radial-gradient(ellipse at 20% 15%,#29113f 0,transparent 42%),radial-gradient(ellipse at 85% 80%,#25103b 0,transparent 45%),linear-gradient(145deg,#05030b,#0b0715 55%,#10091b);color:#f8eaff;overflow-x:hidden}
 #galaxyCanvas{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
@@ -751,7 +751,7 @@ button:focus,button:active,a:focus,a:active,.nav-btn:focus,.nav-btn:active,#wezt
 #photosLightboxDelete{margin-top:10px;border:1px solid rgba(255,246,238,.4);border-radius:999px;padding:9px 20px;background:rgba(120,52,78,.75);color:#fff6ee;font:700 13.5px inherit;font-family:inherit;cursor:pointer}
 @media (prefers-reduced-motion:reduce){.photos-hero,.photos-hero img,.photos-card,.photos-heart,.photos-cursor{animation:none!important}}
 </style>
-</head><body>
+<style>/* perf: no visual change */.page-section:not(.active) *{animation-play-state:paused!important}body.wezty-hidden *{animation-play-state:paused!important}.photos-card,.music-row{content-visibility:auto;contain-intrinsic-size:auto 120px}.private-chat-bubble{content-visibility:auto;contain-intrinsic-size:auto 60px}img{decoding:async}</style></head><body>
 <div id="weztyTimeOverlay" aria-hidden="true"></div>
 <div id="numberWinCelebration" class="number-win-celebration" aria-hidden="true">
   <div class="win-confetti" aria-hidden="true"></div>
@@ -2219,7 +2219,7 @@ function renderPhotos(animate){
   const pin=currentWeztyRole==="admin"?'<button type="button" class="photos-pin'+(isPinned?" pinned":"")+'" data-photo-pin="'+owEscape(ph.id)+'" aria-label="'+(isPinned?"الصورة الرئيسية المثبتة":"ثبت الصورة الرئيسية")+'">📌</button>':(isPinned?'<span class="photos-pinned-badge">📌 الرئيسية</span>':"");
   const like='<button type="button" class="photos-like'+(photosILiked(ph)?" liked":"")+'" data-photo-like="'+owEscape(ph.id)+'" aria-label="حب الصورة">'+photosLikeLabel(ph)+'</button>';
   const vbadge=photosIsVideo(ph)?'<span class="photos-video-badge">▶ '+photosDurationLabel(ph.videoDuration)+'</span>':"";
-  return '<div class="photos-card" style="--d:'+(animate?Math.min(i*0.07,0.7):0)+'s"><button type="button" class="photos-card-main" data-photo-open="'+owEscape(ph.id)+'"><img src="'+ph.dataUrl+'" alt="ذكرى من ذكرياتكم 💗" loading="lazy"><span class="photos-card-meta">'+owEscape(photosWho(ph))+(photosWhen(ph)?" • "+owEscape(photosWhen(ph)):"")+'</span></button>'+vbadge+pin+like+del+'</div>';
+  return '<div class="photos-card" style="--d:'+(animate?Math.min(i*0.07,0.7):0)+'s"><button type="button" class="photos-card-main" data-photo-open="'+owEscape(ph.id)+'"><img src="'+ph.dataUrl+'" alt="ذكرى من ذكرياتكم 💗" loading="lazy" decoding="async"><span class="photos-card-meta">'+owEscape(photosWho(ph))+(photosWhen(ph)?" • "+owEscape(photosWhen(ph)):"")+'</span></button>'+vbadge+pin+like+del+'</div>';
  }).join("");
 }
 function photosHeartsBurst(originEl){
@@ -3006,7 +3006,7 @@ gc("numberNewRound").addEventListener("click",async()=>{
  catch(e){alert("تعذر بدء جولة جديدة.")}
 });
 </script><script>
-(()=>{const c=document.getElementById("galaxyCanvas"),x=c.getContext("2d");let w,h,s=[],raf;function resize(){w=innerWidth;h=innerHeight;c.width=w*devicePixelRatio;c.height=h*devicePixelRatio;c.style.width=w+"px";c.style.height=h+"px";x.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);s=Array.from({length:Math.min(90,Math.floor(w/6))},()=>({x:Math.random()*w,y:Math.random()*h,r:Math.random()*1.6+.3,v:Math.random()*.2+.03,p:Math.random()*6.28,col:Math.random()>.5?"255,130,215":"181,145,255"}))}function draw(){x.clearRect(0,0,w,h);let t=Date.now()*.001;s.forEach(a=>{let g=.35+.65*(Math.sin(t*1.5+a.p)+1)/2;x.beginPath();x.arc(a.x,a.y,a.r,0,6.28);x.fillStyle=`rgba(${a.col},${g})`;x.shadowBlur=7;x.shadowColor=`rgba(${a.col},.7)`;x.fill();x.shadowBlur=0;a.y+=a.v;a.x+=Math.sin(t+a.p)*.06;if(a.y>h+3){a.y=-3;a.x=Math.random()*w}});raf=requestAnimationFrame(draw)}resize();draw();addEventListener("resize",resize);document.addEventListener("visibilitychange",()=>{if(document.hidden)cancelAnimationFrame(raf);else draw()})})();
+(()=>{const c=document.getElementById("galaxyCanvas"),x=c.getContext("2d");let w,h,s=[],raf;function resize(){w=innerWidth;h=innerHeight;var dpr=Math.min(devicePixelRatio||1,1.5);c.width=w*dpr;c.height=h*dpr;c.style.width=w+"px";c.style.height=h+"px";x.setTransform(dpr,0,0,dpr,0,0);s=Array.from({length:Math.min(90,Math.floor(w/6))},()=>({x:Math.random()*w,y:Math.random()*h,r:Math.random()*1.6+.3,v:Math.random()*.2+.03,p:Math.random()*6.28,col:Math.random()>.5?"255,130,215":"181,145,255"}))}function draw(){x.clearRect(0,0,w,h);let t=Date.now()*.001;s.forEach(a=>{let g=.35+.65*(Math.sin(t*1.5+a.p)+1)/2;x.beginPath();x.arc(a.x,a.y,a.r,0,6.28);x.fillStyle=`rgba(${a.col},${g})`;x.shadowBlur=7;x.shadowColor=`rgba(${a.col},.7)`;x.fill();x.shadowBlur=0;a.y+=a.v;a.x+=Math.sin(t+a.p)*.06;if(a.y>h+3){a.y=-3;a.x=Math.random()*w}});raf=requestAnimationFrame(draw)}resize();draw();addEventListener("resize",resize);document.addEventListener("visibilitychange",()=>{if(document.hidden)cancelAnimationFrame(raf);else draw()})})();
 </script><script>
 function cairoDateKey(){const parts=new Intl.DateTimeFormat("en-CA",{timeZone:"Africa/Cairo",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());const p={};parts.forEach(x=>p[x.type]=x.value);return p.year+"-"+p.month+"-"+p.day}
 </script><script>
@@ -3072,7 +3072,7 @@ function cairoDateKey(){const parts=new Intl.DateTimeFormat("en-CA",{timeZone:"A
    put(item.prefix+"Hours",hours);put(item.prefix+"Minutes",minutes);put(item.prefix+"Seconds",seconds);
   });
  }
- updateMemoryCounters();setInterval(updateMemoryCounters,1000);
+ updateMemoryCounters();setInterval(function(){if(!document.hidden)updateMemoryCounters()},1000);document.addEventListener("visibilitychange",function(){document.body.classList.toggle("wezty-hidden",document.hidden);if(!document.hidden)updateMemoryCounters()});
 })();
 </script>
 <script>
@@ -3462,7 +3462,7 @@ function armEarlyTimer(){
  if(ms<0)ms=0;
  earlyTimer=setTimeout(function(){earlyTimer=null;checkEarlyAdvance()},Math.min(ms,2147483647));
 }
-setInterval(checkEarlyAdvance,250);
+setInterval(function(){if(!document.hidden)checkEarlyAdvance()},250);
 document.addEventListener("visibilitychange",function(){
  if(document.visibilityState!=="visible"||!pendingRetry)return;
  var r=pendingRetry;pendingRetry=null;
