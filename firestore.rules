@@ -181,8 +181,42 @@ service cloud.firestore {
         && request.resource.data.dataUrl.size() <= 400000
         && request.resource.data.createdAtMs is int
         && request.resource.data.createdAt == request.time;
-      allow update: if false;
+      // تحديثات محدودة: كابشن لكل صورة للإدارة فقط، وقلب لكل حساب
+      // على حقله هو بس (heartAdmin / heartViewer).
+      allow update: if isAllowedUser() && (
+        (isAdmin()
+          && request.resource.data.diff(resource.data).affectedKeys()
+               .hasOnly(['caption', 'captionUpdatedAtMs'])
+          && request.resource.data.caption is string
+          && request.resource.data.caption.size() <= 500
+          && request.resource.data.captionUpdatedAtMs is int)
+        || (isAdmin()
+          && request.resource.data.diff(resource.data).affectedKeys()
+               .hasOnly(['heartAdmin', 'heartAdminAtMs'])
+          && request.resource.data.heartAdmin is bool
+          && request.resource.data.heartAdminAtMs is int)
+        || (!isAdmin()
+          && request.resource.data.diff(resource.data).affectedKeys()
+               .hasOnly(['heartViewer', 'heartViewerAtMs'])
+          && request.resource.data.heartViewer is bool
+          && request.resource.data.heartViewerAtMs is int)
+      );
       allow delete: if isAdmin();
+    }
+
+    // Photos — أحداث قلب وزه على صورة (لإشعار الأدمن عبر Apps Script).
+    match /wezty_photo_heart_events/{eventId} {
+      allow read: if isAllowedUser();
+      allow create: if isAllowedUser() && !isAdmin()
+        && request.resource.data.keys().hasOnly(['photoId', 'uid', 'role', 'createdAtMs', 'createdAt'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.role == 'viewer'
+        && request.resource.data.photoId is string
+        && request.resource.data.photoId.size() > 0
+        && request.resource.data.photoId.size() <= 128
+        && request.resource.data.createdAtMs is int
+        && request.resource.data.createdAt == request.time;
+      allow update, delete: if false;
     }
 
     // Photos — الكلام اللي بيتكتب حرف حرف: الإدارة تكتب، والحسابان يقرآن.

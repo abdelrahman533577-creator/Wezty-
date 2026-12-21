@@ -27,6 +27,10 @@
  *       للأدمن لما وزه تفتح رسالة، فيه القسم ووقت الفتح
  *     - نجمة الأمنية (shared_pets/wish_star) — إشعار للطرف التاني
  *       لما واحد يعلّق أمنية على نجمة، من غير نص الأمنية
+ *     - قلب وزه على صورة (wezty_photo_heart_events) — إشعار للأدمن
+ *       بالوقت لما وزه تحب صورة في قسم الصور
+ *     - دخول وزه الأبلكيشن (shared_pets/app_opens) — إشعار للأدمن
+ *       بالوقت كل ما وزه تفتح الأبلكيشن أو ترجعله
  *  4. منع التكرار يتم عبر PropertiesService (Script Properties):
  *     آخر رسالة شات شوهدت، وآخر hash للرسائل اليومية، وآخر حالة للعبة.
  *
@@ -779,6 +783,105 @@ function checkWishStar() {
 /* ------------------------------------------------------------------ */
 
 /** تُستدعى كل دقيقة من الـ Trigger. كل فحص معزول عن الآخر. */
+
+/** قائمة مستندات مجموعة صغيرة عبر Firestore REST (أحداث فقط، بدون صور). */
+function listDocuments(collectionPath, pageSize) {
+  var url = FIRESTORE_BASE + '/' + collectionPath + '?pageSize=' + (pageSize || 100);
+  var res = googleFetch(url, 'get');
+  if (res.code !== 200) {
+    Logger.log('Firestore LIST ' + collectionPath + ' failed: ' + res.code);
+    return null;
+  }
+  var body = parseJson(res.body);
+  var docs = (body && Array.isArray(body.documents)) ? body.documents : [];
+  return docs.map(function (d) {
+    var out = fsFields(d.fields || {});
+    var parts = String(d.name || '').split('/');
+    out.id = parts[parts.length - 1];
+    return out;
+  });
+}
+
+function cairoTimeText(ms) {
+  var when = new Date(Number(ms || 0));
+  if (isNaN(when.getTime()) || Number(ms || 0) <= 0) return '';
+  var hour24 = Number(Utilities.formatDate(when, 'Africa/Cairo', 'H'));
+  var t = Utilities.formatDate(when, 'Africa/Cairo', 'h:mm') + ' ' + (hour24 < 12 ? 'صباحًا' : 'مساءً');
+  if (cairoDateString(when) !== cairoDateString(new Date())) {
+    t += ' يوم ' + Utilities.formatDate(when, 'Africa/Cairo', 'd/M/yyyy');
+  }
+  return t;
+}
+
+/** قلب وزه على صورة: إشعار للأدمن بالوقت، dedupe بمعرّف الحدث. */
+function checkPhotoHearts() {
+  var events = listDocuments('wezty_photo_heart_events', 100);
+  if (!events) return;
+  events = events.filter(function (ev) { return ev && ev.id && ev.uid === VIEWER_UID; });
+  var storedRaw = getProp('photo_hearts_notified_ids', '');
+  if (!storedRaw) {
+    setProp('photo_hearts_notified_ids', JSON.stringify(events.map(function (ev) { return String(ev.id); }).slice(-200)));
+    Logger.log('Photo hearts: first run, baselined ' + events.length + ' event(s) without notification.');
+    return;
+  }
+  var notified = [];
+  try { notified = JSON.parse(storedRaw); } catch (e) { notified = []; }
+  if (!Array.isArray(notified)) notified = [];
+  var fresh = events.filter(function (ev) { return notified.indexOf(String(ev.id)) === -1; });
+  if (!fresh.length) return;
+  fresh.sort(function (a, b) { return Number(a.createdAtMs || 0) - Number(b.createdAtMs || 0); });
+  var token = getToken(ADMIN_UID);
+  if (!token) return; // نعيد المحاولة الدقيقة الجاية من غير ما نعلّمها كمُبلَّغة.
+  var changed = false;
+  fresh.forEach(function (ev) {
+    var timeText = cairoTimeText(ev.createdAtMs);
+    var body = 'وزه حبّت صورة في ذكرياتكم' + (timeText ? ' الساعة ' + timeText : '') + ' ❤️📸';
+    if (sendFcm(token, 'قلب على صورة ❤️', body, { type: 'photo_heart' })) {
+      notified.push(String(ev.id)); changed = true;
+    }
+  });
+  if (changed) setProp('photo_hearts_notified_ids', JSON.stringify(notified.slice(-200)));
+}
+
+/** دخول وزه الأبلكيشن: إشعار للأدمن بالوقت، dedupe بوقت آخر دخول مُبلَّغ. */
+function checkAppOpens() {
+  var doc = getDocument('shared_pets/app_opens');
+  if (!doc) return;
+  var events = Array.isArray(doc.events) ? doc.events : [];
+  var opens = events.filter(function (ev) {
+    return ev && Number(ev.openedAtMs || 0) > 0;
+  }).sort(function (a, b) { return Number(a.openedAtMs) - Number(b.openedAtMs); });
+  var lastMs = opens.length ? Number(opens[opens.length - 1].openedAtMs)
+    : Number(doc.lastOpenedAtMs || 0);
+  var storedRaw = getProp('app_opens_notified_last_ms', '');
+  if (!storedRaw) {
+    // أول تشغيل: ثبّت آخر دخول موجود بدون إشعار.
+    setProp('app_opens_notified_last_ms', String(lastMs || 0));
+    Logger.log('App opens: first run, baselined lastOpenedAtMs=' + lastMs + ' without notification.');
+    return;
+  }
+  var notifiedMs = Number(storedRaw) || 0;
+  var fresh = opens.filter(function (ev) { return Number(ev.openedAtMs) > notifiedMs; });
+  if (!fresh.length) {
+    if (lastMs > notifiedMs && !opens.length) {
+      // احتياط: مفيش events لكن lastOpenedAtMs اتقدم.
+      fresh = [{ openedAtMs: lastMs }];
+    } else return;
+  }
+  var token = getToken(ADMIN_UID);
+  if (!token) return; // نعيد المحاولة الدقيقة الجاية.
+  var maxNotified = notifiedMs;
+  fresh.forEach(function (ev) {
+    var ms = Number(ev.openedAtMs);
+    var timeText = cairoTimeText(ms);
+    var body = 'وزه فتحت الأبلكيشن' + (timeText ? ' الساعة ' + timeText : '') + ' 👀💗';
+    if (sendFcm(token, 'وزه دخلت WEZTY 👀', body, { type: 'app_open' })) {
+      if (ms > maxNotified) maxNotified = ms;
+    }
+  });
+  if (maxNotified > notifiedMs) setProp('app_opens_notified_last_ms', String(maxNotified));
+}
+
 function checkWeztyNotifications() {
   try { checkPrivateMessages(); } catch (e) { Logger.log('checkPrivateMessages error: ' + e); }
   try { checkDailyMessage(); } catch (e) { Logger.log('checkDailyMessage error: ' + e); }
@@ -789,6 +892,8 @@ function checkWeztyNotifications() {
   try { checkMissYouHearts(); } catch (e) { Logger.log('checkMissYouHearts error: ' + e); }
   try { checkOpenWhenOpens(); } catch (e) { Logger.log('checkOpenWhenOpens error: ' + e); }
   try { checkWishStar(); } catch (e) { Logger.log('checkWishStar error: ' + e); }
+  try { checkPhotoHearts(); } catch (e) { Logger.log('checkPhotoHearts error: ' + e); }
+  try { checkAppOpens(); } catch (e) { Logger.log('checkAppOpens error: ' + e); }
 }
 
 /** إرسال إشعار تجريبي إلى Viewer. شغّلها يدوياً من محرر Apps Script. */
@@ -825,7 +930,7 @@ function createMinuteTrigger() {
 
 /** مسح حالة منع التكرار (للاختبار فقط). بعدها ستُعامل الرسائل الحالية كقديمة ولن يُرسل عنها. */
 function resetWeztyState() {
-  ['wezty_last_private_created_at', 'wezty_notified_private_ids', 'wezty_daily_hash', 'wezty_daily_date', 'wezty_daily_index', 'wezty_daily_notified_admin', 'wezty_daily_notified_viewer', 'wezty_game_state', 'wezty_read_notified', 'study_race_seen', 'study_race_section_seen', 'study_race_leader', 'study_race_won_uid', 'love_surprise_notified', 'miss_hearts_notified_admin', 'miss_hearts_notified_viewer', 'open_when_notified_ids', 'wish_star_notified_ids']
+  ['wezty_last_private_created_at', 'wezty_notified_private_ids', 'wezty_daily_hash', 'wezty_daily_date', 'wezty_daily_index', 'wezty_daily_notified_admin', 'wezty_daily_notified_viewer', 'wezty_game_state', 'wezty_read_notified', 'study_race_seen', 'study_race_section_seen', 'study_race_leader', 'study_race_won_uid', 'love_surprise_notified', 'miss_hearts_notified_admin', 'miss_hearts_notified_viewer', 'open_when_notified_ids', 'wish_star_notified_ids', 'photo_hearts_notified_ids', 'app_opens_notified_last_ms']
     .forEach(function (k) { props().deleteProperty(k); });
   Logger.log('WEZTY dedupe state cleared.');
 }

@@ -736,6 +736,15 @@ button:focus,button:active,a:focus,a:active,.nav-btn:focus,.nav-btn:active,#wezt
 #photosLightboxImg{max-width:94vw;max-height:74vh;border-radius:20px;box-shadow:0 24px 60px rgba(0,0,0,.55),0 0 34px rgba(216,138,165,.35);object-fit:contain}
 .photos-lightbox-meta{margin-top:14px;color:#f0d3df;font-size:13.5px;text-align:center;line-height:1.9}
 #photosLightboxClose{position:absolute;top:calc(max(env(safe-area-inset-top),38px) + 6px);inset-inline-end:14px;width:42px;height:42px;border-radius:50%;border:1px solid rgba(255,246,238,.45);background:rgba(80,48,74,.8);color:#fff6ee;font-size:17px;cursor:pointer;font-family:inherit;padding:0}
+.photos-like{position:absolute;bottom:38px;inset-inline-start:7px;z-index:2;border:1px solid rgba(255,246,238,.45);border-radius:999px;background:rgba(50,28,48,.72);color:#fff6ee;font:800 13px inherit;font-family:inherit;padding:5px 10px;cursor:pointer;display:flex;align-items:center;gap:4px}
+.photos-like.liked{background:linear-gradient(135deg,#d88aa5,#c0698c);box-shadow:0 6px 18px rgba(192,105,140,.5)}
+.photos-caption{margin-top:12px;max-width:92vw;min-height:30px;color:#fff6ee;font-size:16.5px;line-height:2;text-align:center;white-space:pre-wrap;word-break:break-word}
+.photos-caption.placeholder{color:#e3c8d4;font-size:14px}
+#photosCaptionEdit{display:none;width:min(92vw,520px);margin-top:10px;text-align:right}
+#photosCaptionEdit label{display:block;font-size:12.5px;color:#e3c8d4;margin-bottom:6px}
+#photosCaptionInput{width:100%;box-sizing:border-box;min-height:64px;border:1px solid rgba(227,183,198,.45);border-radius:14px;background:rgba(40,24,44,.65);color:#fff6ee;padding:10px 12px;font:inherit;font-size:15px;line-height:1.9;resize:vertical}
+#photosLightboxLike{margin-top:12px;border:1px solid rgba(255,246,238,.45);border-radius:999px;padding:9px 22px;background:rgba(80,48,74,.8);color:#fff6ee;font:800 15px inherit;font-family:inherit;cursor:pointer}
+#photosLightboxLike.liked{background:linear-gradient(135deg,#d88aa5,#c0698c);box-shadow:0 8px 22px rgba(192,105,140,.55)}
 #photosLightboxDelete{margin-top:10px;border:1px solid rgba(255,246,238,.4);border-radius:999px;padding:9px 20px;background:rgba(120,52,78,.75);color:#fff6ee;font:700 13.5px inherit;font-family:inherit;cursor:pointer}
 @media (prefers-reduced-motion:reduce){.photos-hero,.photos-hero img,.photos-card,.photos-heart,.photos-cursor{animation:none!important}}
 </style>
@@ -859,6 +868,13 @@ button:focus,button:active,a:focus,a:active,.nav-btn:focus,.nav-btn:active,#wezt
  <button id="photosLightboxClose" type="button" aria-label="اقفل الصورة">✕</button>
  <img id="photosLightboxImg" alt="صورة من ذكرياتكم 💗">
  <div class="photos-lightbox-meta" id="photosLightboxMeta"></div>
+ <div class="photos-caption" id="photosLightboxCaption"></div>
+ <button id="photosLightboxLike" type="button" aria-label="حب الصورة">🤍 0</button>
+ <div id="photosCaptionEdit">
+  <label for="photosCaptionInput">كلامك على الصورة دي 💗 هيظهر لوزه بيتكتب حرف حرف</label>
+  <textarea id="photosCaptionInput" maxlength="500" placeholder="اكتب كلامك على الصورة دي..."></textarea>
+  <button class="photos-save-btn" id="photosCaptionSave" type="button">احفظ كلام الصورة 💌</button>
+ </div>
  <button id="photosLightboxDelete" type="button" style="display:none">امسح الصورة 🗑️</button>
 </div>
 <section class="page-section" id="comingPage"><main class="private-chat"><div class="coming-badge">💌 Private messages</div><h2 class="coming-title">Messages</h2><p class="coming-subtitle">أي رسالة تبعتها هتظهر عند الطرف التاني مباشرة ❤️</p><div id="privateChatStatus" class="chat-status">جاري الاتصال...</div><div id="weztyPushStatus" class="chat-status">الإشعارات: جاري التحقق...</div><button id="weztyPushRetry" class="game-action" type="button" style="margin:4px 0 8px;padding:6px 10px;font-size:12px">إعادة تسجيل الإشعارات 🔔</button><div id="privateChatMessages" class="private-chat-messages" aria-live="polite"></div><form id="privateChatForm" class="private-chat-form"><textarea id="privateChatInput" maxlength="2000" rows="2" placeholder="اكتب رسالتك هنا..." required></textarea><button id="privateChatSend" class="game-action" type="submit">إرسال 💌</button></form></main></section><div id="musicDock" aria-label="مشغل الأغاني">
@@ -2132,12 +2148,15 @@ document.getElementById("privateChatForm").addEventListener("submit",async event
    read). Rules deployed for both collections. All fail-safe: errors
    show an Arabic status and never touch login/navigation. */
 let photosState=[],photosTextState="",photosUnsub=null,photosTextUnsub=null;
-let photosPageOpen=false,photosTypingTimer=null,photosLastTypedText=null,photosLightboxId=null,photosAdding=false;
+let photosPageOpen=false,photosTypingTimer=null,photosLastTypedText=null,photosLightboxId=null,photosAdding=false,photosCaptionTimer=null,photosLikeBusy=false;
 const PHOTOS_DATAURL_RE=/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/;
 function photosSetStatus(t){const el=document.getElementById("photosStatus");if(el)el.textContent=t||"";}
 function photosWho(ph){return ph&&ph.role==="admin"?"عبدالرحمن 💙":"وزه 💗";}
 function photosWhen(ph){const ms=Number(ph&&ph.createdAtMs||0);if(!ms)return "";try{return new Date(ms).toLocaleDateString("ar-EG",{day:"numeric",month:"long",year:"numeric"});}catch(e){return "";}}
 function photosCanDelete(ph){return !!(ph&&auth.currentUser&&currentWeztyRole==="admin");}
+function photosHeartCount(ph){return (ph&&ph.heartAdmin?1:0)+(ph&&ph.heartViewer?1:0);}
+function photosILiked(ph){return !!(ph&&((currentWeztyRole==="admin"&&ph.heartAdmin)||(currentWeztyRole==="viewer"&&ph.heartViewer)));}
+function photosLikeLabel(ph){return (photosILiked(ph)?"❤️ ":"🤍 ")+photosHeartCount(ph);}
 function renderPhotos(animate){
  const hero=document.getElementById("photosHero"),grid=document.getElementById("photosGrid");
  if(!hero||!grid)return;
@@ -2152,7 +2171,8 @@ function renderPhotos(animate){
  hero.innerHTML='<button type="button" class="photos-hero" data-photo-open="'+owEscape(first.id)+'" aria-label="أحدث صورة"><img src="'+first.dataUrl+'" alt="أحدث صورة من ذكرياتكم 💗"><span class="photos-hero-meta">أحدث ذكرى 📸 — ضافها '+owEscape(photosWho(first))+(photosWhen(first)?" • "+owEscape(photosWhen(first)):"")+'</span></button>';
  grid.innerHTML=photosState.map(function(ph,i){
   const del=photosCanDelete(ph)?'<button type="button" class="photos-del" data-photo-del="'+owEscape(ph.id)+'" aria-label="امسح الصورة">✕</button>':"";
-  return '<div class="photos-card" style="--d:'+(animate?Math.min(i*0.07,0.7):0)+'s"><button type="button" class="photos-card-main" data-photo-open="'+owEscape(ph.id)+'"><img src="'+ph.dataUrl+'" alt="صورة من ذكرياتكم 💗" loading="lazy"><span class="photos-card-meta">'+owEscape(photosWho(ph))+(photosWhen(ph)?" • "+owEscape(photosWhen(ph)):"")+'</span></button>'+del+'</div>';
+  const like='<button type="button" class="photos-like'+(photosILiked(ph)?" liked":"")+'" data-photo-like="'+owEscape(ph.id)+'" aria-label="حب الصورة">'+photosLikeLabel(ph)+'</button>';
+  return '<div class="photos-card" style="--d:'+(animate?Math.min(i*0.07,0.7):0)+'s"><button type="button" class="photos-card-main" data-photo-open="'+owEscape(ph.id)+'"><img src="'+ph.dataUrl+'" alt="صورة من ذكرياتكم 💗" loading="lazy"><span class="photos-card-meta">'+owEscape(photosWho(ph))+(photosWhen(ph)?" • "+owEscape(photosWhen(ph)):"")+'</span></button>'+like+del+'</div>';
  }).join("");
 }
 function photosStopTyping(){if(photosTypingTimer){clearInterval(photosTypingTimer);photosTypingTimer=null;}}
@@ -2178,9 +2198,9 @@ function startPhotosTyping(){
   else photosStopTyping();
  },stepMs);
 }
-function photosHeartsBurst(){
+function photosHeartsBurst(originEl){
  try{
-  const btn=document.getElementById("photosAddBtn");
+  const btn=originEl||document.getElementById("photosAddBtn");
   const r=btn?btn.getBoundingClientRect():{left:innerWidth/2,top:innerHeight/2,width:0,height:0};
   const cx=r.left+r.width/2,cy=r.top+r.height/2;
   const hearts=["💗","💖","🩷","💕","❤️","✨"];
@@ -2242,6 +2262,56 @@ async function photosDelete(id){
   photosSetStatus("الصورة ما اتمسحتش، راجع الاتصال وحاول تاني 💗");
  }
 }
+function photosStopCaptionTyping(){if(photosCaptionTimer){clearInterval(photosCaptionTimer);photosCaptionTimer=null;}}
+function startPhotosCaptionTyping(ph){
+ const el=document.getElementById("photosLightboxCaption");if(!el)return;
+ photosStopCaptionTyping();
+ const text=String((ph&&ph.caption)||"").trim();
+ if(!text){
+  el.classList.add("placeholder");
+  el.textContent=currentWeztyRole==="admin"?"اكتب كلامك على الصورة دي تحت، وهيتكتب قدام وزه حرف حرف 💗":"";
+  el.style.display=currentWeztyRole==="admin"?"block":"none";
+  return;
+ }
+ el.style.display="block";el.classList.remove("placeholder");
+ const chars=Array.from(text);let i=0;
+ el.textContent="";
+ const cursor=document.createElement("span");cursor.className="photos-cursor";el.appendChild(cursor);
+ const stepMs=Math.max(18,Math.min(55,Math.round(9000/Math.max(chars.length,1))));
+ photosCaptionTimer=setInterval(function(){
+  i++;el.textContent=chars.slice(0,i).join("");
+  if(i<chars.length)el.appendChild(cursor);else photosStopCaptionTyping();
+ },stepMs);
+}
+async function photosToggleLike(id,originEl){
+ const ph=photosState.find(function(x){return x.id===id;});
+ if(!ph||!auth.currentUser||!currentWeztyRole||photosLikeBusy)return;
+ const field=currentWeztyRole==="admin"?"heartAdmin":"heartViewer";
+ const atField=currentWeztyRole==="admin"?"heartAdminAtMs":"heartViewerAtMs";
+ const next=!ph[field];
+ photosLikeBusy=true;
+ try{
+  const upd={};upd[field]=next;upd[atField]=Date.now();
+  await updateDoc(doc(db,"wezty_photos",id),upd);
+  ph[field]=next;ph[atField]=upd[atField];
+  renderPhotos(false);
+  if(photosLightboxId===id)syncPhotosLightboxLike(ph);
+  if(next){
+   photosHeartsBurst(originEl);
+   if(currentWeztyRole==="viewer"){
+    try{await addDoc(collection(db,"wezty_photo_heart_events"),{photoId:id,uid:auth.currentUser.uid,role:"viewer",createdAtMs:Date.now(),createdAt:serverTimestamp()});}catch(e){console.warn("WEZTY photo heart event:",e);}
+   }
+  }
+ }catch(err){
+  console.error("WEZTY photos like:",err);
+  photosSetStatus("القلب ما اتسجلش، راجع الاتصال وحاول تاني 💗");
+ }finally{photosLikeBusy=false;}
+}
+function syncPhotosLightboxLike(ph){
+ const btn=document.getElementById("photosLightboxLike");if(!btn)return;
+ btn.textContent=photosLikeLabel(ph);
+ btn.classList.toggle("liked",photosILiked(ph));
+}
 function openPhotosLightbox(id){
  const ph=photosState.find(function(x){return x.id===id;});
  const box=document.getElementById("photosLightbox");
@@ -2250,12 +2320,19 @@ function openPhotosLightbox(id){
  document.getElementById("photosLightboxImg").src=ph.dataUrl;
  document.getElementById("photosLightboxMeta").textContent="ضافها "+photosWho(ph)+(photosWhen(ph)?" • "+photosWhen(ph):"")+" 📸";
  document.getElementById("photosLightboxDelete").style.display=photosCanDelete(ph)?"block":"none";
+ syncPhotosLightboxLike(ph);
+ const editBox=document.getElementById("photosCaptionEdit");
+ if(editBox)editBox.style.display=currentWeztyRole==="admin"?"block":"none";
+ const capInput=document.getElementById("photosCaptionInput");
+ if(capInput)capInput.value=String(ph.caption||"");
  box.style.display="flex";
+ startPhotosCaptionTyping(ph);
 }
 function closePhotosLightbox(){
  const box=document.getElementById("photosLightbox");
  if(box)box.style.display="none";
  photosLightboxId=null;
+ photosStopCaptionTyping();
 }
 function listenToPhotos(){
  stopPhotosListeners();
@@ -2265,6 +2342,10 @@ function listenToPhotos(){
     .filter(function(ph){return typeof ph.dataUrl==="string"&&PHOTOS_DATAURL_RE.test(ph.dataUrl);})
     .sort(function(a,b){return Number(b.createdAtMs||0)-Number(a.createdAtMs||0);});
    renderPhotos(false);
+   if(photosLightboxId){
+    const cur=photosState.find(function(x){return x.id===photosLightboxId;});
+    if(cur)syncPhotosLightboxLike(cur);
+   }
   },function(error){
    console.error("WEZTY photos listener:",error);
    photosSetStatus("تعذر تحميل الصور دلوقتي، راجع الاتصال وحاول تاني 💗");
@@ -2293,6 +2374,8 @@ function stopPhotosListeners(){
 document.getElementById("photosPage").addEventListener("click",function(event){
  const del=event.target.closest("[data-photo-del]");
  if(del){photosDelete(del.dataset.photoDel);return;}
+ const like=event.target.closest("[data-photo-like]");
+ if(like){photosToggleLike(like.dataset.photoLike,like);return;}
  const open=event.target.closest("[data-photo-open]");
  if(open)openPhotosLightbox(open.dataset.photoOpen);
 });
@@ -2302,6 +2385,24 @@ document.getElementById("photosLightbox").addEventListener("click",function(even
 });
 document.getElementById("photosLightboxDelete").addEventListener("click",function(){
  if(photosLightboxId)photosDelete(photosLightboxId);
+});
+document.getElementById("photosLightboxLike").addEventListener("click",function(){
+ if(photosLightboxId)photosToggleLike(photosLightboxId,this);
+});
+document.getElementById("photosCaptionSave").addEventListener("click",async function(){
+ if(currentWeztyRole!=="admin"||!auth.currentUser||!photosLightboxId)return;
+ const input=document.getElementById("photosCaptionInput"),btn=this;
+ const text=(input.value||"").trim().slice(0,500);
+ btn.disabled=true;btn.textContent="جاري الحفظ... 💌";
+ try{
+  await updateDoc(doc(db,"wezty_photos",photosLightboxId),{caption:text,captionUpdatedAtMs:Date.now()});
+  const ph=photosState.find(function(x){return x.id===photosLightboxId;});
+  if(ph){ph.caption=text;startPhotosCaptionTyping(ph);}
+  photosSetStatus("اتحفظ كلام الصورة، وهيتكتب قدام وزه حرف حرف 💗");
+ }catch(err){
+  console.error("WEZTY photos caption save:",err);
+  photosSetStatus("كلام الصورة ما اتحفظش، راجع الاتصال وحاول تاني 💗");
+ }finally{btn.disabled=false;btn.textContent="احفظ كلام الصورة 💌";}
 });
 document.getElementById("photosAddBtn").addEventListener("click",function(){
  if(!auth.currentUser||!currentWeztyRole){photosSetStatus("سجّل دخولك الأول عشان تضيف صورة 📸");return;}
