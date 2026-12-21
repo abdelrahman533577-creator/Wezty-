@@ -2137,7 +2137,7 @@ const PHOTOS_DATAURL_RE=/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/;
 function photosSetStatus(t){const el=document.getElementById("photosStatus");if(el)el.textContent=t||"";}
 function photosWho(ph){return ph&&ph.role==="admin"?"عبدالرحمن 💙":"وزه 💗";}
 function photosWhen(ph){const ms=Number(ph&&ph.createdAtMs||0);if(!ms)return "";try{return new Date(ms).toLocaleDateString("ar-EG",{day:"numeric",month:"long",year:"numeric"});}catch(e){return "";}}
-function photosCanDelete(ph){return !!(ph&&auth.currentUser&&(currentWeztyRole==="admin"||ph.addedBy===auth.currentUser.uid));}
+function photosCanDelete(ph){return !!(ph&&auth.currentUser&&currentWeztyRole==="admin");}
 function renderPhotos(animate){
  const hero=document.getElementById("photosHero"),grid=document.getElementById("photosGrid");
  if(!hero||!grid)return;
