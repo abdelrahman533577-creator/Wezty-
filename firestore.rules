@@ -166,5 +166,33 @@ service cloud.firestore {
         && request.resource.data.status.size() <= 64;
       allow delete: if false;
     }
+
+    // Photos — ذكرياتنا بالصور: مستند لكل صورة (JPEG مضغوطة base64).
+    // الحسابان يقرآن ويضيفان، وكل واحد يمسح صوره، والإدارة تمسح أي صورة.
+    match /wezty_photos/{photoId} {
+      allow read: if isAllowedUser();
+      allow create: if isAllowedUser()
+        && request.resource.data.keys().hasOnly(['dataUrl', 'addedBy', 'role', 'createdAtMs', 'createdAt'])
+        && request.resource.data.addedBy == request.auth.uid
+        && ((isAdmin() && request.resource.data.role == 'admin')
+            || (!isAdmin() && request.resource.data.role == 'viewer'))
+        && request.resource.data.dataUrl is string
+        && request.resource.data.dataUrl.size() > 100
+        && request.resource.data.dataUrl.size() <= 400000
+        && request.resource.data.createdAtMs is int
+        && request.resource.data.createdAt == request.time;
+      allow update: if false;
+      allow delete: if isAllowedUser()
+        && (isAdmin() || resource.data.addedBy == request.auth.uid);
+    }
+
+    // Photos — الكلام اللي بيتكتب حرف حرف: الإدارة تكتب، والحسابان يقرآن.
+    match /wezty_photos_text/{docId} {
+      allow read: if isAllowedUser();
+      allow create, update: if isAdmin()
+        && request.resource.data.text is string
+        && request.resource.data.text.size() <= 1000;
+      allow delete: if false;
+    }
   }
 }
