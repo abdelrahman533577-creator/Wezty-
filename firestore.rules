@@ -172,7 +172,20 @@ service cloud.firestore {
     match /wezty_photos/{photoId} {
       allow read: if isAllowedUser();
       allow create: if isAllowedUser()
-        && request.resource.data.keys().hasOnly(['dataUrl', 'addedBy', 'role', 'createdAtMs', 'createdAt'])
+        && request.resource.data.keys().hasOnly(['dataUrl', 'addedBy', 'role', 'createdAtMs', 'createdAt', 'mediaType', 'videoMime', 'videoSize', 'videoDuration', 'chunkCount'])
+        && (!('mediaType' in request.resource.data)
+            || (request.resource.data.mediaType == 'video'
+                && request.resource.data.videoMime is string
+                && request.resource.data.videoMime.size() <= 64
+                && request.resource.data.videoSize is int
+                && request.resource.data.videoSize > 0
+                && request.resource.data.videoSize <= 9437184
+                && request.resource.data.videoDuration is int
+                && request.resource.data.videoDuration >= 0
+                && request.resource.data.videoDuration <= 3600
+                && request.resource.data.chunkCount is int
+                && request.resource.data.chunkCount > 0
+                && request.resource.data.chunkCount <= 20))
         && request.resource.data.addedBy == request.auth.uid
         && ((isAdmin() && request.resource.data.role == 'admin')
             || (!isAdmin() && request.resource.data.role == 'viewer'))
@@ -201,6 +214,27 @@ service cloud.firestore {
           && request.resource.data.heartViewer is bool
           && request.resource.data.heartViewerAtMs is int)
       );
+      allow delete: if isAdmin();
+    }
+
+    // Photos — أجزاء الفيديو (base64 مقسمة، كل جزء أقل من حد المستند).
+    match /wezty_photo_chunks/{chunkId} {
+      allow read: if isAllowedUser();
+      allow create: if isAllowedUser()
+        && request.resource.data.keys().hasOnly(['photoId', 'index', 'data', 'addedBy', 'createdAtMs'])
+        && request.resource.data.addedBy == request.auth.uid
+        && request.resource.data.photoId is string
+        && request.resource.data.photoId.size() > 0
+        && request.resource.data.photoId.size() <= 128
+        && chunkId == request.resource.data.photoId + '_' + string(request.resource.data.index)
+        && request.resource.data.index is int
+        && request.resource.data.index >= 0
+        && request.resource.data.index < 20
+        && request.resource.data.data is string
+        && request.resource.data.data.size() > 0
+        && request.resource.data.data.size() <= 700000
+        && request.resource.data.createdAtMs is int;
+      allow update: if false;
       allow delete: if isAdmin();
     }
 
