@@ -2162,25 +2162,50 @@ let photosState=[],photosTextState="",photosPinnedId=null,photosPinBusy=false,ph
 let photosPageOpen=false,photosTypingTimer=null,photosLastTypedText=null,photosLightboxId=null,photosAdding=false,photosCaptionTimer=null,photosLikeBusy=false;
 const PHOTOS_DATAURL_RE=/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/;
 const PHOTOS_VIDEO_MAX_BYTES=9*1024*1024,PHOTOS_CHUNK_CHARS=700000;
-const photosVideoUrlCache={};
+const photosVideoUrlCache={},photosVideoUrlPromises={};
 function photosIsVideo(ph){return !!(ph&&ph.mediaType==="video");}
 function photosDurationLabel(sec){sec=Math.max(0,Math.round(Number(sec)||0));return Math.floor(sec/60)+":"+String(sec%60).padStart(2,"0");}
+function photosVideoMime(ph){
+ let m=String((ph&&ph.videoMime)||"").split(";")[0].trim().toLowerCase();
+ if(m==="video/quicktime"||m==="video/x-m4v")m="video/mp4";
+ if(!/^video\/[a-z0-9.+-]+$/.test(m))m="video/mp4";
+ return m;
+}
 async function photosLoadVideoUrl(ph){
  if(!photosIsVideo(ph))return null;
  if(photosVideoUrlCache[ph.id])return photosVideoUrlCache[ph.id];
- const snap=await getDocs(query(collection(db,"wezty_photo_chunks"),where("photoId","==",ph.id),orderBy("index","asc")));
- const parts=snap.docs.map(function(d){return d.data();}).sort(function(a,b){return a.index-b.index;});
- if(!parts.length||parts.length!==Number(ph.chunkCount||0))throw new Error("VIDEO_CHUNKS_MISSING");
- const bin=atob(parts.map(function(x){return x.data;}).join(""));
- const bytes=new Uint8Array(bin.length);
- for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
- const url=URL.createObjectURL(new Blob([bytes],{type:ph.videoMime||"video/mp4"}));
- photosVideoUrlCache[ph.id]=url;return url;
+ if(photosVideoUrlPromises[ph.id])return photosVideoUrlPromises[ph.id];
+ photosVideoUrlPromises[ph.id]=(async function(){
+  // No orderBy here: where()+orderBy() needs a composite index that does
+  // not exist, which made every chunk query fail. Sort client-side instead.
+  const snap=await getDocs(query(collection(db,"wezty_photo_chunks"),where("photoId","==",ph.id)));
+  const byIndex={};
+  snap.docs.forEach(function(d){const x=d.data();const i=Number(x.index);if(Number.isInteger(i)&&typeof x.data==="string")byIndex[i]=x.data;});
+  const count=Number(ph.chunkCount||0);
+  const parts=[];
+  for(let i=0;i<count;i++){if(typeof byIndex[i]!=="string")throw new Error("VIDEO_CHUNKS_MISSING");parts.push(byIndex[i]);}
+  if(!count)throw new Error("VIDEO_CHUNKS_MISSING");
+  const blobs=parts.map(function(b64){
+   const bin=atob(b64);const bytes=new Uint8Array(bin.length);
+   for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+   return bytes;
+  });
+  const url=URL.createObjectURL(new Blob(blobs,{type:photosVideoMime(ph)}));
+  photosVideoUrlCache[ph.id]=url;return url;
+ })();
+ try{return await photosVideoUrlPromises[ph.id];}
+ catch(e){delete photosVideoUrlPromises[ph.id];throw e;}
 }
 async function photosHydrateHeroVideo(ph){
  const v=document.getElementById("photosHeroVideo");if(!v||!photosIsVideo(ph))return;
- try{const url=await photosLoadVideoUrl(ph);if(document.getElementById("photosHeroVideo")===v){v.src=url;v.play().catch(function(){});}}
- catch(e){console.warn("WEZTY hero video:",e);}
+ v.muted=true;v.defaultMuted=true;v.playsInline=true;v.setAttribute("muted","");v.setAttribute("playsinline","");
+ try{
+  const url=await photosLoadVideoUrl(ph);
+  if(document.getElementById("photosHeroVideo")!==v)return;
+  if(v.src!==url){v.src=url;v.load();}
+  v.muted=true;
+  const pr=v.play();if(pr&&pr.catch)pr.catch(function(){});
+ }catch(e){console.warn("WEZTY hero video:",e);}
 }
 function photosSetStatus(t){const el=document.getElementById("photosStatus");if(el)el.textContent=t||"";}
 function photosWho(ph){return ph&&ph.role==="admin"?"عبدالرحمن 💙":"وزه 💗";}
@@ -2201,7 +2226,7 @@ function renderPhotos(animate){
  }
  const pinned=photosPinnedId?photosState.find(function(x){return x.id===photosPinnedId;}):null;
  const first=pinned||photosState[0];
- const heroMedia=photosIsVideo(first)?'<video id="photosHeroVideo" autoplay muted loop playsinline poster="'+first.dataUrl+'"></video>':'<img src="'+first.dataUrl+'" alt="صورة من ذكرياتكم 💗">';
+ const heroMedia=photosIsVideo(first)?'<video id="photosHeroVideo" autoplay muted loop playsinline webkit-playsinline preload="auto" poster="'+first.dataUrl+'"></video>':'<img src="'+first.dataUrl+'" alt="صورة من ذكرياتكم 💗">';
  hero.innerHTML='<button type="button" class="photos-hero" data-photo-open="'+owEscape(first.id)+'" aria-label="'+(pinned?"الذكرى الرئيسية المثبتة":"أحدث ذكرى")+'">'+heroMedia+'<span class="photos-hero-meta">'+(pinned?"📌 صورتنا الرئيسية 💗 — ضافها ":"أحدث ذكرى 📸 — ضافها ")+owEscape(photosWho(first))+(photosWhen(first)?" • "+owEscape(photosWhen(first)):"")+'</span></button>';
  if(photosIsVideo(first))photosHydrateHeroVideo(first);
  grid.innerHTML=photosState.map(function(ph,i){
@@ -2385,10 +2410,14 @@ function openPhotosLightbox(id){
  photosLightboxId=id;
  const lbImg=document.getElementById("photosLightboxImg"),lbVid=document.getElementById("photosLightboxVideo");
  if(photosIsVideo(ph)){
-  lbImg.style.display="none";lbVid.style.display="block";lbVid.poster=ph.dataUrl;lbVid.removeAttribute("src");
+  lbImg.style.display="none";lbVid.style.display="block";lbVid.poster=ph.dataUrl;lbVid.playsInline=true;lbVid.setAttribute("playsinline","");lbVid.setAttribute("webkit-playsinline","");
   photosSetStatus("جاري تحميل الفيديو... 🎬");
+  lbVid.onerror=function(){if(photosLightboxId===id)photosSetStatus("الفيديو ما اشتغلش على الجهاز ده، جرب تقفل وتفتح 💗");};
   photosLoadVideoUrl(ph).then(function(url){
-   if(photosLightboxId===id){lbVid.src=url;photosSetStatus("");lbVid.play().catch(function(){});}
+   if(photosLightboxId!==id)return;
+   if(lbVid.src!==url){lbVid.src=url;lbVid.load();}
+   photosSetStatus("");
+   const pr=lbVid.play();if(pr&&pr.catch)pr.catch(function(){});
   }).catch(function(e){console.warn("WEZTY lightbox video:",e);photosSetStatus("الفيديو ما اتحملش، راجع الاتصال وحاول تاني 💗");});
  }else{
   lbVid.pause();lbVid.removeAttribute("src");lbVid.style.display="none";
