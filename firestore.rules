@@ -168,7 +168,7 @@ service cloud.firestore {
     }
 
     // Photos — ذكرياتنا بالصور: مستند لكل صورة (JPEG مضغوطة base64).
-    // الحسابان يقرآن ويضيفان، وكل واحد يمسح صوره، والإدارة تمسح أي صورة.
+    // الحسابان يقرآن ويضيفان، والحذف للإدارة فقط (حتى صور الحساب الآخر).
     match /wezty_photos/{photoId} {
       allow read: if isAllowedUser();
       allow create: if isAllowedUser()
@@ -182,8 +182,7 @@ service cloud.firestore {
         && request.resource.data.createdAtMs is int
         && request.resource.data.createdAt == request.time;
       allow update: if false;
-      allow delete: if isAllowedUser()
-        && (isAdmin() || resource.data.addedBy == request.auth.uid);
+      allow delete: if isAdmin();
     }
 
     // Photos — الكلام اللي بيتكتب حرف حرف: الإدارة تكتب، والحسابان يقرآن.
