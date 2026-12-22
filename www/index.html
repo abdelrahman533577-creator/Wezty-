@@ -2636,8 +2636,32 @@ function weztyLazyLoad(page){
  }catch(e){weztyLazyLoaded.delete(page);console.warn("WEZTY lazy load:",page,e);}
 }
 document.querySelectorAll(".nav-btn").forEach(btn=>btn.addEventListener("click",()=>weztyLazyLoad(btn.dataset.page)));
+/* Background preload: after the first (message) section is ready, warm the
+   other sections one by one in idle time, most-likely first, staggered so
+   Firestore reads stay spread out (quota-light). Skips data-saver / 2G. */
+let weztyPreloadGen=0;
+function weztyScheduleBackgroundPreload(){
+ const gen=++weztyPreloadGen;
+ try{
+  const conn=navigator.connection;
+  if(conn&&(conn.saveData||/2g/.test(conn.effectiveType||"")))return;
+ }catch(e){}
+ const queue=["comingPage","photosPage","gamesPage","studyPage","gamePage"];
+ let i=0;
+ const step=()=>{
+  if(gen!==weztyPreloadGen||!currentWeztyRole)return;
+  if(document.hidden||!navigator.onLine){setTimeout(step,5000);return;}
+  while(i<queue.length&&weztyLazyLoaded.has(queue[i]))i++;
+  if(i>=queue.length)return;
+  weztyLazyLoad(queue[i++]);
+  const next=()=>setTimeout(step,5000);
+  if(window.requestIdleCallback)requestIdleCallback(next,{timeout:8000});else next();
+ };
+ const start=()=>setTimeout(step,3000);
+ if(window.requestIdleCallback)requestIdleCallback(start,{timeout:6000});else start();
+}
 onAuthStateChanged(auth,async user=>{
- weztyLazyLoaded.clear();
+ weztyLazyLoaded.clear();weztyPreloadGen++;
  weztyAuthResolved=true;clearTimeout(weztyAuthFailSafe);
  console.info("WEZTY AUTH STATE:",user?user.uid:"NO USER");
  try{
@@ -2659,7 +2683,7 @@ onAuthStateChanged(auth,async user=>{
  render();/* quota: content via single listener below, no duplicate getDoc */
  // Keep both devices synchronized while the app is open.
  unsubscribeWeztyContent=onSnapshot(doc(db,"wezty_admin","content"),snap=>{if(snap.exists())applyRemoteContent(snap.data())},error=>console.warn("WEZTY live settings listener:",error));
- authGate.style.display="none";render();/* lazy: sections load on first entry */
+ authGate.style.display="none";render();weztyBookPreload();weztyScheduleBackgroundPreload();/* first section ready, then idle-preload the rest */
  document.getElementById("weztyAdminBar").style.display=currentWeztyRole==="admin"?"block":"none";
  document.getElementById("weztyAdminWelcome").textContent=currentWeztyRole==="admin"?"مرحبًا Abdelrahman — Admin":"";
  try{await refreshReadStatus()}catch(error){console.error("WEZTY data initialization:",error);document.getElementById("readStatus").textContent="تعذر الاتصال بقاعدة البيانات. راجع إعدادات Firebase."}
