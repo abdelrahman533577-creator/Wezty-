@@ -751,7 +751,7 @@ button:focus,button:active,a:focus,a:active,.nav-btn:focus,.nav-btn:active,#wezt
 #photosLightboxDelete{margin-top:10px;border:1px solid rgba(255,246,238,.4);border-radius:999px;padding:9px 20px;background:rgba(120,52,78,.75);color:#fff6ee;font:700 13.5px inherit;font-family:inherit;cursor:pointer}
 @media (prefers-reduced-motion:reduce){.photos-hero,.photos-hero img,.photos-card,.photos-heart,.photos-cursor{animation:none!important}}
 </style>
-<style>/* perf: no visual change */.page-section:not(.active) *{animation-play-state:paused!important}body.wezty-hidden *{animation-play-state:paused!important}.photos-card,.music-row{content-visibility:auto;contain-intrinsic-size:auto 120px}.private-chat-bubble{content-visibility:auto;contain-intrinsic-size:auto 60px}img{decoding:async}</style></head><body>
+<style>/* perf: no visual change */.page-section:not(.active) *{animation-play-state:paused!important}body.wezty-hidden *{animation-play-state:paused!important}.photos-card,.music-row{content-visibility:auto;contain-intrinsic-size:auto 120px}/* chat bubbles: no content-visibility — estimated off-screen heights made scroll stop before the end */.private-chat-bubble{flex-shrink:0}.private-chat-messages{scroll-behavior:auto!important;touch-action:pan-y;overflow-anchor:none}img{decoding:async}</style></head><body>
 <div id="weztyTimeOverlay" aria-hidden="true"></div>
 <div id="numberWinCelebration" class="number-win-celebration" aria-hidden="true">
   <div class="win-confetti" aria-hidden="true"></div>
@@ -1268,6 +1268,8 @@ function formatPrivateChatTime(value){
 }
 function renderPrivateChat(snapshot){
  const items=snapshot.docs;
+ const wasNearBottom=!weztyChatHistoryLoaded||(privateChatMessages.scrollHeight-privateChatMessages.scrollTop-privateChatMessages.clientHeight<160);
+ const prevScrollTop=privateChatMessages.scrollTop;
  if(!items.length){privateChatMessages.innerHTML='<div class="private-chat-empty">لسه مفيش رسائل بينكم... ابدأوا الكلام 💗</div>';return;}
  /* Only messages arriving after the first history render slide in, and at
     most the last few if several land at once (e.g. reconnect catch-up). */
@@ -1284,7 +1286,8 @@ function renderPrivateChat(snapshot){
   const enterStyle=enterClass?` style="animation-delay:${animateDelay[item.id]}ms"`:"";
   return `<article class="private-chat-bubble ${mine?"mine":"theirs"}${enterClass}"${enterStyle}><div class="private-chat-meta">${sender} • ${formatPrivateChatTime(data.createdAt)}${canDelete?` <button class="private-chat-delete" type="button" data-id="${item.id}" title="مسح الرسالة">✕</button>`:""}</div><div class="private-chat-text">${gameEscape(data.text)}</div></article>`;
  }).join("");
- privateChatMessages.scrollTop=privateChatMessages.scrollHeight;
+ if(wasNearBottom){privateChatMessages.scrollTop=privateChatMessages.scrollHeight;requestAnimationFrame(()=>{privateChatMessages.scrollTop=privateChatMessages.scrollHeight});}
+ else privateChatMessages.scrollTop=prevScrollTop;
 }
 /* Opening the private chat always lands on the last message: rendering
    while the page is hidden cannot scroll (no layout), so scroll again
