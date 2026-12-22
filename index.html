@@ -1221,7 +1221,42 @@ function renderReadScore(total,streak){
  const next=milestones.find(m=>m>total)||total+100;
  el.innerHTML=`🏆 سكور القراءة<br><b style="font-size:26px">${total}</b> يوم قرينا مع بعض 💗<br>🔥 السلسلة: ${streak} يوم ورا بعض<br>فاضل ${next-total} يوم وتوصلوا لـ ${next} يوم 🎉`;
 }
-async function refreshReadStatus(){const status=document.getElementById("readStatus"),herButton=document.getElementById("herRead"),myButton=document.getElementById("myRead"),dateKey=getDateKey();herButton.disabled=currentWeztyRole!=="viewer";myButton.disabled=currentWeztyRole!=="admin";try{let herDoc,myDoc,lastError;for(let attempt=0;attempt<3;attempt++){try{[herDoc,myDoc]=await Promise.race([Promise.all([getDoc(doc(db,"message_reads",`${dateKey}_her`)),getDoc(doc(db,"message_reads",`${dateKey}_me`))]),new Promise((_,reject)=>setTimeout(()=>reject(new Error("WEZTY read status timed out")),8000))]);lastError=null;break}catch(e){lastError=e;if(attempt<2)await new Promise(r=>setTimeout(r,1500*(attempt+1)))}}if(lastError)throw lastError;const herRead=herDoc.exists()&&herDoc.data().read===true,myRead=myDoc.exists()&&myDoc.data().read===true;herButton.textContent=herRead?"❤️ وزتي سجّلت قراءة رسالة النهارده ✅":"أنا وزتي ❤️ قريت الرسالة";myButton.textContent=myRead?"💙 عبدالرحمن سجّل قراءة رسالة النهارده ✅":"أنا عبدالرحمن 💙 قريت الرسالة";herButton.disabled=herRead||currentWeztyRole!=="viewer";myButton.disabled=myRead||currentWeztyRole!=="admin";status.textContent="حالة قراءة رسالة النهارده 💌\nوزتي: "+(herRead?"❤️ قريتها وسجّلت القراءة":"لسه مسجلتش القراءة")+"\nعبدالرحمن: "+(myRead?"💙 قرأها وسجّل القراءة":"لسه مسجلش القراءة");if(herRead&&myRead)await updateReadScore(dateKey);try{const scoreDoc=await getDoc(doc(db,"read_scores","current"));const sd=scoreDoc.exists()?scoreDoc.data():{};renderReadScore(typeof sd.total==="number"?sd.total:0,typeof sd.streak==="number"?sd.streak:0)}catch(scoreError){console.error("WEZTY read score:",scoreError)}}catch(error){console.error(error);status.textContent="مش قادر أجيب حالة القراءة دلوقتي. جرّب تحدّث الصفحة."}}
+let readStatusUnsubs=[],readStatusDateKey=null,readStatusState={her:null,my:null},readScoreLoadedFor=null,readScoreCountedFor=null;
+function renderReadStatusState(dateKey){
+ const status=document.getElementById("readStatus"),herButton=document.getElementById("herRead"),myButton=document.getElementById("myRead");
+ const herRead=readStatusState.her===true,myRead=readStatusState.my===true;
+ herButton.textContent=herRead?"❤️ وزتي سجّلت قراءة رسالة النهارده ✅":"أنا وزتي ❤️ قريت الرسالة";
+ myButton.textContent=myRead?"💙 عبدالرحمن سجّل قراءة رسالة النهارده ✅":"أنا عبدالرحمن 💙 قريت الرسالة";
+ herButton.disabled=herRead||currentWeztyRole!=="viewer";
+ myButton.disabled=myRead||currentWeztyRole!=="admin";
+ if(readStatusState.her===null&&readStatusState.my===null){status.textContent="جاري تحميل حالة القراءة... 💌";return}
+ status.textContent="حالة قراءة رسالة النهارده 💌\nوزتي: "+(readStatusState.her===null?"جاري التحميل...":herRead?"❤️ قريتها وسجّلت القراءة":"لسه مسجلتش القراءة")+"\nعبدالرحمن: "+(readStatusState.my===null?"جاري التحميل...":myRead?"💙 قرأها وسجّل القراءة":"لسه مسجلش القراءة");
+ if(herRead&&myRead&&readScoreCountedFor!==dateKey){readScoreCountedFor=dateKey;updateReadScore(dateKey).then(()=>loadReadScore(dateKey,true))}
+}
+async function loadReadScore(dateKey,force){
+ if(!force&&readScoreLoadedFor===dateKey)return;readScoreLoadedFor=dateKey;
+ try{const scoreDoc=await getDoc(doc(db,"read_scores","current"));const sd=scoreDoc.exists()?scoreDoc.data():{};renderReadScore(typeof sd.total==="number"?sd.total:0,typeof sd.streak==="number"?sd.streak:0)}catch(scoreError){console.error("WEZTY read score:",scoreError);if(readScoreLoadedFor===dateKey)readScoreLoadedFor=null}
+}
+async function refreshReadStatus(){
+ const dateKey=getDateKey();
+ const herButton=document.getElementById("herRead"),myButton=document.getElementById("myRead");
+ herButton.disabled=currentWeztyRole!=="viewer";myButton.disabled=currentWeztyRole!=="admin";
+ if(readStatusDateKey===dateKey&&readStatusUnsubs.length){renderReadStatusState(dateKey);loadReadScore(dateKey);return}
+ readStatusUnsubs.forEach(u=>{try{u()}catch(e){}});readStatusUnsubs=[];
+ readStatusDateKey=dateKey;readStatusState={her:null,my:null};
+ renderReadStatusState(dateKey);loadReadScore(dateKey);
+ ["her","me"].forEach(person=>{
+  const key=person==="her"?"her":"my";
+  const subscribe=()=>{
+   if(readStatusDateKey!==dateKey)return;
+   const unsub=onSnapshot(doc(db,"message_reads",`${dateKey}_${person}`),
+    snap=>{if(readStatusDateKey!==dateKey)return;readStatusState[key]=snap.exists()&&snap.data().read===true;renderReadStatusState(dateKey)},
+    error=>{console.error("WEZTY read status listener:",error);if(readStatusDateKey===dateKey)setTimeout(subscribe,5000)});
+   readStatusUnsubs.push(unsub);
+  };
+  subscribe();
+ });
+}
 async function markAsRead(person,buttonId){const button=document.getElementById(buttonId);if(button.disabled)return;if((person==="her"&&currentWeztyRole!=="viewer")||(person==="me"&&currentWeztyRole!=="admin"))return;const originalText=button.textContent;button.disabled=true;button.textContent="جاري التسجيل... ❤️";try{const current=getDailyIndex(),dateKey=getDateKey();await setDoc(doc(db,"message_reads",`${dateKey}_${person}`),{person,messageNumber:current+1,read:true,dateKey,updatedAt:serverTimestamp()});button.classList.remove("pop");void button.offsetWidth;button.classList.add("pop");await refreshReadStatus()}catch(error){console.error(error);button.textContent=originalText;button.disabled=false;alert("التسجيل ما تمش. اتأكد من الإنترنت وإعدادات Firebase.")}}
 document.getElementById("herRead").addEventListener("click",()=>markAsRead("her","herRead"));document.getElementById("myRead").addEventListener("click",()=>markAsRead("me","myRead"));
 
