@@ -19,8 +19,6 @@
  *       (shared_games/zozo_know_game)
  *     - تسجيل قراءة رسالة النهارده (message_reads) — يُرسل للطرف
  *       الآخر اسم القارئ ورقم الرسالة ووقت تسجيل القراءة بتوقيت القاهرة
- *     - مفاجأة Do You Love Me (shared_pets/love_surprise) — إشعار
- *       للأدمن لما وزه تدوس YES
  *     - عداد قلوب وحشتيني (shared_pets/miss_you_hearts) — إشعار
  *       للطرف التاني لما العداد يزيد
  *     - رسائل افتحي لما (shared_pets/open_when_opens) — إشعار
@@ -621,21 +619,6 @@ function checkStudyRace() {
   }
 }
 
-/* مفاجأة Do You Love Me: إشعار للأدمن لما وزه تدوس YES. */
-function checkLoveSurprise() {
-  var doc = getDocument('shared_pets/love_surprise');
-  if (!doc || !doc.answeredAt) return;
-  var answeredAt = String(doc.answeredAt);
-  if (getProp('love_surprise_notified', '') === answeredAt) return;
-  var token = getToken(ADMIN_UID);
-  if (!token) return;
-  var tries = Number(doc.noTries || 0);
-  var body = 'وزه دوست YES 💗' + (tries > 0 ? ' — وحاولت تدوس NO ' + tries + ' مرة 😂' : '');
-  if (sendFcm(token, 'Do You Love Me? 💗', body, { type: 'love_surprise', event: 'yes' })) {
-    setProp('love_surprise_notified', answeredAt);
-  }
-}
-
 /* عداد قلوب وحشتيني: إشعار للطرف التاني لما العداد يزيد. */
 function checkMissYouHearts() {
   var doc = getDocument('shared_pets/miss_you_hearts');
@@ -843,7 +826,6 @@ function checkWeztyNotifications() {
   if (!slow) return;
   try { checkKnowGame(); } catch (e) { Logger.log('checkKnowGame error: ' + e); }
   try { checkStudyRace(); } catch (e) { Logger.log('checkStudyRace error: ' + e); }
-  try { checkLoveSurprise(); } catch (e) { Logger.log('checkLoveSurprise error: ' + e); }
   try { checkMissYouHearts(); } catch (e) { Logger.log('checkMissYouHearts error: ' + e); }
   try { checkOpenWhenOpens(); } catch (e) { Logger.log('checkOpenWhenOpens error: ' + e); }
   try { checkWishStar(); } catch (e) { Logger.log('checkWishStar error: ' + e); }
@@ -883,7 +865,7 @@ function createMinuteTrigger() {
 
 /** مسح حالة منع التكرار (للاختبار فقط). بعدها ستُعامل الرسائل الحالية كقديمة ولن يُرسل عنها. */
 function resetWeztyState() {
-  ['wezty_last_private_created_at', 'wezty_notified_private_ids', 'wezty_daily_hash', 'wezty_daily_date', 'wezty_daily_index', 'wezty_daily_notified_admin', 'wezty_daily_notified_viewer', 'wezty_game_state', 'wezty_read_notified', 'study_race_seen', 'study_race_section_seen', 'study_race_leader', 'study_race_won_uid', 'love_surprise_notified', 'miss_hearts_notified_admin', 'miss_hearts_notified_viewer', 'open_when_notified_ids', 'wish_star_notified_ids', 'app_opens_notified_last_ms']
+  ['wezty_last_private_created_at', 'wezty_notified_private_ids', 'wezty_daily_hash', 'wezty_daily_date', 'wezty_daily_index', 'wezty_daily_notified_admin', 'wezty_daily_notified_viewer', 'wezty_game_state', 'wezty_read_notified', 'study_race_seen', 'study_race_section_seen', 'study_race_leader', 'study_race_won_uid', 'miss_hearts_notified_admin', 'miss_hearts_notified_viewer', 'open_when_notified_ids', 'wish_star_notified_ids', 'app_opens_notified_last_ms']
     .forEach(function (k) { props().deleteProperty(k); });
   Logger.log('WEZTY dedupe state cleared.');
 }
