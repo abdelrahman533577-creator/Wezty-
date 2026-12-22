@@ -194,27 +194,6 @@ body::before{content:none!important;}
 .center-game-card strong{font-size:15px;color:var(--wezty-text)}
 .center-game-card small{font-size:11px;line-height:1.7;color:var(--wezty-muted)}
 .center-coming{text-align:center;color:var(--wezty-muted);font-size:12px;margin-top:20px}
-/* Wish Star — نجمة الأمنية */
-.wish-sky{position:relative;height:340px;border-radius:24px;overflow:hidden;border:1px solid var(--wezty-border,#d58aff55);background:radial-gradient(ellipse at 22% 16%,rgba(220,160,185,.28),transparent 55%),radial-gradient(ellipse at 82% 78%,rgba(205,145,170,.24),transparent 55%),radial-gradient(ellipse at 55% 45%,rgba(235,205,215,.14),transparent 60%),linear-gradient(180deg,#3e283e,#5a3a52 55%,#764860);box-shadow:inset 0 0 60px rgba(40,20,40,.35),0 14px 34px rgba(70,40,65,.3)}
-.wish-bg-star{position:absolute;border-radius:50%;background:#fff;opacity:.75;pointer-events:none;}
-.wish-star-btn{position:absolute;transform:translate(-50%,-50%);background:none;border:none;cursor:pointer;padding:6px;line-height:1;font-family:inherit;z-index:2}
-.wish-star-btn:focus-visible{outline:2px solid #fff;border-radius:50%}
-.wish-star-btn.selected{filter:drop-shadow(0 0 10px #fff)}
-@keyframes wishTwinkle{from{opacity:.55}to{opacity:1}}
-.wish-bg-heart{position:absolute;color:#d9a0b4;pointer-events:none;text-shadow:0 0 8px rgba(215,155,180,.55);z-index:1}
-@keyframes wishFloat{from{transform:translateY(4px);opacity:.45}to{transform:translateY(-8px);opacity:.95}}
-.wish-sky-empty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;color:#f3e8ff;padding:24px;z-index:1}
-.wish-sky-empty .big{font-size:52px;text-shadow:0 0 20px rgba(236,211,160,.8)}
-.wish-legend{display:flex;justify-content:center;gap:22px;margin:10px 0 2px;font-size:12px;color:var(--wezty-muted,#c6a8df);font-weight:700}
-.wish-detail{margin-top:12px;padding:16px;border-radius:18px;background:linear-gradient(160deg,#fff5f9,#ffe9f3);border:1px solid #e3c3cd;box-shadow:0 12px 30px rgba(120,70,95,.16);text-align:center}
-.wish-detail .wish-text{font-size:17px;line-height:2;color:#6b4256;white-space:pre-wrap;word-break:break-word}
-.wish-detail .wish-meta{margin-top:8px;font-size:12px;color:#a06a80}
-.wish-input{width:100%;box-sizing:border-box;min-height:96px;resize:vertical;border:1px solid var(--wezty-border,#d58aff55);border-radius:16px;background:linear-gradient(160deg,#fff5f9,#ffe9f3);color:#6b4256;padding:13px;font:16px/1.8 inherit;outline:none}
-.wish-input:focus{border-color:#c0698c;box-shadow:0 0 0 3px rgba(192,105,140,.14)}
-.wish-add-btn{width:100%;border:0;border-radius:999px;padding:14px;margin-top:12px;background:linear-gradient(135deg,#d88aa5,#c0698c);color:#fff;font-size:16px;font-weight:800;cursor:pointer;font-family:inherit;box-shadow:0 10px 24px rgba(170,95,125,.3)}
-.wish-add-btn:disabled{opacity:.55;cursor:default}
-.wish-note{margin-top:12px;padding:14px;border-radius:16px;background:linear-gradient(160deg,#fff5f9,#ffe9f3);border:1px solid #e3c3cd;text-align:center;line-height:1.9;color:#6b4256}
-@media(prefers-reduced-motion:reduce){.wish-bg-star,.wish-star-btn,.wish-bg-heart{animation:none!important}}
 
 .center-back{margin-bottom:12px}
 .number-secret-box{padding:13px;margin:12px 0;border:1px solid var(--wezty-border);border-radius:16px;background:var(--wezty-soft);text-align:right}
@@ -449,7 +428,6 @@ body::before{content:none!important;}
   body{padding-top:calc(max(env(safe-area-inset-top),38px) + 6px)!important}
   #gamesPage.page-section.active{align-items:flex-start!important}
   .game-center-page{max-height:calc(100svh - 82px - max(env(safe-area-inset-top),38px))!important}
-  #wishStarPage{padding-top:6px}
   #gamePage.page-section.active,#studyPage.page-section.active{
     height:calc(100svh - 86px - env(safe-area-inset-bottom) - max(env(safe-area-inset-top),38px))!important}
   .memories-page{max-height:calc(100svh - 78px - max(env(safe-area-inset-top),38px))!important}
@@ -799,7 +777,6 @@ html.wezty-night #galaxyCanvas{opacity:.55}
     <button class="center-game-card" id="openMissHearts" type="button"><span>❤️</span><strong>عداد قلوب وحشتيني</strong><small>كل دوسة قلب توصّل للتاني على طول</small></button>
     <button class="center-game-card" id="openHeartCatch" type="button"><span>💗</span><strong>صيد القلوب</strong><small>قلوب بتقع... اصطاديها واجمعي أكثر</small></button>
     <button class="center-game-card" id="openOpenWhen" type="button"><span>💌</span><strong>افتحي لما...</strong><small>رسايل مني ليكي، افتحي اللي يناسب حالتك</small></button>
-    <button class="center-game-card" id="openWishStar" type="button"><span>⭐</span><strong>نجمة الأمنية</strong><small>علّق أمنية أو دعاء على نجمة في سماكم</small></button>
     <button class="center-game-card" id="openNumberHub" type="button"><span>🔢</span><strong>Guess the Number</strong><small>كل واحد يخمن الرقم السري للتاني</small></button>
    </div>
   </div>
@@ -829,23 +806,6 @@ html.wezty-night #galaxyCanvas{opacity:.55}
    <div id="openWhenCard" style="margin-top:18px;position:relative;border-radius:24px;background:linear-gradient(135deg,#ffe3ee,#f3e0ff);padding:22px 16px 24px;text-align:center"><div style="color:#c2185b;font-size:24px;font-weight:800">💌 افتحي لما...</div><div style="color:#8a5a72;font-size:13px;margin-top:2px">رسايل مني ليكي، افتحي اللي يناسب حالتك</div><div id="openWhenList" style="display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:16px"></div></div><div id="openWhenModal" style="display:none;position:fixed;inset:0;z-index:2900;background:rgba(60,10,40,.55);backdrop-filter:blur(4px);align-items:center;justify-content:center;padding:20px;box-sizing:border-box"><div style="background:linear-gradient(160deg,#fff5f9,#ffe9f3);border-radius:28px;max-width:430px;width:100%;padding:30px 24px;text-align:center;box-shadow:0 20px 60px rgba(120,20,80,.35);max-height:86vh;overflow-y:auto;box-sizing:border-box"><div id="openWhenModalEmoji" style="font-size:52px"></div><div id="openWhenModalTitle" style="color:#c2185b;font-size:23px;font-weight:800;margin-top:8px"></div><div id="openWhenModalBody" style="color:#6b4256;font-size:16px;line-height:2;margin-top:14px;white-space:pre-wrap"></div><button id="openWhenClose" type="button" style="margin-top:22px;background:linear-gradient(135deg,#ff5e8a,#e91e63);color:#fff;border:none;border-radius:999px;padding:12px 36px;font-size:15px;font-weight:800;cursor:pointer;font-family:inherit">قفل الرسالة 💗</button></div></div>
   </div>
 
-
-  <div id="wishStarPage" class="center-hidden">
-   <button class="center-back" type="button" data-center-back>خروج ← مركز الألعاب</button>
-   <div class="center-kicker">⭐ WISH STAR</div>
-   <h2 class="center-title">نجمة الأمنية</h2>
-   <p class="center-subtitle">كل يوم نجمة جديدة في سماكم — اكتب أمنية أو دعاء للتاني وعلّقه عليها، ودوس على أي نجمة عشان تقرا أمنيتها ✨</p>
-   <div id="wishSky" class="wish-sky" aria-label="سما الأمنيات"></div>
-   <div class="wish-legend"><span>⭐ نجمة عبدالرحمن</span><span>🌟 نجمة وزه</span><span id="wishCount"></span></div>
-   <div id="wishDetail" class="wish-detail"></div>
-   <div id="wishFormWrap">
-    <textarea id="wishInput" class="wish-input" maxlength="300" placeholder="اكتب أمنيتك أو دعاءك هنا... 🤲"></textarea>
-    <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--wezty-muted,#c6a8df);margin-top:6px"><span>أمنية واحدة لكل واحد في اليوم</span><span id="wishCharCount">0 / 300</span></div>
-    <button id="wishAddBtn" class="wish-add-btn" type="button">علّق الأمنية على النجمة ⭐</button>
-   </div>
-   <div id="wishTodayNote" class="wish-note" style="display:none"></div>
-   <p id="wishStatus" class="center-status" role="status"></p>
-  </div>
 
   <div id="numberGame" class="center-panel center-hidden">
    <button class="center-back" type="button" data-center-back>خروج ← مركز الألعاب</button>
@@ -2014,96 +1974,6 @@ function stopAdminActivityListeners(){
 
 
 
-// نجمة الأمنية: كل واحد أمنية/دعاء واحد في اليوم (بتوقيت القاهرة) يتعلّق
-// على نجمة في سما مشتركة. الحالة في shared_pets/wish_star لأن قواعد
-// Firestore الحالية تسمح للحسابين هناك من غير نشر قواعد. الإشعار للطرف
-// التاني من Apps Script (checkWishStar) من غير نص الأمنية.
-let wishStarUnsub=null,wishStarState=null,wishSelectedId=null,wishSubmitting=false;
-const WISH_MAX_LEN=300;
-const wishStarRef=()=>doc(db,"shared_pets","wish_star");
-function wishEvents(){const evs=wishStarState&&Array.isArray(wishStarState.events)?wishStarState.events:[];return evs.filter(ev=>ev&&ev.id&&typeof ev.text==="string"&&ev.text.trim()).slice().sort((a,b)=>Number(a.createdAtMs||0)-Number(b.createdAtMs||0));}
-function wishHash(str){let h=2166136261;const t=String(str||"");for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619);}return h>>>0;}
-function wishPos(id){const h=wishHash(id);return{x:7+(h%86),y:10+((h>>>8)%76),delay:((h>>>16)%20)/10};}
-function wishName(ev){return ev&&ev.role==="admin"?"عبدالرحمن":"وزه";}
-function wishBgStars(){let seed=987654321,out="";const rnd=()=>{seed=(Math.imul(seed,1103515245)+12345)>>>0;return seed/4294967296;};for(let i=0;i<80;i++){const sz=(rnd()*2+1).toFixed(1);out+=`<span class="wish-bg-star" style="left:${(rnd()*98).toFixed(1)}%;top:${(rnd()*96).toFixed(1)}%;width:${sz}px;height:${sz}px;animation-delay:${(rnd()*2.8).toFixed(1)}s"></span>`;}for(let i=0;i<16;i++){out+=`<span class="wish-bg-heart" style="left:${(rnd()*94).toFixed(1)}%;top:${(rnd()*90).toFixed(1)}%;font-size:${(11+rnd()*13).toFixed(0)}px;animation-delay:${(rnd()*4).toFixed(1)}s">♥</span>`;}return out;}
-function renderWishStar(){
- const sky=document.getElementById("wishSky");if(!sky)return;
- const events=wishEvents(),todayKey=actCairoDateKey();
- const total=wishStarState&&typeof wishStarState.totalCount==="number"?wishStarState.totalCount:events.length;
- const countEl=document.getElementById("wishCount");if(countEl)countEl.textContent=total?("في سماكم "+total+" نجمة ⭐"):"";
- let html=wishBgStars();
- if(!events.length){
-  html+=`<div class="wish-sky-empty"><div class="big">⭐</div><div style="font-weight:800;font-size:17px">سماكم لسه فاضية</div><div style="font-size:13px;opacity:.9;line-height:1.9">علّق أول أمنية على أول نجمة،<br>وهتفضل منورة هنا ليكم انتوا الاتنين ✨</div></div>`;
- }else{
-  html+=events.map(ev=>{const pos=wishPos(ev.id),isAdmin=ev.role==="admin",isToday=ev.dateKey===todayKey;const size=isToday?34:24;const glow=isAdmin?"#ecd3a0":"#eec3d2";return `<button type="button" class="wish-star-btn${ev.id===wishSelectedId?" selected":""}" data-wish-id="${owEscape(ev.id)}" aria-label="أمنية ${owEscape(wishName(ev))}" style="left:${pos.x}%;top:${pos.y}%;font-size:${size}px;color:${glow};text-shadow:0 0 14px ${glow},0 0 30px ${glow};animation-delay:${pos.delay}s">${isAdmin?"⭐":"🌟"}</button>`;}).join("");
- }
- sky.innerHTML=html;
- const detail=document.getElementById("wishDetail");
- if(detail){
-  const selected=events.find(ev=>ev.id===wishSelectedId)||events[events.length-1]||null;
-  if(selected){
-   detail.style.display="block";
-   detail.innerHTML=`<div style="font-size:34px;text-shadow:0 0 14px #ecd3a0,0 0 26px rgba(230,200,150,.55)">${selected.role==="admin"?"⭐":"🌟"}</div><div class="wish-text">${owEscape(selected.text)}</div><div class="wish-meta">من ${owEscape(wishName(selected))} 💗 — ${owEscape(actFormatMs(selected.createdAtMs))}</div>`;
-  }else{
-   detail.style.display="none";detail.innerHTML="";
-  }
- }
- const formWrap=document.getElementById("wishFormWrap"),note=document.getElementById("wishTodayNote");
- const mineToday=currentWeztyRole?events.find(ev=>ev.role===currentWeztyRole&&ev.dateKey===todayKey):null;
- if(formWrap)formWrap.style.display=mineToday?"none":"block";
- if(note){
-  if(mineToday){
-   note.style.display="block";
-   note.innerHTML=`⭐ أمنيتك النهارده اتعلّقت خلاص:<br><b>${owEscape(mineToday.text)}</b><br><span style="font-size:12px;opacity:.85">بكرة هتطلع نجمة جديدة وتقدر تعلّق أمنية تانية 🌙</span>`;
-  }else{note.style.display="none";note.innerHTML="";}
- }
-}
-function listenToWishStar(){
- if(wishStarUnsub){wishStarUnsub();wishStarUnsub=null;}
- wishStarUnsub=onSnapshot(wishStarRef(),snap=>{wishStarState=snap.exists()?snap.data():null;renderWishStar();},error=>{console.warn("wish star listener:",error);const st=document.getElementById("wishStatus");if(st)st.textContent="تعذر تحميل سما الأمنيات دلوقتي، راجع الاتصال وحاول تاني.";});
- renderWishStar();
-}
-function stopWishStarListener(){if(wishStarUnsub){wishStarUnsub();wishStarUnsub=null;}}
-document.getElementById("wishSky").addEventListener("click",event=>{
- const btn=event.target.closest("[data-wish-id]");if(!btn)return;
- wishSelectedId=btn.dataset.wishId;renderWishStar();
-});
-document.getElementById("wishInput").addEventListener("input",event=>{
- const c=document.getElementById("wishCharCount");if(c)c.textContent=event.target.value.length+" / "+WISH_MAX_LEN;
-});
-document.getElementById("wishAddBtn").addEventListener("click",async()=>{
- const input=document.getElementById("wishInput"),btn=document.getElementById("wishAddBtn"),status=document.getElementById("wishStatus");
- const setStatus=t=>{if(status)status.textContent=t;};
- if(wishSubmitting)return;
- if(!currentWeztyRole||!auth.currentUser){setStatus("سجّل دخولك الأول عشان تعلّق أمنيتك ⭐");return;}
- const text=(input.value||"").trim();
- if(!text){setStatus("اكتب أمنية أو دعاء الأول 🤲");input.focus();return;}
- if(text.length>WISH_MAX_LEN){setStatus("الأمنية طويلة شوية، خليها في "+WISH_MAX_LEN+" حرف أو أقل ⭐");return;}
- const todayKey=actCairoDateKey();
- if(wishEvents().some(ev=>ev.role===currentWeztyRole&&ev.dateKey===todayKey)){setStatus("أمنيتك النهارده اتعلّقت خلاص، وبكرة نجمة جديدة 🌙");renderWishStar();return;}
- wishSubmitting=true;btn.disabled=true;btn.textContent="جاري تعليق الأمنية... ⭐";setStatus("");
- try{
-  const now=Date.now();
-  const event={id:auth.currentUser.uid+"_"+now+"_"+Math.random().toString(36).slice(2,8),text:text,uid:auth.currentUser.uid,role:currentWeztyRole,name:currentWeztyRole==="admin"?"عبدالرحمن":"وزه",createdAtMs:now,dateKey:todayKey};
-  const ref=wishStarRef();
-  await runTransaction(db,async(tx)=>{
-   const snap=await tx.get(ref);const data=snap.exists()?snap.data():{};
-   const events=Array.isArray(data.events)?data.events.slice():[];
-   if(events.some(ev=>ev&&ev.role===event.role&&ev.dateKey===todayKey))throw new Error("WISH_ALREADY_TODAY");
-   const totalCount=(typeof data.totalCount==="number"?data.totalCount:events.length)+1;
-   events.push(event);
-   tx.set(ref,{events:events.slice(-200),totalCount:totalCount,lastWishAtMs:now,updatedAt:serverTimestamp()},{merge:true});
-  });
-  wishSelectedId=event.id;input.value="";
-  const c=document.getElementById("wishCharCount");if(c)c.textContent="0 / "+WISH_MAX_LEN;
-  setStatus("اتعلّقت أمنيتك على النجمة ⭐ وبقت منورة في سماكم 💗");
- }catch(err){
-  console.error("WEZTY wish star add:",err);
-  setStatus(err&&err.message==="WISH_ALREADY_TODAY"?"أمنيتك النهارده اتعلّقت خلاص، وبكرة نجمة جديدة 🌙":"الأمنية ما اتعلّقتش، راجع الاتصال وحاول تاني ⭐");
-  renderWishStar();
- }finally{wishSubmitting=false;btn.disabled=false;btn.textContent="علّق الأمنية على النجمة ⭐";}
-});
-renderWishStar();
 
 document.getElementById("studySectionsList").addEventListener("click",event=>{
  const row=event.target.closest(".study-row");if(!row)return;
@@ -2751,7 +2621,7 @@ function weztyLazyLoad(page){
  try{
   if(page==="comingPage")listenToPrivateChat();
   else if(page==="studyPage")listenToStudyRace();
-  else if(page==="gamesPage"){listenToMissHearts();listenToHeartCatch();listenToWishStar();}
+  else if(page==="gamesPage"){listenToMissHearts();listenToHeartCatch();}
   else if(page==="photosPage")listenToPhotos();
   else if(page==="gamePage"){listenToSharedGame();setRole(currentWeztyRole==="admin"?"me":"her");}
   else if(page==="admin")listenToAdminActivity();
@@ -2764,7 +2634,7 @@ onAuthStateChanged(auth,async user=>{
  console.info("WEZTY AUTH STATE:",user?user.uid:"NO USER");
  try{
  if(unsubscribePrivateChat){unsubscribePrivateChat();unsubscribePrivateChat=null;}
- if(unsubscribeWeztyContent){unsubscribeWeztyContent();unsubscribeWeztyContent=null;}stopStudyRaceListeners();stopMissHeartsListener();stopHeartCatchListener();stopAdminActivityListeners();stopWishStarListener();stopPhotosListeners();
+ if(unsubscribeWeztyContent){unsubscribeWeztyContent();unsubscribeWeztyContent=null;}stopStudyRaceListeners();stopMissHeartsListener();stopHeartCatchListener();stopAdminActivityListeners();stopPhotosListeners();
  if(!user){currentWeztyRole=null;window.weztyCurrentRole=null;try{localStorage.removeItem("weztySignedIn")}catch(e){}authGate.classList.add("wezty-show-login");authGate.style.display="flex";document.getElementById("weztyAdminBar").style.display="none";return}
  if(user.uid!==WEZTY_ADMIN_UID&&user.uid!==WEZTY_VIEWER_UID){await signOut(auth);authError.textContent="هذا الحساب غير مصرح له باستخدام WEZTY.";return}
  window.weztyViewAsHer=!!(user.uid===WEZTY_ADMIN_UID&&(function(){try{return sessionStorage.getItem("weztyViewAsHer")==="1"}catch(e){return false}})());currentWeztyRole=window.weztyViewAsHer?"viewer":(user.uid===WEZTY_ADMIN_UID?"admin":"viewer");window.weztyCurrentRole=currentWeztyRole;if(window.weztyViewAsHer){var vb=document.getElementById("weztyViewAsHerBar");if(vb)vb.style.display="flex";}
@@ -2820,7 +2690,7 @@ document.getElementById("weztyBackupBtn")?.addEventListener("click",async()=>{
  if(currentWeztyRole!=="admin")return;
  status.textContent="جاري تجهيز النسخة...";
  try{
-  const paths=[["wezty_admin","content"],["read_scores","current"],["shared_pets","miss_you_hearts"],["shared_pets","wish_star"],["shared_pets","app_opens"],["shared_pets","open_when_opens"]];
+  const paths=[["wezty_admin","content"],["read_scores","current"],["shared_pets","miss_you_hearts"],["shared_pets","app_opens"],["shared_pets","open_when_opens"]];
   const data={exportedAt:new Date().toISOString(),docs:{},photosMeta:(typeof photosState!=="undefined"?photosState:[]).map(p=>({id:p.id,caption:p.caption||"",hearts:p.hearts||0,addedBy:p.addedBy||"",createdAtMs:p.createdAtMs||0,type:p.type||"photo"}))};
   for(const [c,id] of paths){
    try{const snap=await getDoc(doc(db,c,id));data.docs[c+"/"+id]=snap.exists()?snap.data():null;}catch(e){data.docs[c+"/"+id]="error";}
@@ -2983,7 +2853,7 @@ function gcEscape(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":"&
    present, its backButton listener is used instead (no history push,
    so back is never handled twice). All fail-safe: any error leaves
    normal navigation and login untouched. */
-const WEZTY_GAME_PANELS=["numberGame","heartCatch","missHeartsPage","openWhenPage","wishStarPage"];
+const WEZTY_GAME_PANELS=["numberGame","heartCatch","missHeartsPage","openWhenPage"];
 const weztyAppPlugin=(()=>{try{const p=window.Capacitor?.Plugins?.App;return p&&typeof p.addListener==="function"?p:null}catch(e){return null}})();
 let weztyBackStack=[],weztyNavFromBack=false;
 function weztyPushBack(entry){
@@ -3061,7 +2931,6 @@ function showGameCenterPanel(panel){
 }
 gc("openMissHearts").addEventListener("click",()=>showGameCenterPanel("missHeartsPage"));
 gc("openOpenWhen").addEventListener("click",()=>showGameCenterPanel("openWhenPage"));
-gc("openWishStar").addEventListener("click",()=>{showGameCenterPanel("wishStarPage");renderWishStar();});
 gc("openNumberHub").addEventListener("click",()=>{showGameCenterPanel("numberGame");initNumberGame()});
 document.querySelectorAll("[data-center-back]").forEach(b=>b.addEventListener("click",()=>{
  const top=weztyBackStack[weztyBackStack.length-1];
@@ -3846,7 +3715,7 @@ renderList();
   if(t&&t.id==="weztyViewAsHerBtn"){try{sessionStorage.setItem("weztyViewAsHer","1")}catch(e){}location.reload();return}
   if(t&&t.id==="weztyViewAsHerExit"){try{sessionStorage.removeItem("weztyViewAsHer")}catch(e){}location.reload();return}
   if(!active())return;
-  var allow=".nav-btn,#weztyNightBtn,#goHomeButton,.center-game-card,.game-entry,[data-open-when],#openWhenClose,.music-tab,[data-wish-id],.study-row,#studyBackBtn,[data-photo-open],#photosLightboxClose,.photos-hero,#musicDot,.music-row-main,#musicPlayBtn,#musicNextBtn,#musicPrevBtn,#weztyBookBtn,#weztyBookPrev,#weztyBookNext";
+  var allow=".nav-btn,#weztyNightBtn,#goHomeButton,.center-game-card,.game-entry,[data-open-when],#openWhenClose,.music-tab,.study-row,#studyBackBtn,[data-photo-open],#photosLightboxClose,.photos-hero,#musicDot,.music-row-main,#musicPlayBtn,#musicNextBtn,#musicPrevBtn,#weztyBookBtn,#weztyBookPrev,#weztyBookNext";
   var btn=t&&t.closest?t.closest("button,input,textarea,select,a"):null;
   if(btn&&!btn.closest(allow)){
    ev.preventDefault();ev.stopImmediatePropagation();

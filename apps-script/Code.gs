@@ -23,8 +23,6 @@
  *       للطرف التاني لما العداد يزيد
  *     - رسائل افتحي لما (shared_pets/open_when_opens) — إشعار
  *       للأدمن لما وزه تفتح رسالة، فيه القسم ووقت الفتح
- *     - نجمة الأمنية (shared_pets/wish_star) — إشعار للطرف التاني
- *       لما واحد يعلّق أمنية على نجمة، من غير نص الأمنية
  *     - دخول وزه الأبلكيشن (shared_pets/app_opens) — إشعار للأدمن
  *       بالوقت كل ما وزه تفتح الأبلكيشن أو ترجعله
  *  4. منع التكرار يتم عبر PropertiesService (Script Properties):
@@ -699,67 +697,6 @@ function checkOpenWhenOpens() {
 }
 
 
-/* نجمة الأمنية: إشعار للطرف التاني لما واحد يعلّق أمنية على نجمة،
- * من غير نص الأمنية (مفاجأة، يفتح الأبلكيشن ويقراها من السما).
- * التطبيق يسجّل كل أمنية في shared_pets/wish_star كقائمة events،
- * وكل حدث فيه id وuid وrole وcreatedAtMs. منع التكرار بمعرّفات
- * الأحداث في Script Property، وأول تشغيل يثبّت الموجود بدون إشعار. */
-function checkWishStar() {
-  var doc = getDocument('shared_pets/wish_star');
-  var events = (doc && Array.isArray(doc.events)) ? doc.events : [];
-  var storedRaw = getProp('wish_star_notified_ids', '');
-  var notified = [];
-  if (storedRaw) {
-    try { notified = JSON.parse(storedRaw); } catch (e) { notified = []; }
-    if (!Array.isArray(notified)) notified = [];
-  }
-  var wishes = events.filter(function (ev) {
-    return ev && ev.id && (ev.uid === ADMIN_UID || ev.uid === VIEWER_UID);
-  });
-  if (!storedRaw) {
-    // أول تشغيل: ثبّت الموجود بدون إشعار (حتى لو فاضي، عشان أول
-    // أمنية حقيقية بعد كده يوصل إشعارها).
-    setProp('wish_star_notified_ids', JSON.stringify(wishes.map(function (ev) { return String(ev.id); }).slice(-200)));
-    Logger.log('Wish star: first run, baselined ' + wishes.length + ' wish(es) without notification.');
-    return;
-  }
-  var fresh = wishes.filter(function (ev) { return notified.indexOf(String(ev.id)) === -1; });
-  if (!fresh.length) return;
-  fresh.sort(function (a, b) { return Number(a.createdAtMs || 0) - Number(b.createdAtMs || 0); });
-  var todayKey = cairoDateString(new Date());
-  var tokens = {};
-  var changed = false;
-  fresh.forEach(function (ev) {
-    var toUid = otherUid(ev.uid);
-    if (!(toUid in tokens)) tokens[toUid] = getToken(toUid);
-    var token = tokens[toUid];
-    if (!token) return; // لا نعلّمها كمُبلَّغ عنها، لنعيد المحاولة في الدقيقة التالية.
-    var when = new Date(Number(ev.createdAtMs || 0));
-    var timeText = '';
-    if (!isNaN(when.getTime()) && Number(ev.createdAtMs || 0) > 0) {
-      var hour24 = Number(Utilities.formatDate(when, 'Africa/Cairo', 'H'));
-      timeText = Utilities.formatDate(when, 'Africa/Cairo', 'h:mm') + ' ' + (hour24 < 12 ? 'صباحًا' : 'مساءً');
-      if (cairoDateString(when) !== todayKey) {
-        timeText += ' يوم ' + Utilities.formatDate(when, 'Africa/Cairo', 'd/M/yyyy');
-      }
-    }
-    var fromAdmin = ev.uid === ADMIN_UID;
-    var body = (fromAdmin ? 'عبدالرحمن علّق أمنية على نجمتك' : 'وزه علّقت أمنية على نجمتك')
-      + (timeText ? ' الساعة ' + timeText : '') + ' ⭐';
-    var ok = sendFcm(token, 'نجمة الأمنية ⭐', body, {
-      type: 'wish_star',
-      wishId: String(ev.id || ''),
-      createdAtMs: String(ev.createdAtMs || '')
-    });
-    if (ok) {
-      notified.push(String(ev.id));
-      changed = true;
-      Logger.log('Wish star notified: ' + body);
-    }
-  });
-  if (changed) setProp('wish_star_notified_ids', JSON.stringify(notified.slice(-200)));
-}
-
 /* نقطة الدخول + أدوات يدوية                                           */
 /* ------------------------------------------------------------------ */
 
@@ -843,7 +780,6 @@ function checkWeztyNotifications() {
   try { checkStudyRace(); } catch (e) { Logger.log('checkStudyRace error: ' + e); }
   try { checkMissYouHearts(); } catch (e) { Logger.log('checkMissYouHearts error: ' + e); }
   try { checkOpenWhenOpens(); } catch (e) { Logger.log('checkOpenWhenOpens error: ' + e); }
-  try { checkWishStar(); } catch (e) { Logger.log('checkWishStar error: ' + e); }
 }
 
 /** إرسال إشعار تجريبي إلى Viewer. شغّلها يدوياً من محرر Apps Script. */
@@ -880,7 +816,7 @@ function createMinuteTrigger() {
 
 /** مسح حالة منع التكرار (للاختبار فقط). بعدها ستُعامل الرسائل الحالية كقديمة ولن يُرسل عنها. */
 function resetWeztyState() {
-  ['wezty_last_private_created_at', 'wezty_notified_private_ids', 'wezty_daily_hash', 'wezty_daily_date', 'wezty_daily_index', 'wezty_daily_notified_admin', 'wezty_daily_notified_viewer', 'wezty_game_state', 'wezty_read_notified', 'study_race_seen', 'study_race_section_seen', 'study_race_leader', 'study_race_won_uid', 'miss_hearts_notified_admin', 'miss_hearts_notified_viewer', 'open_when_notified_ids', 'wish_star_notified_ids', 'app_opens_notified_last_ms']
+  ['wezty_last_private_created_at', 'wezty_notified_private_ids', 'wezty_daily_hash', 'wezty_daily_date', 'wezty_daily_index', 'wezty_daily_notified_admin', 'wezty_daily_notified_viewer', 'wezty_game_state', 'wezty_read_notified', 'study_race_seen', 'study_race_section_seen', 'study_race_leader', 'study_race_won_uid', 'miss_hearts_notified_admin', 'miss_hearts_notified_viewer', 'open_when_notified_ids', 'app_opens_notified_last_ms']
     .forEach(function (k) { props().deleteProperty(k); });
   Logger.log('WEZTY dedupe state cleared.');
 }
