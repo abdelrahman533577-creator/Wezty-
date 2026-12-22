@@ -191,7 +191,7 @@ function daysSince(date, start) {
 
 function checkPrivateMessages() {
   var res = googleFetch(
-    FIRESTORE_BASE + '/private_messages?pageSize=25&orderBy=' + encodeURIComponent('createdAt desc'),
+    FIRESTORE_BASE + '/private_messages?pageSize=10&orderBy=' + encodeURIComponent('createdAt desc'),
     'get'
   );
   if (res.code !== 200) {
@@ -815,7 +815,7 @@ function cairoTimeText(ms) {
 
 /** قلب وزه على صورة: إشعار للأدمن بالوقت، dedupe بمعرّف الحدث. */
 function checkPhotoHearts() {
-  var events = listDocuments('wezty_photo_heart_events', 100);
+  var events = listDocuments('wezty_photo_heart_events', 10);
   if (!events) return;
   events = events.filter(function (ev) { return ev && ev.id && ev.uid === VIEWER_UID; });
   var storedRaw = getProp('photo_hearts_notified_ids', '');
@@ -883,9 +883,14 @@ function checkAppOpens() {
 }
 
 function checkWeztyNotifications() {
+  // Quota tiers (Spark 50k reads/day): fast checks every minute,
+  // slow checks every 5 minutes. Private list 25->10, photo hearts 100->10.
+  var slow = (new Date().getMinutes() % 5 === 0);
   try { checkPrivateMessages(); } catch (e) { Logger.log('checkPrivateMessages error: ' + e); }
-  try { checkDailyMessage(); } catch (e) { Logger.log('checkDailyMessage error: ' + e); }
   try { checkReadReceipts(); } catch (e) { Logger.log('checkReadReceipts error: ' + e); }
+  try { checkAppOpens(); } catch (e) { Logger.log('checkAppOpens error: ' + e); }
+  if (!slow) return;
+  try { checkDailyMessage(); } catch (e) { Logger.log('checkDailyMessage error: ' + e); }
   try { checkKnowGame(); } catch (e) { Logger.log('checkKnowGame error: ' + e); }
   try { checkStudyRace(); } catch (e) { Logger.log('checkStudyRace error: ' + e); }
   try { checkLoveSurprise(); } catch (e) { Logger.log('checkLoveSurprise error: ' + e); }
@@ -893,7 +898,6 @@ function checkWeztyNotifications() {
   try { checkOpenWhenOpens(); } catch (e) { Logger.log('checkOpenWhenOpens error: ' + e); }
   try { checkWishStar(); } catch (e) { Logger.log('checkWishStar error: ' + e); }
   try { checkPhotoHearts(); } catch (e) { Logger.log('checkPhotoHearts error: ' + e); }
-  try { checkAppOpens(); } catch (e) { Logger.log('checkAppOpens error: ' + e); }
 }
 
 /** إرسال إشعار تجريبي إلى Viewer. شغّلها يدوياً من محرر Apps Script. */
