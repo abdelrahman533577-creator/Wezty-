@@ -2136,6 +2136,33 @@ function photosHydrateImages(root){
   photosImageUrl(ph).then(function(url){if(url&&v.isConnected)v.poster=url;}).catch(function(){});
  });
 }
+
+/* Preload upcoming photos: grid cards near viewport + lightbox neighbours. */
+const photosPreloaded=new Set();let photosGridObserver=null;
+function photosPreloadOne(ph){
+ if(!ph||photosPreloaded.has(ph.id))return;photosPreloaded.add(ph.id);
+ photosImageUrl(ph).then(function(url){
+  if(!url)return;const img=new Image();img.decoding="async";img.src=url;
+  if(img.decode)img.decode().catch(function(){});
+ }).catch(function(){});
+}
+function photosPreloadAround(id){
+ const i=photosState.findIndex(function(x){return x.id===id;});if(i<0)return;
+ [i+1,i+2,i-1,i-2].forEach(function(j){if(photosState[j])photosPreloadOne(photosState[j]);});
+}
+function photosObserveGrid(){
+ const grid=document.getElementById("photosGrid");if(!grid||!("IntersectionObserver" in window))return;
+ if(photosGridObserver)photosGridObserver.disconnect();
+ photosGridObserver=new IntersectionObserver(function(entries){
+  entries.forEach(function(en){
+   if(!en.isIntersecting)return;
+   const btn=en.target.querySelector("[data-photo-open]");
+   if(btn){photosPreloadOne(photosState.find(function(x){return x.id===btn.dataset.photoOpen;}));photosPreloadAround(btn.dataset.photoOpen);}
+   photosGridObserver.unobserve(en.target);
+  });
+ },{rootMargin:"700px 0px"});
+ grid.querySelectorAll(".photos-card").forEach(function(c){photosGridObserver.observe(c);});
+}
 function photosSaveMeta(){
  try{
   const light=photosState.map(function(ph){return{id:ph.id,role:ph.role,addedBy:ph.addedBy,createdAtMs:ph.createdAtMs,caption:ph.caption||"",heartAdmin:!!ph.heartAdmin,heartViewer:!!ph.heartViewer,mediaType:ph.mediaType||"photo",videoMime:ph.videoMime||"",videoDuration:ph.videoDuration||0,chunkCount:ph.chunkCount||0};});
@@ -2225,7 +2252,7 @@ function renderPhotos(animate){
   const vbadge=photosIsVideo(ph)?'<span class="photos-video-badge">▶ '+photosDurationLabel(ph.videoDuration)+'</span>':"";
   return '<div class="photos-card" style="--d:'+(animate?Math.min(i*0.07,0.7):0)+'s"><button type="button" class="photos-card-main" data-photo-open="'+owEscape(ph.id)+'"><img data-photo-img="'+owEscape(ph.id)+'" src="'+(photosBlobUrls[ph.id]||ph.dataUrl||"")+'" alt="ذكرى من ذكرياتكم 💗" loading="lazy" decoding="async"><span class="photos-card-meta">'+owEscape(photosWho(ph))+(photosWhen(ph)?" • "+owEscape(photosWhen(ph)):"")+'</span></button>'+vbadge+pin+like+del+'</div>';
  }).join("");
- photosHydrateImages(grid);photosHydrateImages(hero);
+ photosHydrateImages(grid);photosHydrateImages(hero);photosObserveGrid();
 }
 function photosHeartsBurst(originEl){
  try{
@@ -2375,7 +2402,7 @@ function openPhotosLightbox(id){
  const ph=photosState.find(function(x){return x.id===id;});
  const box=document.getElementById("photosLightbox");
  if(!ph||!box)return;
- photosLightboxId=id;
+ photosLightboxId=id;photosPreloadAround(id);
  const lbImg=document.getElementById("photosLightboxImg"),lbVid=document.getElementById("photosLightboxVideo");
  if(photosIsVideo(ph)){
   lbImg.style.display="none";lbVid.style.display="block";lbVid.poster=photosBlobUrls[ph.id]||ph.dataUrl||"";photosImageUrl(ph).then(function(u){if(u&&photosLightboxId===id)lbVid.poster=u;}).catch(function(){});lbVid.playsInline=true;lbVid.setAttribute("playsinline","");lbVid.setAttribute("webkit-playsinline","");
