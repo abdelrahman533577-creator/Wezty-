@@ -2777,7 +2777,7 @@ document.getElementById("weztyBackupBtn")?.addEventListener("click",async()=>{
  }catch(e){status.textContent="معرفتش أجهز النسخة، جرب تاني.";}
 });
 /* Instant notification ping: set URL after Apps Script web-app deploy; empty = minute trigger only. */
-const WEZTY_INSTANT_PING_URL="";
+const WEZTY_INSTANT_PING_URL="https://script.google.com/macros/s/AKfycbxyJr3mv671LEsgjYDiJRZxGjrLY8M9m1S1xHatA6xBIEO2MvJHHymgSr2NfDAn5MWD7Q/exec";
 function weztyInstantPing(){try{if(WEZTY_INSTANT_PING_URL)fetch(WEZTY_INSTANT_PING_URL,{method:"POST",mode:"no-cors",body:"ping"}).catch(()=>{});}catch(e){}}
 document.getElementById("weztyAdminClose").addEventListener("click",()=>document.getElementById("weztyAdminPanel").style.display="none");
 
