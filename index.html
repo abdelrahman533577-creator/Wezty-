@@ -2616,10 +2616,45 @@ const weztyAuthFailSafe=setTimeout(()=>{if(!weztyAuthResolved){authGate.classLis
 /* Lazy sections (reversible): section data loads on first entry only.
    Daily message, read status, push setup and app-open stay immediate.
    To revert, call the listenTo* functions at login again. */
+
+/* Smarter device cache: show last chat/sections instantly, refresh in background via listeners. */
+const WEZTY_CACHE_CONTAINERS={comingPage:["privateChatMessages"],studyPage:["studySectionsList","studyRaceCard"],gamesPage:["missAdminCount","missViewerCount"]};
+function weztyCacheKey(page){return "weztySectionCacheV1:"+currentWeztyRole+":"+page;}
+function weztyRestoreSectionCache(page){
+ try{
+  const raw=localStorage.getItem(weztyCacheKey(page));if(!raw)return;
+  const saved=JSON.parse(raw);if(!saved||Date.now()-saved.at>7*864e5)return;
+  (WEZTY_CACHE_CONTAINERS[page]||[]).forEach(id=>{
+   const el=document.getElementById(id);
+   if(el&&typeof saved.html[id]==="string"&&saved.html[id])el.innerHTML=saved.html[id];
+  });
+  if(page==="comingPage")requestAnimationFrame(()=>{privateChatMessages.scrollTop=privateChatMessages.scrollHeight;});
+ }catch(e){}
+}
+function weztySaveSectionCache(page){
+ try{
+  const html={};let size=0;
+  (WEZTY_CACHE_CONTAINERS[page]||[]).forEach(id=>{
+   const el=document.getElementById(id);if(!el)return;
+   html[id]=el.innerHTML;size+=html[id].length;
+  });
+  if(size>200000)return;
+  localStorage.setItem(weztyCacheKey(page),JSON.stringify({at:Date.now(),html}));
+ }catch(e){}
+}
+Object.keys(WEZTY_CACHE_CONTAINERS).forEach(page=>{
+ let timer=null;
+ const save=()=>{clearTimeout(timer);timer=setTimeout(()=>weztySaveSectionCache(page),800);};
+ WEZTY_CACHE_CONTAINERS[page].forEach(id=>{
+  const el=document.getElementById(id);
+  if(el)new MutationObserver(save).observe(el,{childList:true,subtree:true,characterData:true});
+ });
+});
 const weztyLazyLoaded=new Set();
 function weztyLazyLoad(page){
  if(!currentWeztyRole||weztyLazyLoaded.has(page))return;
  weztyLazyLoaded.add(page);
+ weztyRestoreSectionCache(page);
  try{
   if(page==="comingPage")listenToPrivateChat();
   else if(page==="studyPage")listenToStudyRace();
