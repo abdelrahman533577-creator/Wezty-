@@ -839,8 +839,8 @@ function checkWeztyNotifications() {
   try { checkPrivateMessages(); } catch (e) { Logger.log('checkPrivateMessages error: ' + e); }
   try { checkReadReceipts(); } catch (e) { Logger.log('checkReadReceipts error: ' + e); }
   try { checkAppOpens(); } catch (e) { Logger.log('checkAppOpens error: ' + e); }
-  if (!slow) return;
   try { checkDailyMessage(); } catch (e) { Logger.log('checkDailyMessage error: ' + e); }
+  if (!slow) return;
   try { checkKnowGame(); } catch (e) { Logger.log('checkKnowGame error: ' + e); }
   try { checkStudyRace(); } catch (e) { Logger.log('checkStudyRace error: ' + e); }
   try { checkLoveSurprise(); } catch (e) { Logger.log('checkLoveSurprise error: ' + e); }
