@@ -897,8 +897,8 @@ button:focus,button:active,a:focus,a:active,.nav-btn:focus,.nav-btn:active,#wezt
 (function(){var form=document.getElementById("weztyLoginForm");var err=document.getElementById("weztyAuthError");window.addEventListener("error",function(e){if(err&&e&&e.message){err.textContent="خطأ في تحميل التطبيق: "+e.message;}});setTimeout(function(){if(!window.__weztyLoginReady&&err){err.textContent="التطبيق بيحمّل ببطء شديد. اقفل التطبيق خالص وافتحه تاني، ولو فضلت المشكلة امسح ذاكرة التخزين بتاعة التطبيق من إعدادات الموبايل.";}},15000);if(!form)return;form.addEventListener("submit",function(e){e.preventDefault();setTimeout(function(){if(!window.__weztyLoginReady&&err){err.textContent="كود الدخول مشتغلش في التطبيق. اقفل التطبيق خالص وافتحه تاني، ولو فضلت المشكلة امسح ذاكرة التخزين بتاعة التطبيق من إعدادات الموبايل.";}},2000);},true);})();
 </script>
 <script type="module">
-import{initializeApp}from"https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";import{getFirestore,doc,setDoc,getDoc,serverTimestamp,onSnapshot,runTransaction,collection,addDoc,deleteDoc,updateDoc,query,orderBy,increment,getDocs,where,limit,limitToLast}from"https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";import{getAuth,signInWithEmailAndPassword,onAuthStateChanged,signOut,setPersistence,browserLocalPersistence}from"https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
-const firebaseConfig={apiKey:"AIzaSyD4I4NviTS4pNo5hxksiGDr-2SiOVaj4AI",authDomain:"zozo-41d24.firebaseapp.com",projectId:"zozo-41d24",storageBucket:"zozo-41d24.firebasestorage.app",messagingSenderId:"872003176089",appId:"1:872003176089:web:c9d522e470d6e7124b5a08",measurementId:"G-HZRTXWPJSX"};const app=initializeApp(firebaseConfig),db=getFirestore(app),auth=getAuth(app);
+import{initializeApp}from"https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";import{getFirestore,initializeFirestore,persistentLocalCache,persistentMultipleTabManager,doc,setDoc,getDoc,serverTimestamp,onSnapshot,runTransaction,collection,addDoc,deleteDoc,updateDoc,query,orderBy,increment,getDocs,where,limit,limitToLast}from"https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";import{getAuth,signInWithEmailAndPassword,onAuthStateChanged,signOut,setPersistence,browserLocalPersistence}from"https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+const firebaseConfig={apiKey:"AIzaSyD4I4NviTS4pNo5hxksiGDr-2SiOVaj4AI",authDomain:"zozo-41d24.firebaseapp.com",projectId:"zozo-41d24",storageBucket:"zozo-41d24.firebasestorage.app",messagingSenderId:"872003176089",appId:"1:872003176089:web:c9d522e470d6e7124b5a08",measurementId:"G-HZRTXWPJSX"};const app=initializeApp(firebaseConfig);let db;try{db=initializeFirestore(app,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})});}catch(e){console.warn("WEZTY firestore cache:",e);db=getFirestore(app);}const auth=getAuth(app);
 /* Login once: keep the session in local storage so reopening the app
    goes straight in; the login form only shows when signed out. */
 const weztyAuthPersistence=setPersistence(auth,browserLocalPersistence).catch(e=>{console.warn("WEZTY auth persistence:",e)});
@@ -2152,6 +2152,61 @@ let photosPageOpen=false,photosLightboxId=null,photosAdding=false,photosCaptionT
 const PHOTOS_DATAURL_RE=/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/;
 const PHOTOS_VIDEO_MAX_BYTES=9*1024*1024,PHOTOS_CHUNK_CHARS=700000;
 const photosVideoUrlCache={},photosVideoUrlPromises={};
+/* Device cache like Music: image/poster/video blobs live in Cache Storage
+   (wezty-photos-v1) after first view; light metadata in localStorage so the
+   gallery renders offline. Firestore persistent cache above means repeat
+   opens serve docs from IndexedDB instead of re-reading base64/chunks. */
+const PHOTOS_CACHE_NAME="wezty-photos-v1",PHOTOS_META_KEY="weztyPhotosMetaV1";
+const photosBlobUrls={},photosBlobPromises={};
+function photosCacheKey(ph,kind){return "https://wezty.local/photos/"+encodeURIComponent(ph.id)+"/"+kind+"?v="+Number(ph.createdAtMs||0);}
+function photosDataUrlBlob(dataUrl){const parts=String(dataUrl).split(",");const bin=atob(parts[1]||"");const bytes=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);return new Blob([bytes],{type:"image/jpeg"});}
+async function photosCacheGet(ph,kind){
+ if(!("caches" in window))return null;
+ try{const cache=await caches.open(PHOTOS_CACHE_NAME);const hit=await cache.match(photosCacheKey(ph,kind));return hit?await hit.blob():null;}catch(e){return null;}
+}
+async function photosCachePut(ph,kind,blob){
+ if(!("caches" in window)||!blob)return;
+ try{const cache=await caches.open(PHOTOS_CACHE_NAME);await cache.put(photosCacheKey(ph,kind),new Response(blob,{headers:{"Content-Type":blob.type||"application/octet-stream"}}));}catch(e){}
+}
+async function photosCacheDelete(ph){
+ delete photosBlobUrls[ph.id];delete photosVideoUrlCache[ph.id];
+ if(!("caches" in window))return;
+ try{const cache=await caches.open(PHOTOS_CACHE_NAME);await cache.delete(photosCacheKey(ph,"image"));await cache.delete(photosCacheKey(ph,"video"));}catch(e){}
+}
+function photosImageUrl(ph){
+ if(photosBlobUrls[ph.id])return Promise.resolve(photosBlobUrls[ph.id]);
+ if(photosBlobPromises[ph.id])return photosBlobPromises[ph.id];
+ photosBlobPromises[ph.id]=(async function(){
+  let blob=await photosCacheGet(ph,"image");
+  if(!blob&&typeof ph.dataUrl==="string"&&PHOTOS_DATAURL_RE.test(ph.dataUrl)){blob=photosDataUrlBlob(ph.dataUrl);await photosCachePut(ph,"image",blob);}
+  if(!blob)return ph.dataUrl||"";
+  const url=URL.createObjectURL(blob);photosBlobUrls[ph.id]=url;return url;
+ })();
+ return photosBlobPromises[ph.id];
+}
+function photosHydrateImages(root){
+ (root||document).querySelectorAll("img[data-photo-img]").forEach(function(img){
+  const ph=photosState.find(function(x){return x.id===img.dataset.photoImg;});if(!ph)return;
+  photosImageUrl(ph).then(function(url){if(url&&img.isConnected&&img.src!==url)img.src=url;}).catch(function(){});
+ });
+ document.querySelectorAll("video[data-photo-poster]").forEach(function(v){
+  const ph=photosState.find(function(x){return x.id===v.dataset.photoPoster;});if(!ph)return;
+  photosImageUrl(ph).then(function(url){if(url&&v.isConnected)v.poster=url;}).catch(function(){});
+ });
+}
+function photosSaveMeta(){
+ try{
+  const light=photosState.map(function(ph){return{id:ph.id,role:ph.role,addedBy:ph.addedBy,createdAtMs:ph.createdAtMs,caption:ph.caption||"",heartAdmin:!!ph.heartAdmin,heartViewer:!!ph.heartViewer,mediaType:ph.mediaType||"photo",videoMime:ph.videoMime||"",videoDuration:ph.videoDuration||0,chunkCount:ph.chunkCount||0};});
+  localStorage.setItem(PHOTOS_META_KEY,JSON.stringify({pinnedId:photosPinnedId,items:light}));
+ }catch(e){}
+}
+function photosLoadMeta(){
+ try{
+  const raw=JSON.parse(localStorage.getItem(PHOTOS_META_KEY)||"null");
+  if(raw&&Array.isArray(raw.items)&&raw.items.length){photosState=raw.items;if(typeof raw.pinnedId==="string")photosPinnedId=raw.pinnedId;return true;}
+ }catch(e){}
+ return false;
+}
 function photosIsVideo(ph){return !!(ph&&ph.mediaType==="video");}
 function photosDurationLabel(sec){sec=Math.max(0,Math.round(Number(sec)||0));return Math.floor(sec/60)+":"+String(sec%60).padStart(2,"0");}
 function photosVideoMime(ph){
@@ -2165,6 +2220,8 @@ async function photosLoadVideoUrl(ph){
  if(photosVideoUrlCache[ph.id])return photosVideoUrlCache[ph.id];
  if(photosVideoUrlPromises[ph.id])return photosVideoUrlPromises[ph.id];
  photosVideoUrlPromises[ph.id]=(async function(){
+  const cached=await photosCacheGet(ph,"video");
+  if(cached){const curl=URL.createObjectURL(cached);photosVideoUrlCache[ph.id]=curl;return curl;}
   // No orderBy here: where()+orderBy() needs a composite index that does
   // not exist, which made every chunk query fail. Sort client-side instead.
   const snap=await getDocs(query(collection(db,"wezty_photo_chunks"),where("photoId","==",ph.id)));
@@ -2179,7 +2236,9 @@ async function photosLoadVideoUrl(ph){
    for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
    return bytes;
   });
-  const url=URL.createObjectURL(new Blob(blobs,{type:photosVideoMime(ph)}));
+  const vblob=new Blob(blobs,{type:photosVideoMime(ph)});
+  await photosCachePut(ph,"video",vblob);
+  const url=URL.createObjectURL(vblob);
   photosVideoUrlCache[ph.id]=url;return url;
  })();
  try{return await photosVideoUrlPromises[ph.id];}
@@ -2213,7 +2272,7 @@ function renderPhotos(animate){
  }
  const pinned=photosPinnedId?photosState.find(function(x){return x.id===photosPinnedId;}):null;
  const first=pinned||photosState[0];
- const heroMedia=photosIsVideo(first)?'<video id="photosHeroVideo" autoplay muted loop playsinline webkit-playsinline preload="auto" poster="'+first.dataUrl+'"></video>':'<img src="'+first.dataUrl+'" alt="صورة من ذكرياتكم 💗">';
+ const heroSrc=photosBlobUrls[first.id]||first.dataUrl||"";const heroMedia=photosIsVideo(first)?'<video id="photosHeroVideo" data-photo-poster="'+owEscape(first.id)+'" autoplay muted loop playsinline webkit-playsinline preload="auto" poster="'+heroSrc+'"></video>':'<img data-photo-img="'+owEscape(first.id)+'" src="'+heroSrc+'" alt="صورة من ذكرياتكم 💗">';
  hero.innerHTML='<button type="button" class="photos-hero" data-photo-open="'+owEscape(first.id)+'" aria-label="'+(pinned?"الذكرى الرئيسية المثبتة":"أحدث ذكرى")+'">'+heroMedia+'<span class="photos-hero-meta">'+(pinned?"📌 صورتنا الرئيسية 💗 — ضافها ":"أحدث ذكرى 📸 — ضافها ")+owEscape(photosWho(first))+(photosWhen(first)?" • "+owEscape(photosWhen(first)):"")+'</span></button>';
  if(photosIsVideo(first))photosHydrateHeroVideo(first);
  grid.innerHTML=photosState.map(function(ph,i){
@@ -2222,8 +2281,9 @@ function renderPhotos(animate){
   const pin=currentWeztyRole==="admin"?'<button type="button" class="photos-pin'+(isPinned?" pinned":"")+'" data-photo-pin="'+owEscape(ph.id)+'" aria-label="'+(isPinned?"الصورة الرئيسية المثبتة":"ثبت الصورة الرئيسية")+'">📌</button>':(isPinned?'<span class="photos-pinned-badge">📌 الرئيسية</span>':"");
   const like='<button type="button" class="photos-like'+(photosILiked(ph)?" liked":"")+'" data-photo-like="'+owEscape(ph.id)+'" aria-label="حب الصورة">'+photosLikeLabel(ph)+'</button>';
   const vbadge=photosIsVideo(ph)?'<span class="photos-video-badge">▶ '+photosDurationLabel(ph.videoDuration)+'</span>':"";
-  return '<div class="photos-card" style="--d:'+(animate?Math.min(i*0.07,0.7):0)+'s"><button type="button" class="photos-card-main" data-photo-open="'+owEscape(ph.id)+'"><img src="'+ph.dataUrl+'" alt="ذكرى من ذكرياتكم 💗" loading="lazy" decoding="async"><span class="photos-card-meta">'+owEscape(photosWho(ph))+(photosWhen(ph)?" • "+owEscape(photosWhen(ph)):"")+'</span></button>'+vbadge+pin+like+del+'</div>';
+  return '<div class="photos-card" style="--d:'+(animate?Math.min(i*0.07,0.7):0)+'s"><button type="button" class="photos-card-main" data-photo-open="'+owEscape(ph.id)+'"><img data-photo-img="'+owEscape(ph.id)+'" src="'+(photosBlobUrls[ph.id]||ph.dataUrl||"")+'" alt="ذكرى من ذكرياتكم 💗" loading="lazy" decoding="async"><span class="photos-card-meta">'+owEscape(photosWho(ph))+(photosWhen(ph)?" • "+owEscape(photosWhen(ph)):"")+'</span></button>'+vbadge+pin+like+del+'</div>';
  }).join("");
+ photosHydrateImages(grid);photosHydrateImages(hero);
 }
 function photosHeartsBurst(originEl){
  try{
@@ -2310,6 +2370,8 @@ async function photosDelete(id){
    if(photosVideoUrlCache[id]){URL.revokeObjectURL(photosVideoUrlCache[id]);delete photosVideoUrlCache[id];}
   }
   await deleteDoc(doc(db,"wezty_photos",id));
+  await photosCacheDelete(ph);
+  photosState=photosState.filter(function(x){return x.id!==id;});photosSaveMeta();renderPhotos(false);
   if(photosLightboxId===id)closePhotosLightbox();
   photosSetStatus("اتمسحت الصورة خلاص 🗑️");
  }catch(err){
@@ -2374,7 +2436,7 @@ function openPhotosLightbox(id){
  photosLightboxId=id;
  const lbImg=document.getElementById("photosLightboxImg"),lbVid=document.getElementById("photosLightboxVideo");
  if(photosIsVideo(ph)){
-  lbImg.style.display="none";lbVid.style.display="block";lbVid.poster=ph.dataUrl;lbVid.playsInline=true;lbVid.setAttribute("playsinline","");lbVid.setAttribute("webkit-playsinline","");
+  lbImg.style.display="none";lbVid.style.display="block";lbVid.poster=photosBlobUrls[ph.id]||ph.dataUrl||"";photosImageUrl(ph).then(function(u){if(u&&photosLightboxId===id)lbVid.poster=u;}).catch(function(){});lbVid.playsInline=true;lbVid.setAttribute("playsinline","");lbVid.setAttribute("webkit-playsinline","");
   photosSetStatus("جاري تحميل الفيديو... 🎬");
   lbVid.onerror=function(){if(photosLightboxId===id)photosSetStatus("الفيديو ما اشتغلش على الجهاز ده، جرب تقفل وتفتح 💗");};
   photosLoadVideoUrl(ph).then(function(url){
@@ -2385,7 +2447,7 @@ function openPhotosLightbox(id){
   }).catch(function(e){console.warn("WEZTY lightbox video:",e);photosSetStatus("الفيديو ما اتحملش، راجع الاتصال وحاول تاني 💗");});
  }else{
   lbVid.pause();lbVid.removeAttribute("src");lbVid.style.display="none";
-  lbImg.style.display="block";lbImg.src=ph.dataUrl;
+  lbImg.style.display="block";lbImg.src=photosBlobUrls[ph.id]||ph.dataUrl||"";photosImageUrl(ph).then(function(u){if(u&&photosLightboxId===id&&lbImg.src!==u)lbImg.src=u;}).catch(function(){});
  }
  document.getElementById("photosLightboxMeta").textContent="ضافها "+photosWho(ph)+(photosWhen(ph)?" • "+photosWhen(ph):"")+(photosIsVideo(ph)?" 🎬":" 📸");
  document.getElementById("photosLightboxDelete").style.display=photosCanDelete(ph)?"block":"none";
@@ -2407,11 +2469,13 @@ function closePhotosLightbox(){
 }
 function listenToPhotos(){
  stopPhotosListeners();
+ if(!photosState.length&&photosLoadMeta())renderPhotos(false);
  try{
   photosUnsub=onSnapshot(query(collection(db,"wezty_photos"),orderBy("createdAtMs","desc"),limit(60)),function(snap){
    photosState=snap.docs.map(function(d){return Object.assign({id:d.id},d.data());})
     .filter(function(ph){return typeof ph.dataUrl==="string"&&PHOTOS_DATAURL_RE.test(ph.dataUrl);})
     .sort(function(a,b){return Number(b.createdAtMs||0)-Number(a.createdAtMs||0);});
+   photosSaveMeta();
    renderPhotos(false);
    if(photosLightboxId){
     const cur=photosState.find(function(x){return x.id===photosLightboxId;});
@@ -2423,6 +2487,7 @@ function listenToPhotos(){
   });
   photosTextUnsub=onSnapshot(doc(db,"wezty_photos_text","main"),function(snap){
    photosPinnedId=snap.exists()&&typeof snap.data().pinnedPhotoId==="string"&&snap.data().pinnedPhotoId?snap.data().pinnedPhotoId:null;
+   photosSaveMeta();
    renderPhotos(false);
    syncPhotosLightboxPin();
   },function(error){console.warn("WEZTY photos pin listener:",error);});
