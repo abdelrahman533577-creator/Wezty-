@@ -815,6 +815,21 @@ function checkAppOpens() {
   if (maxNotified > notifiedMs) setProp('app_opens_notified_last_ms', String(maxNotified));
 }
 
+// Instant ping (optional web-app deploy): runs fast checks on event instead of
+// waiting for the minute trigger. Rate-limited to once per 20s to protect quota.
+// NOT live until deployed as a web app; minute trigger remains the fallback.
+function doPost(e) {
+  var props = PropertiesService.getScriptProperties();
+  var now = Date.now();
+  var last = Number(props.getProperty('instant_ping_last_ms') || 0);
+  if (now - last < 20000) return ContentService.createTextOutput('rate-limited');
+  props.setProperty('instant_ping_last_ms', String(now));
+  try { checkPrivateMessages(); } catch (err) {}
+  try { checkReadReceipts(); } catch (err) {}
+  try { checkAppOpens(); } catch (err) {}
+  return ContentService.createTextOutput('ok');
+}
+
 function checkWeztyNotifications() {
   // Quota tiers (Spark 50k reads/day): fast checks every minute,
   // slow checks every 5 minutes. Private list 25->10.
