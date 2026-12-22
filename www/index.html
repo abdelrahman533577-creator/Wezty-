@@ -897,7 +897,7 @@ button:focus,button:active,a:focus,a:active,.nav-btn:focus,.nav-btn:active,#wezt
 (function(){var form=document.getElementById("weztyLoginForm");var err=document.getElementById("weztyAuthError");window.addEventListener("error",function(e){if(err&&e&&e.message){err.textContent="خطأ في تحميل التطبيق: "+e.message;}});setTimeout(function(){if(!window.__weztyLoginReady&&err){err.textContent="التطبيق بيحمّل ببطء شديد. اقفل التطبيق خالص وافتحه تاني، ولو فضلت المشكلة امسح ذاكرة التخزين بتاعة التطبيق من إعدادات الموبايل.";}},15000);if(!form)return;form.addEventListener("submit",function(e){e.preventDefault();setTimeout(function(){if(!window.__weztyLoginReady&&err){err.textContent="كود الدخول مشتغلش في التطبيق. اقفل التطبيق خالص وافتحه تاني، ولو فضلت المشكلة امسح ذاكرة التخزين بتاعة التطبيق من إعدادات الموبايل.";}},2000);},true);})();
 </script>
 <script type="module">
-import{initializeApp}from"https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";import{getFirestore,doc,setDoc,getDoc,serverTimestamp,onSnapshot,runTransaction,collection,addDoc,deleteDoc,updateDoc,query,orderBy,increment,getDocs,where}from"https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";import{getAuth,signInWithEmailAndPassword,onAuthStateChanged,signOut,setPersistence,browserLocalPersistence}from"https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+import{initializeApp}from"https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";import{getFirestore,doc,setDoc,getDoc,serverTimestamp,onSnapshot,runTransaction,collection,addDoc,deleteDoc,updateDoc,query,orderBy,increment,getDocs,where,limit,limitToLast}from"https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";import{getAuth,signInWithEmailAndPassword,onAuthStateChanged,signOut,setPersistence,browserLocalPersistence}from"https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
 const firebaseConfig={apiKey:"AIzaSyD4I4NviTS4pNo5hxksiGDr-2SiOVaj4AI",authDomain:"zozo-41d24.firebaseapp.com",projectId:"zozo-41d24",storageBucket:"zozo-41d24.firebasestorage.app",messagingSenderId:"872003176089",appId:"1:872003176089:web:c9d522e470d6e7124b5a08",measurementId:"G-HZRTXWPJSX"};const app=initializeApp(firebaseConfig),db=getFirestore(app),auth=getAuth(app);
 /* Login once: keep the session in local storage so reopening the app
    goes straight in; the login form only shows when signed out. */
@@ -1221,8 +1221,8 @@ function renderReadScore(total,streak){
  const next=milestones.find(m=>m>total)||total+100;
  el.innerHTML=`🏆 سكور القراءة<br><b style="font-size:26px">${total}</b> يوم قرينا مع بعض 💗<br>🔥 السلسلة: ${streak} يوم ورا بعض<br>فاضل ${next-total} يوم وتوصلوا لـ ${next} يوم 🎉`;
 }
-async function refreshReadStatus(){const status=document.getElementById("readStatus"),herButton=document.getElementById("herRead"),myButton=document.getElementById("myRead"),dateKey=getDateKey();try{const[herDoc,myDoc]=await Promise.race([Promise.all([getDoc(doc(db,"message_reads",`${dateKey}_her`)),getDoc(doc(db,"message_reads",`${dateKey}_me`))]),new Promise((_,reject)=>setTimeout(()=>reject(new Error("WEZTY read status timed out")),8000))]);const herRead=herDoc.exists()&&herDoc.data().read===true,myRead=myDoc.exists()&&myDoc.data().read===true;herButton.textContent=herRead?"❤️ وزتي سجّلت قراءة رسالة النهارده ✅":"أنا وزتي ❤️ قريت الرسالة";myButton.textContent=myRead?"💙 عبدالرحمن سجّل قراءة رسالة النهارده ✅":"أنا عبدالرحمن 💙 قريت الرسالة";herButton.disabled=herRead;myButton.disabled=myRead;status.textContent="حالة قراءة رسالة النهارده 💌\nوزتي: "+(herRead?"❤️ قريتها وسجّلت القراءة":"لسه مسجلتش القراءة")+"\nعبدالرحمن: "+(myRead?"💙 قرأها وسجّل القراءة":"لسه مسجلش القراءة");if(herRead&&myRead)await updateReadScore(dateKey);try{const scoreDoc=await getDoc(doc(db,"read_scores","current"));const sd=scoreDoc.exists()?scoreDoc.data():{};renderReadScore(typeof sd.total==="number"?sd.total:0,typeof sd.streak==="number"?sd.streak:0)}catch(scoreError){console.error("WEZTY read score:",scoreError)}}catch(error){console.error(error);status.textContent="مش قادر أجيب حالة القراءة دلوقتي. جرّب تحدّث الصفحة."}}
-async function markAsRead(person,buttonId){const button=document.getElementById(buttonId);if(button.disabled)return;const originalText=button.textContent;button.disabled=true;button.textContent="جاري التسجيل... ❤️";try{const current=getDailyIndex(),dateKey=getDateKey();await setDoc(doc(db,"message_reads",`${dateKey}_${person}`),{person,messageNumber:current+1,read:true,dateKey,updatedAt:serverTimestamp()});button.classList.remove("pop");void button.offsetWidth;button.classList.add("pop");await refreshReadStatus()}catch(error){console.error(error);button.textContent=originalText;button.disabled=false;alert("التسجيل ما تمش. اتأكد من الإنترنت وإعدادات Firebase.")}}
+async function refreshReadStatus(){const status=document.getElementById("readStatus"),herButton=document.getElementById("herRead"),myButton=document.getElementById("myRead"),dateKey=getDateKey();try{const[herDoc,myDoc]=await Promise.race([Promise.all([getDoc(doc(db,"message_reads",`${dateKey}_her`)),getDoc(doc(db,"message_reads",`${dateKey}_me`))]),new Promise((_,reject)=>setTimeout(()=>reject(new Error("WEZTY read status timed out")),8000))]);const herRead=herDoc.exists()&&herDoc.data().read===true,myRead=myDoc.exists()&&myDoc.data().read===true;herButton.textContent=herRead?"❤️ وزتي سجّلت قراءة رسالة النهارده ✅":"أنا وزتي ❤️ قريت الرسالة";myButton.textContent=myRead?"💙 عبدالرحمن سجّل قراءة رسالة النهارده ✅":"أنا عبدالرحمن 💙 قريت الرسالة";herButton.disabled=herRead||currentWeztyRole!=="viewer";myButton.disabled=myRead||currentWeztyRole!=="admin";status.textContent="حالة قراءة رسالة النهارده 💌\nوزتي: "+(herRead?"❤️ قريتها وسجّلت القراءة":"لسه مسجلتش القراءة")+"\nعبدالرحمن: "+(myRead?"💙 قرأها وسجّل القراءة":"لسه مسجلش القراءة");if(herRead&&myRead)await updateReadScore(dateKey);try{const scoreDoc=await getDoc(doc(db,"read_scores","current"));const sd=scoreDoc.exists()?scoreDoc.data():{};renderReadScore(typeof sd.total==="number"?sd.total:0,typeof sd.streak==="number"?sd.streak:0)}catch(scoreError){console.error("WEZTY read score:",scoreError)}}catch(error){console.error(error);status.textContent="مش قادر أجيب حالة القراءة دلوقتي. جرّب تحدّث الصفحة."}}
+async function markAsRead(person,buttonId){const button=document.getElementById(buttonId);if(button.disabled)return;if((person==="her"&&currentWeztyRole!=="viewer")||(person==="me"&&currentWeztyRole!=="admin"))return;const originalText=button.textContent;button.disabled=true;button.textContent="جاري التسجيل... ❤️";try{const current=getDailyIndex(),dateKey=getDateKey();await setDoc(doc(db,"message_reads",`${dateKey}_${person}`),{person,messageNumber:current+1,read:true,dateKey,updatedAt:serverTimestamp()});button.classList.remove("pop");void button.offsetWidth;button.classList.add("pop");await refreshReadStatus()}catch(error){console.error(error);button.textContent=originalText;button.disabled=false;alert("التسجيل ما تمش. اتأكد من الإنترنت وإعدادات Firebase.")}}
 document.getElementById("herRead").addEventListener("click",()=>markAsRead("her","herRead"));document.getElementById("myRead").addEventListener("click",()=>markAsRead("me","myRead"));
 
 let lastTouchTime=0;const heartEmojis=["💗","💖","💜","💕","💘","❤️","🩷"],sparkleEmojis=["✨","⭐","✦","💫","🌟","✧"];function randomItem(array){return array[Math.floor(Math.random()*array.length)]}
@@ -1915,12 +1915,15 @@ function actFormatMs(ms){
   return p.day+"/"+p.month+"/"+p.year+" الساعة "+h12+":"+p.minute+" "+suffix;
  }catch(e){return new Date(n).toLocaleString("ar-EG");}
 }
-function recordViewerAppOpen(user){
+let viewerAppOpenPendingMs=0,viewerAppOpenRetryTimer=null;
+function recordViewerAppOpen(user,retryMs){
  try{
   if(currentWeztyRole!=="viewer"||!user||user.uid!==WEZTY_VIEWER_UID)return;
-  const now=Date.now();
-  if(now-viewerAppOpenLastMs<60000)return;
-  viewerAppOpenLastMs=now;
+  const now=retryMs||Date.now();
+  if(!retryMs&&now-viewerAppOpenLastMs<60000)return;
+  viewerAppOpenLastMs=Date.now();
+  viewerAppOpenPendingMs=now;
+  try{localStorage.setItem("weztyAppOpenPendingMs",String(now))}catch(e){}
   const dateKey=actCairoDateKey();
   const event={id:user.uid+"_"+now+"_"+Math.random().toString(36).slice(2,8),openedAtMs:now,dateKey:dateKey,uid:user.uid,role:"viewer"};
   const ref=doc(db,"shared_pets","app_opens");
@@ -1933,14 +1936,14 @@ function recordViewerAppOpen(user){
    const dayKeys=Object.keys(byDay).sort();while(dayKeys.length>90){delete byDay[dayKeys.shift()];}
    events.push(event);
    tx.set(ref,{events:events.slice(-100),totalCount:totalCount,byDay:byDay,lastOpenedAtMs:now,updatedAt:serverTimestamp()},{merge:true});
-  }).catch(err=>console.error("WEZTY app-open record:",err));
+  }).then(()=>{if(viewerAppOpenPendingMs===now){viewerAppOpenPendingMs=0;try{localStorage.removeItem("weztyAppOpenPendingMs")}catch(e){}}}).catch(err=>{console.error("WEZTY app-open record:",err);viewerAppOpenLastMs=0;clearTimeout(viewerAppOpenRetryTimer);viewerAppOpenRetryTimer=setTimeout(()=>{if(auth.currentUser)recordViewerAppOpen(auth.currentUser,now)},120000)});
  }catch(err){console.error("WEZTY app-open record:",err);}
 }
 document.addEventListener("visibilitychange",()=>{
  if(document.visibilityState==="hidden"){viewerAppHiddenAtMs=Date.now();return;}
  if(document.visibilityState!=="visible")return;
  if(currentWeztyRole==="admin"){renderAdminActivity();return;}
- if(viewerAppHiddenAtMs&&Date.now()-viewerAppHiddenAtMs>=30000&&auth.currentUser)recordViewerAppOpen(auth.currentUser);
+ if(auth.currentUser&&(viewerAppOpenPendingMs||(viewerAppHiddenAtMs&&Date.now()-viewerAppHiddenAtMs>=30000)))recordViewerAppOpen(auth.currentUser,viewerAppOpenPendingMs||0);
  viewerAppHiddenAtMs=0;
 });
 function actStat(label,value){return `<div style="flex:1;min-width:110px;background:rgba(255,255,255,.07);border:1px solid #bd8bdd55;border-radius:12px;padding:10px;text-align:center"><div style="font-size:22px;font-weight:900">${owEscape(value)}</div><div style="font-size:12px;opacity:.85">${owEscape(label)}</div></div>`;}
@@ -2113,7 +2116,7 @@ document.getElementById("studyBackBtn").addEventListener("click",()=>{
 
 function listenToPrivateChat(){
  if(unsubscribePrivateChat){unsubscribePrivateChat();unsubscribePrivateChat=null;}
- const chatQuery=query(collection(db,"private_messages"),orderBy("createdAt","asc"));
+ const chatQuery=query(collection(db,"private_messages"),orderBy("createdAt","asc"),limitToLast(100));
  unsubscribePrivateChat=onSnapshot(chatQuery,renderPrivateChat,error=>{
   console.error("Private chat listener:",error);
   privateChatStatus.textContent="تعذر تحميل الرسائل. راجع صلاحيات Firestore.";
@@ -2405,7 +2408,7 @@ function closePhotosLightbox(){
 function listenToPhotos(){
  stopPhotosListeners();
  try{
-  photosUnsub=onSnapshot(query(collection(db,"wezty_photos"),orderBy("createdAtMs","desc")),function(snap){
+  photosUnsub=onSnapshot(query(collection(db,"wezty_photos"),orderBy("createdAtMs","desc"),limit(60)),function(snap){
    photosState=snap.docs.map(function(d){return Object.assign({id:d.id},d.data());})
     .filter(function(ph){return typeof ph.dataUrl==="string"&&PHOTOS_DATAURL_RE.test(ph.dataUrl);})
     .sort(function(a,b){return Number(b.createdAtMs||0)-Number(a.createdAtMs||0);});
@@ -2614,7 +2617,7 @@ onAuthStateChanged(auth,async user=>{
  currentWeztyRole=user.uid===WEZTY_ADMIN_UID?"admin":"viewer";window.weztyCurrentRole=currentWeztyRole;
  try{localStorage.setItem("weztySignedIn","1")}catch(e){}authGate.classList.remove("wezty-show-login");authGate.style.display="none";
  authError.textContent="";
- setupWeztyPush(user);clearWeztyDeliveredNotifications();recordViewerAppOpen(user);listenToAdminActivity();
+ setupWeztyPush(user);clearWeztyDeliveredNotifications();recordViewerAppOpen(user,Number((function(){try{return localStorage.getItem("weztyAppOpenPendingMs")}catch(e){return 0}})())||0);listenToAdminActivity();
  const applyRemoteContent=saved=>{
   if(Array.isArray(saved.messages)&&saved.messages.every(x=>typeof x==="string"&&x.trim()))messages.splice(0,messages.length,...saved.messages);
   if(saved.gameBanks&&["light","feelings","deep"].every(k=>Array.isArray(saved.gameBanks[k])&&saved.gameBanks[k].length>=6)){Object.keys(gameBanks).forEach(k=>delete gameBanks[k]);Object.assign(gameBanks,saved.gameBanks)}
@@ -2622,7 +2625,7 @@ onAuthStateChanged(auth,async user=>{
   if(Array.isArray(saved.openWhen)&&saved.openWhen.length){const owNorm=owNormalize(saved.openWhen);if(owNorm.length===saved.openWhen.length){openWhenLetters.splice(0,openWhenLetters.length,...owNorm);renderOpenWhen();}}
   render();
  };
- render();try{const contentSnap=await Promise.race([getDoc(doc(db,"wezty_admin","content")),new Promise((_,reject)=>setTimeout(()=>reject(new Error("WEZTY content load timed out")),8000))]);if(contentSnap.exists())applyRemoteContent(contentSnap.data())}catch(loadErr){console.warn("WEZTY remote content unavailable; using bundled content",loadErr)}
+ render();/* quota: content via single listener below, no duplicate getDoc */
  // Keep both devices synchronized while the app is open.
  unsubscribeWeztyContent=onSnapshot(doc(db,"wezty_admin","content"),snap=>{if(snap.exists())applyRemoteContent(snap.data())},error=>console.warn("WEZTY live settings listener:",error));
  authGate.style.display="none";render();listenToPrivateChat();listenToStudyRace();listenToLoveSurprise();listenToMissHearts();listenToHeartCatch();listenToWishStar();listenToPhotos();
