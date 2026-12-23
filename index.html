@@ -314,8 +314,8 @@ body::before{content:none!important;}
 .chat-status{font-size:13px;color:#d9c3ec}
 </style><style id="weztyThemeGlassOverrides">
 :root{--wezty-accent:#d94eaa;--wezty-accent-2:#3856a8;--wezty-panel:rgba(20,12,34,.68);--wezty-soft:rgba(49,27,67,.58);--wezty-border:#d58aff88;--wezty-text:#f8eaff;--wezty-muted:#c6a8df}
-.card,.game-section,.coming-page,.memories-page{background:var(--wezty-panel)!important;border-color:var(--wezty-border)!important;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
-.message,.read-section,.coming-idea,.game-panel,.game-entry,.private-chat-bubble.theirs{background:var(--wezty-soft)!important;border-color:var(--wezty-border)!important;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.game-section,.coming-page,.memories-page{background:var(--wezty-panel)!important;border-color:var(--wezty-border)!important;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+.coming-idea,.game-panel,.game-entry,.private-chat-bubble.theirs{background:var(--wezty-soft)!important;border-color:var(--wezty-border)!important;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
 .private-chat-bubble.mine,.nav-btn.active,.read-btn,.game-action,.level-btn.selected{background:linear-gradient(135deg,var(--wezty-accent),var(--wezty-accent-2))!important}
 .bottom-nav{background:var(--wezty-panel)!important;border-color:var(--wezty-border)!important;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
 .nav-btn{color:var(--wezty-muted)}
@@ -822,6 +822,13 @@ h3{font-size:16px!important;margin:2px 0 4px!important}
 #missHearts,#openWhenCard{margin-top:10px!important;padding:14px 10px!important}
 #missHeartBtn{width:84px!important;height:84px!important;font-size:40px!important;margin-top:10px!important}
 .admin-collapse>summary{font-size:15px!important;line-height:1.4!important}
+</style><style id="weztyNoCardCompactChat">
+#messagesPage .card,#messagesPage .message,#messagesPage .read-section{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+#messagesPage .message,#messagesPage .read-section{padding-left:4px!important;padding-right:4px!important}
+#messagesPage .card h1,#messagesPage .sub,#messagesPage .message,#messagesPage .date,#messagesPage .read-section,#messagesPage .footer{text-shadow:0 2px 12px rgba(0,0,0,.65)}
+.private-chat-form{position:relative!important;display:block!important}
+.private-chat-form textarea{min-height:42px!important;max-height:110px!important;height:42px;padding:10px 14px 10px 58px!important;border-radius:999px!important;resize:none!important;line-height:1.4!important;overflow-y:auto}
+#privateChatSend{position:absolute!important;left:5px;bottom:5px;width:44px!important;height:34px!important;padding:0!important;margin:0!important;border-radius:999px!important;font-size:16px!important;line-height:1!important;display:flex;align-items:center;justify-content:center}
 </style></head><body>
 <div id="weztyTimeOverlay" aria-hidden="true"></div>
 <div id="numberWinCelebration" class="number-win-celebration" aria-hidden="true">
@@ -926,7 +933,7 @@ h3{font-size:16px!important;margin:2px 0 4px!important}
  <button id="photosLightboxPin" type="button" style="display:none">📌 ثبّت دي الصورة الرئيسية</button>
  <button id="photosLightboxDelete" type="button" style="display:none">امسح الصورة 🗑️</button>
 </div>
-<section class="page-section" id="comingPage"><main class="private-chat"><div class="coming-badge">💌 Private messages</div><h2 class="coming-title">Chat</h2><p class="coming-subtitle">أي رسالة تبعتها هتظهر عند الطرف التاني مباشرة ❤️</p><div id="privateChatStatus" class="chat-status" style="display:none!important" aria-hidden="true">جاري الاتصال...</div><div id="weztyPushStatus" class="chat-status" style="display:none!important" aria-hidden="true">الإشعارات: جاري التحقق...</div><button id="weztyPushRetry" class="game-action" type="button" style="display:none!important" aria-hidden="true" tabindex="-1">إعادة تسجيل الإشعارات 🔔</button><div id="privateChatMessages" class="private-chat-messages" aria-live="polite"></div><form id="privateChatForm" class="private-chat-form"><textarea id="privateChatInput" maxlength="2000" rows="2" placeholder="اكتب رسالتك هنا..." required></textarea><button id="privateChatSend" class="game-action" type="submit">إرسال 💌</button></form></main></section><div id="musicDock" aria-label="مشغل الأغاني">
+<section class="page-section" id="comingPage"><main class="private-chat"><h2 class="coming-title">Chat</h2><p class="coming-subtitle">أي رسالة تبعتها هتظهر عند الطرف التاني مباشرة ❤️</p><div id="privateChatStatus" class="chat-status" style="display:none!important" aria-hidden="true">جاري الاتصال...</div><div id="weztyPushStatus" class="chat-status" style="display:none!important" aria-hidden="true">الإشعارات: جاري التحقق...</div><button id="weztyPushRetry" class="game-action" type="button" style="display:none!important" aria-hidden="true" tabindex="-1">إعادة تسجيل الإشعارات 🔔</button><div id="privateChatMessages" class="private-chat-messages" aria-live="polite"></div><form id="privateChatForm" class="private-chat-form"><textarea id="privateChatInput" maxlength="2000" rows="1" placeholder="اكتب رسالتك هنا..." required></textarea><button id="privateChatSend" class="game-action" type="submit" aria-label="إرسال">💌</button></form></main></section><div id="musicDock" aria-label="مشغل الأغاني">
  <div class="music-dock-main">
   <div class="music-art" id="musicDockArt">🎵</div>
   <button id="musicDockInfo" type="button"><strong id="musicDockTitle">—</strong><small id="musicDockArtist">—</small></button>
@@ -2847,13 +2854,13 @@ function applyWeztyTheme(theme){
  document.body.style.setProperty("background-attachment",wallpaper?"fixed":"scroll","important");
  document.body.style.setProperty("color",t.text,"important");
  // Glass surfaces throughout the site: cards, question panels, chat, memories and navigation.
- const glassSurfaces=".card,.game-section,.coming-page,.memories-page,#weztyAdminPanel .admin-inner";
+ const glassSurfaces=".game-section,.coming-page,.memories-page,#weztyAdminPanel .admin-inner";
  document.querySelectorAll(glassSurfaces).forEach(el=>{
   el.style.setProperty("background",t.panel,"important");el.style.borderColor=t.border;
   el.style.boxShadow=`0 0 25px ${t.accent}25,0 15px 45px #0007`;
   el.style.backdropFilter="blur(18px)";el.style.webkitBackdropFilter="blur(18px)";
  });
- const innerGlass=".message,.read-section,.coming-idea,.game-panel,.game-entry,.private-chat-bubble.theirs,.game-question-card,.question-card,.answer-card";
+ const innerGlass=".coming-idea,.game-panel,.game-entry,.private-chat-bubble.theirs,.game-question-card,.question-card,.answer-card";
  document.querySelectorAll(innerGlass).forEach(el=>{
   el.style.setProperty("background",t.soft,"important");el.style.borderColor=t.border;
   el.style.backdropFilter="blur(14px)";el.style.webkitBackdropFilter="blur(14px)";
@@ -3828,4 +3835,4 @@ renderList();
  if(active()){var bar=document.getElementById("weztyViewAsHerBar");if(bar)bar.style.display="flex"}
 })();
 </script>
-</body></html>
+<script>(function(){var i=document.getElementById("privateChatInput");if(!i)return;function g(){i.style.height="42px";i.style.height=Math.min(i.scrollHeight,110)+"px";i.style.borderRadius=i.scrollHeight>52?"20px":"999px"}i.addEventListener("input",g);var f=document.getElementById("privateChatForm");if(f)f.addEventListener("submit",function(){setTimeout(g,50)});g()})();</script></body></html>
