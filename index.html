@@ -884,11 +884,11 @@ h3{font-size:16px!important;margin:2px 0 4px!important}
    <div class="center-kicker">💗 HEART CATCH</div>
    <h2 class="center-title">صيد القلوب</h2>
    <p class="center-subtitle">قلوب بتقع من السما... دوسي عليها واصطاديها قبل ما توصل الأرض، وكل ما تجمعي أكثر تطلعلك رسالة 💌</p>
-   <div class="hc-bar"><span>⏱️ <b id="hcTime">30</b></span><span>💗 <b id="hcScore">0</b></span><span id="hcBestLine">أحسن نتيجة: —</span></div>
+   <div class="hc-bar"><span>⏱️ <b id="hcTime">60</b></span><span>💗 <b id="hcScore">0</b></span><span id="hcBestLine">أحسن نتيجة: —</span></div>
    <div id="hcArea">
     <div id="hcToast"></div>
     <div id="hcOverlay">
-     <div id="hcOverlayText">جاهزة تصطادي قلوب؟ 💗<br><small>30 ثانية... والقلب الدهبي بـ5</small></div>
+     <div id="hcOverlayText">جاهزة تصطادي قلوب؟ 💗<br><small>دقيقة كاملة... والقلب الدهبي بـ5</small></div>
      <button id="hcStartBtn" type="button">ابدأي الصيد 🏹</button>
     </div>
    </div>
@@ -1585,7 +1585,8 @@ document.getElementById("missHeartBtn").addEventListener("click",async()=>{
  catch(e){console.error("miss heart press:",e);renderMissHearts();}
 });
 // لعبة صيد القلوب — أحسن النتائج في shared_pets/heart_catch.
-let hcPlaying=false,hcScore=0,hcTimeLeft=30,hcSpawnTimer=null,hcClockTimer=null,hcBestState=null,hcBestUnsub=null,hcMilestonesHit=new Set();
+const HC_DURATION=60;
+let hcPlaying=false,hcScore=0,hcTimeLeft=HC_DURATION,hcSpawnTimer=null,hcClockTimer=null,hcBestState=null,hcBestUnsub=null,hcMilestonesHit=new Set();
 const hcRef=()=>doc(db,"shared_pets","heart_catch");
 const HC_MILESTONES=[
  [10,"10 قلوب! بداية حلوة أوي 💗","10 قلوب! بداية حلوة أوي 💗"],
@@ -1617,7 +1618,7 @@ function hcSpawnHeart(){
  b.textContent=golden?"💛":["💗","💖","❤️","💕"][Math.floor(Math.random()*4)];
  b.style.left=(Math.random()*86)+"%";
  b.style.fontSize=(34+Math.random()*22)+"px";
- b.style.animationDuration=Math.max(1500,3400-(30-hcTimeLeft)*55-Math.random()*500)+"ms";
+ b.style.animationDuration=Math.max(1500,3400-(HC_DURATION-hcTimeLeft)*28-Math.random()*500)+"ms";
  b.addEventListener("pointerdown",event=>{
   event.preventDefault();if(!hcPlaying||b.classList.contains("caught"))return;
   b.classList.add("caught");
@@ -1630,7 +1631,7 @@ function hcSpawnHeart(){
  });
  b.addEventListener("animationend",()=>b.remove());
  area.appendChild(b);
- hcSpawnTimer=setTimeout(hcSpawnHeart,Math.max(340,680-(30-hcTimeLeft)*11));
+ hcSpawnTimer=setTimeout(hcSpawnHeart,Math.max(340,680-(HC_DURATION-hcTimeLeft)*6));
 }
 function hcStopGame(save){
  hcPlaying=false;
@@ -1656,9 +1657,9 @@ function hcStopGame(save){
 }
 function hcStartGame(){
  hcStopGame(false);
- hcScore=0;hcTimeLeft=30;hcMilestonesHit=new Set();hcPlaying=true;
+ hcScore=0;hcTimeLeft=HC_DURATION;hcMilestonesHit=new Set();hcPlaying=true;
  document.getElementById("hcScore").textContent="0";
- document.getElementById("hcTime").textContent="30";
+ document.getElementById("hcTime").textContent=HC_DURATION;
  document.getElementById("hcOverlay").style.display="none";
  hcSpawnHeart();
  hcClockTimer=setInterval(()=>{
