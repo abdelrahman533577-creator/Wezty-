@@ -829,6 +829,30 @@ h3{font-size:16px!important;margin:2px 0 4px!important}
 .private-chat-form{position:relative!important;display:block!important;line-height:0!important}
 .private-chat-form textarea{display:block!important;box-sizing:border-box!important;min-height:42px!important;max-height:110px!important;height:42px;padding:10px 14px 10px 50px!important;border-radius:999px!important;resize:none!important;line-height:1.4!important;overflow-y:auto}
 #privateChatSend{position:absolute!important;left:4px!important;top:50%!important;bottom:auto!important;width:34px!important;height:34px!important;min-width:34px!important;box-sizing:border-box!important;padding:0!important;margin:0!important;border:0!important;border-radius:50%!important;color:#fff!important;transform:translateY(-50%)!important;line-height:0!important;display:grid!important;place-items:center!important}#privateChatSend svg{display:block!important;width:18px!important;height:18px!important;margin:0!important;transform:translateX(1.5px)}
+</style><style id="weztyNoCards">
+/* No cards anywhere: content sits directly on the theme background (like Chat / Our Message). Buttons, inputs, chat bubbles and photo images keep their shape. */
+.card,.game-section,.coming-page,.memories-page,.memory-counter,.game-center-page,.center-game-card,.game-panel,.game-entry,.coming-idea,.number-secret-box,.number-history-row,.study-row,.study-lecture,.music-hero,.music-tabs,.music-row,.music-empty,.photos-card,.photos-card-meta,.photos-hero,.photos-hero-meta,.photos-empty,.intro-card,.win-celebration-card,#missHearts,#openWhenCard,#hcArea,#hcOverlay,#weztyBook,#openWhenModal>div,#musicDock{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+#weztyAuthGate .auth-card,#weztyAdminPanel .admin-inner{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.memory-counter:after{display:none!important}
+.memory-counter+.memory-counter{border-top:1px solid rgba(255,246,238,.22)!important}
+.center-game-card,.study-row,.study-lecture,.music-row,.game-entry,.number-history-row{border-bottom:1px solid rgba(255,246,238,.16)!important}
+.music-row.playing,.music-row.is-playing-now{border-bottom:1px solid rgba(216,138,165,.75)!important}
+.music-row.playing .music-row-title,.music-row.is-playing-now .music-row-title{color:#f6c9d8!important}
+.photos-hero img,.photos-hero video,.photos-card-main img{border-radius:18px!important}
+.photos-card{overflow:visible!important}
+.photos-card-meta{text-shadow:0 2px 10px rgba(0,0,0,.7)}
+#missHeartsTitle,#openWhenCard>div:first-child{color:#f6c9d8!important;text-shadow:0 2px 12px rgba(0,0,0,.65)}
+#missHearts>div,#missHearts>div>div,#missHearts>div>div>div,#openWhenCard>div:nth-child(2){color:var(--wezty-text,#fff6ee)!important;text-shadow:0 2px 12px rgba(0,0,0,.65)}
+#hcOverlayText{color:var(--wezty-text,#fff6ee)!important;text-shadow:0 2px 12px rgba(0,0,0,.65)}
+#weztyBook{color:var(--wezty-text,#fff6ee)!important}
+#weztyBookDate,#weztyBookCount{color:#f6c9d8!important}
+#openWhenModalTitle{color:#f6c9d8!important;text-shadow:0 2px 12px rgba(0,0,0,.7)}
+#openWhenModalBody{color:var(--wezty-text,#fff6ee)!important;text-shadow:0 2px 12px rgba(0,0,0,.7)}
+.memory-days{font-variant-numeric:tabular-nums}
+.game-section,.memories-page,.game-center-page,.study-page,.music-page,.photos-page,.intro-card,.auth-card,.admin-inner{text-shadow:0 2px 12px rgba(0,0,0,.45)}
+/* Modals/lightboxes show the active theme background instead of a solid dark overlay. */
+#photosLightbox,#openWhenModal,.number-win-celebration,#weztyAdminPanel,#weztyAuthGate{background-color:#1d100b!important;background-image:linear-gradient(180deg,var(--wezty-overlay,rgba(22,10,16,.52)),var(--wezty-overlay,rgba(22,10,16,.52))),var(--wezty-wallpaper,none)!important;background-position:center!important;background-size:cover!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.photos-lightbox-meta,.photos-caption{text-shadow:0 2px 12px rgba(0,0,0,.75)}
 </style></head><body>
 <div id="weztyTimeOverlay" aria-hidden="true"></div>
 <div id="numberWinCelebration" class="number-win-celebration" aria-hidden="true">
@@ -2850,18 +2874,20 @@ function applyWeztyTheme(theme){
  root.style.setProperty("--wezty-border",t.border);
  root.style.setProperty("--wezty-text",t.text);
  root.style.setProperty("--wezty-muted",t.muted);
+ const overlayTints={galaxy:"rgba(16,8,34,.58)",rose:"rgba(34,10,24,.56)",nebulaViolet:"rgba(24,10,40,.58)",midnightNebula:"rgba(10,10,34,.60)",dustyRose:"rgba(40,22,34,.55)",bouquet:"rgba(26,8,10,.52)",bouquetBeige:"rgba(38,20,10,.48)"};
+ root.style.setProperty("--wezty-overlay",overlayTints[theme]||"rgba(22,10,16,.55)");
  document.body.style.setProperty("background",wallpaper?`${t.overlay||"linear-gradient(180deg,rgba(3,5,12,.32),rgba(3,5,12,.48))"},url("${wallpaper}") center center / cover fixed`:t.bg,"important");
  document.body.style.setProperty("background-attachment",wallpaper?"fixed":"scroll","important");
  document.body.style.setProperty("color",t.text,"important");
  // Glass surfaces throughout the site: cards, question panels, chat, memories and navigation.
- const glassSurfaces=".game-section,.coming-page,.memories-page,#weztyAdminPanel .admin-inner";
+ /* No cards: theme no longer paints card/panel surfaces; content sits on the background. */
+ const glassSurfaces=".game-section,.coming-page,.memories-page,#weztyAdminPanel .admin-inner,.coming-idea,.game-panel,.game-entry,.game-question-card,.question-card,.answer-card";
  document.querySelectorAll(glassSurfaces).forEach(el=>{
-  el.style.setProperty("background",t.panel,"important");el.style.borderColor=t.border;
-  el.style.boxShadow=`0 0 25px ${t.accent}25,0 15px 45px #0007`;
-  el.style.backdropFilter="blur(18px)";el.style.webkitBackdropFilter="blur(18px)";
+  el.style.setProperty("background","transparent","important");el.style.setProperty("border","0","important");
+  el.style.setProperty("box-shadow","none","important");
+  el.style.setProperty("backdrop-filter","none","important");el.style.setProperty("-webkit-backdrop-filter","none","important");
  });
- const innerGlass=".coming-idea,.game-panel,.game-entry,.private-chat-bubble.theirs,.game-question-card,.question-card,.answer-card";
- document.querySelectorAll(innerGlass).forEach(el=>{
+ document.querySelectorAll(".private-chat-bubble.theirs").forEach(el=>{
   el.style.setProperty("background",t.soft,"important");el.style.borderColor=t.border;
   el.style.backdropFilter="blur(14px)";el.style.webkitBackdropFilter="blur(14px)";
  });
@@ -3217,6 +3243,33 @@ function cairoDateKey(){const parts=new Intl.DateTimeFormat("en-CA",{timeZone:"A
   {prefix:"memoryI",timestamp:Date.parse("2026-05-19T01:14:00+02:00")}
  ];
  const put=(id,value)=>{const el=document.getElementById(id);if(el)el.textContent=String(value).padStart(2,"0")};
+ /* Count-up: days run 0 -> real number each time Memories opens (~1.8s ease-out). */
+ const reducedMotion=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+ let countUpFrame=null,countUpUntil=0;
+ function startMemoryCountUp(){
+  if(reducedMotion)return;
+  const now=Date.now(),duration=1800,start=performance.now();
+  const targets=memories.map(item=>({prefix:item.prefix,days:Math.max(0,Math.floor((now-item.timestamp)/86400000))}));
+  countUpUntil=now+duration;
+  if(countUpFrame)cancelAnimationFrame(countUpFrame);
+  const tick=t=>{
+   const p=Math.max(0,Math.min(1,(t-start)/duration)),eased=1-Math.pow(1-p,3);
+   targets.forEach(x=>{const el=document.getElementById(x.prefix+"Days");if(el)el.innerHTML=Math.round(x.days*eased).toLocaleString("en-US")+" <span>Days</span>"});
+   if(p<1&&document.getElementById("memoriesPage")?.classList.contains("active"))countUpFrame=requestAnimationFrame(tick);
+   else{countUpFrame=null;countUpUntil=0;updateMemoryCounters()}
+  };
+  countUpFrame=requestAnimationFrame(tick);
+ }
+ const memoriesPageEl=document.getElementById("memoriesPage");
+ if(memoriesPageEl){
+  let wasActive=memoriesPageEl.classList.contains("active");
+  new MutationObserver(()=>{
+   const isActive=memoriesPageEl.classList.contains("active");
+   if(isActive&&!wasActive)startMemoryCountUp();
+   if(!isActive&&countUpFrame){cancelAnimationFrame(countUpFrame);countUpFrame=null;countUpUntil=0}
+   wasActive=isActive;
+  }).observe(memoriesPageEl,{attributes:true,attributeFilter:["class"]});
+ }
  function updateMemoryCounters(){
   const now=Date.now();
   memories.forEach(item=>{
@@ -3226,7 +3279,7 @@ function cairoDateKey(){const parts=new Intl.DateTimeFormat("en-CA",{timeZone:"A
    const minutes=Math.floor(diff/60000);diff-=minutes*60000;
    const seconds=Math.floor(diff/1000);
    const daysEl=document.getElementById(item.prefix+"Days");
-   if(daysEl)daysEl.innerHTML=days.toLocaleString("en-US")+" <span>Days</span>";
+   if(daysEl&&Date.now()>=countUpUntil)daysEl.innerHTML=days.toLocaleString("en-US")+" <span>Days</span>";
    put(item.prefix+"Hours",hours);put(item.prefix+"Minutes",minutes);put(item.prefix+"Seconds",seconds);
   });
  }
