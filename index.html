@@ -314,13 +314,21 @@ body::before{content:none!important;}
 .chat-status{font-size:13px;color:#d9c3ec}
 </style><style id="weztyThemeGlassOverrides">
 :root{--wezty-accent:#d94eaa;--wezty-accent-2:#3856a8;--wezty-panel:rgba(20,12,34,.68);--wezty-soft:rgba(49,27,67,.58);--wezty-border:#d58aff88;--wezty-text:#f8eaff;--wezty-muted:#c6a8df}
-.card,.game-section,.coming-page,.memories-page,.private-chat{background:var(--wezty-panel)!important;border-color:var(--wezty-border)!important;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
-.message,.read-section,.coming-idea,.game-panel,.game-entry,.private-chat-messages,.private-chat-bubble.theirs{background:var(--wezty-soft)!important;border-color:var(--wezty-border)!important;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.card,.game-section,.coming-page,.memories-page{background:var(--wezty-panel)!important;border-color:var(--wezty-border)!important;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+.message,.read-section,.coming-idea,.game-panel,.game-entry,.private-chat-bubble.theirs{background:var(--wezty-soft)!important;border-color:var(--wezty-border)!important;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
 .private-chat-bubble.mine,.nav-btn.active,.read-btn,.game-action,.level-btn.selected{background:linear-gradient(135deg,var(--wezty-accent),var(--wezty-accent-2))!important}
 .bottom-nav{background:var(--wezty-panel)!important;border-color:var(--wezty-border)!important;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
 .nav-btn{color:var(--wezty-muted)}
 .private-chat-form textarea,.game-answer{background:var(--wezty-soft)!important;border-color:var(--wezty-border)!important;color:var(--wezty-text)!important}
 .page-section{background:transparent!important;}
+/* Private chat: bubbles directly on the theme background, no big card. */
+.private-chat{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;padding:10px 4px 8px!important}
+.private-chat-messages{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;padding:8px 2px!important;margin:8px 0!important}
+.private-chat-bubble{box-shadow:0 6px 18px #0007;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.private-chat-bubble.theirs{background:var(--wezty-panel)!important;border-color:var(--wezty-border)!important;color:var(--wezty-text)}
+.private-chat-bubble.mine{background:linear-gradient(135deg,var(--wezty-accent),var(--wezty-accent-2))!important;border-color:var(--wezty-border)!important;color:#fff}
+.private-chat-form textarea{background:var(--wezty-panel)!important;border-color:var(--wezty-border)!important;color:var(--wezty-text)!important;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.private-chat h1,.private-chat .chat-status{text-shadow:0 2px 12px #000c}
 </style>
 <style id="wezty-floating-pink-nav-v2">
 /* Floating Pink navigation: all colors are inherited from the active WEZTY theme. */
@@ -2839,13 +2847,13 @@ function applyWeztyTheme(theme){
  document.body.style.setProperty("background-attachment",wallpaper?"fixed":"scroll","important");
  document.body.style.setProperty("color",t.text,"important");
  // Glass surfaces throughout the site: cards, question panels, chat, memories and navigation.
- const glassSurfaces=".card,.game-section,.coming-page,.memories-page,.private-chat,#weztyAdminPanel .admin-inner";
+ const glassSurfaces=".card,.game-section,.coming-page,.memories-page,#weztyAdminPanel .admin-inner";
  document.querySelectorAll(glassSurfaces).forEach(el=>{
   el.style.setProperty("background",t.panel,"important");el.style.borderColor=t.border;
   el.style.boxShadow=`0 0 25px ${t.accent}25,0 15px 45px #0007`;
   el.style.backdropFilter="blur(18px)";el.style.webkitBackdropFilter="blur(18px)";
  });
- const innerGlass=".message,.read-section,.coming-idea,.game-panel,.game-entry,.private-chat-messages,.private-chat-bubble.theirs,.game-question-card,.question-card,.answer-card";
+ const innerGlass=".message,.read-section,.coming-idea,.game-panel,.game-entry,.private-chat-bubble.theirs,.game-question-card,.question-card,.answer-card";
  document.querySelectorAll(innerGlass).forEach(el=>{
   el.style.setProperty("background",t.soft,"important");el.style.borderColor=t.border;
   el.style.backdropFilter="blur(14px)";el.style.webkitBackdropFilter="blur(14px)";
