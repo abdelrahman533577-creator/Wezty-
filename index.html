@@ -828,7 +828,7 @@ h3{font-size:16px!important;margin:2px 0 4px!important}
 #messagesPage .card h1,#messagesPage .sub,#messagesPage .message,#messagesPage .date,#messagesPage .read-section,#messagesPage .footer{text-shadow:0 2px 12px rgba(0,0,0,.65)}
 .private-chat-form{position:relative!important;display:block!important;line-height:0!important}
 .private-chat-form textarea{display:block!important;box-sizing:border-box!important;min-height:42px!important;max-height:110px!important;height:42px;padding:10px 14px 10px 50px!important;border-radius:999px!important;resize:none!important;line-height:1.4!important;overflow-y:auto}
-#privateChatSend{position:absolute!important;left:4px!important;top:50%!important;bottom:auto!important;width:34px!important;height:34px!important;min-width:34px!important;box-sizing:border-box!important;padding:0!important;margin:0!important;border:0!important;border-radius:50%!important;color:#fff!important;transform:translateY(-50%)!important;line-height:0!important;display:grid!important;place-items:center!important}#privateChatSend svg{display:block!important;width:18px!important;height:18px!important;margin:0!important;transform:translateX(1.5px)}
+#privateChatSend{position:absolute!important;left:4px!important;top:50%!important;bottom:auto!important;width:34px!important;height:34px!important;min-width:34px!important;box-sizing:border-box!important;padding:0!important;margin:0!important;border:0!important;border-radius:50%!important;color:#fff!important;transform:translateY(-50%)!important;line-height:0!important;display:grid!important;place-items:center!important}#privateChatInput::placeholder{line-height:1.4}#privateChatSend:disabled{opacity:.55}#privateChatSend svg{display:block!important;width:18px!important;height:18px!important;margin:0!important;transform:translateX(1.5px)}
 </style><style id="weztyNoCards">
 /* No cards anywhere: content sits directly on the theme background (like Chat / Our Message). Buttons, inputs, chat bubbles and photo images keep their shape. */
 .card,.game-section,.coming-page,.memories-page,.memory-counter,.game-center-page,.center-game-card,.game-panel,.game-entry,.coming-idea,.number-secret-box,.number-history-row,.study-row,.study-lecture,.music-hero,.music-tabs,.music-row,.music-empty,.photos-card,.photos-card-meta,.photos-hero,.photos-hero-meta,.photos-empty,.intro-card,.win-celebration-card,#missHearts,#openWhenCard,#hcArea,#hcOverlay,#weztyBook,#openWhenModal>div,#musicDock{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
@@ -2112,18 +2112,18 @@ document.getElementById("privateChatForm").addEventListener("submit",async event
  const input=document.getElementById("privateChatInput"),button=document.getElementById("privateChatSend");
  const text=input.value.trim(),user=auth.currentUser;
  if(!text||!user||!PRIVATE_CHAT_ALLOWED.includes(user.uid))return;
- button.disabled=true;button.textContent="جاري الإرسال...";
+ button.disabled=true;button.style.opacity=".55";
  try{
   await addDoc(collection(db,"private_messages"),{
    text,senderUid:user.uid,
    senderName:user.uid===WEZTY_ADMIN_UID?"Abdelrahman":"Viewer",
    createdAt:serverTimestamp()
   });
-  input.value="";weztyInstantPing();
+  input.value="";input.style.height="42px";input.style.borderRadius="999px";input.scrollTop=0;weztyInstantPing();
  }catch(error){
   console.error("Private chat send:",error);
   alert("الرسالة متبعتتش. راجع اتصال الإنترنت وFirestore Rules.");
- }finally{button.disabled=false;button.textContent="إرسال 💌";}
+ }finally{button.disabled=false;button.style.opacity="";}
 });
 
 /* Photos — ذكرياتنا بالصور. Each photo is its own doc in wezty_photos
@@ -3888,4 +3888,4 @@ renderList();
  if(active()){var bar=document.getElementById("weztyViewAsHerBar");if(bar)bar.style.display="flex"}
 })();
 </script>
-<script>(function(){var i=document.getElementById("privateChatInput");if(!i)return;function g(){i.style.height="42px";i.style.height=Math.min(i.scrollHeight,110)+"px";i.style.borderRadius=i.scrollHeight>52?"20px":"999px"}i.addEventListener("input",g);var f=document.getElementById("privateChatForm");if(f)f.addEventListener("submit",function(){setTimeout(g,50)});g()})();</script></body></html>
+<script>(function(){var i=document.getElementById("privateChatInput");if(!i)return;function g(){i.style.height="42px";i.style.height=Math.min(i.scrollHeight,110)+"px";i.style.borderRadius=i.scrollHeight>52?"20px":"999px"}i.addEventListener("input",g);var f=document.getElementById("privateChatForm");if(f)f.addEventListener("submit",function(){var n=0;var t=setInterval(function(){g();if(!i.value||++n>40)clearInterval(t)},100)});g()})();</script></body></html>
