@@ -1467,7 +1467,7 @@ function renderPrivateChat(snapshot){
   const enterStyle=enterClass?` style="animation-delay:${animateDelay[item.id]}ms"`:"";
   const reactionHtml=typeof weztyReactionHtml==="function"?weztyReactionHtml(data):"";
    const myReaction=auth.currentUser?.uid===WEZTY_ADMIN_UID?data.reactionAdmin:data.reactionViewer;
-   return `<article data-msg-id="${item.id}" data-my-reaction="${gameEscape(myReaction||"")}" title="اضغط مطولًا للتفاعل" class="private-chat-bubble ${mine?"mine":"theirs"}${enterClass}"${enterStyle}><div class="private-chat-meta">${sender} • ${formatPrivateChatTime(data.createdAt)}${canDelete?` <button class="private-chat-delete" type="button" data-id="${item.id}" title="مسح الرسالة">✕</button>`:""}</div><div class="private-chat-text">${gameEscape(data.text)}</div>${reactionHtml}</article>`;
+   return `<article data-msg-id="${item.id}" data-my-reaction="${gameEscape(myReaction||"")}" title="دوس مرتين أو اضغط مطولًا للتفاعل" class="private-chat-bubble ${mine?"mine":"theirs"}${enterClass}"${enterStyle}><div class="private-chat-meta">${sender} • ${formatPrivateChatTime(data.createdAt)}${canDelete?` <button class="private-chat-delete" type="button" data-id="${item.id}" title="مسح الرسالة">✕</button>`:""}</div><div class="private-chat-text">${gameEscape(data.text)}</div>${reactionHtml}</article>`;
  }).join("");
  if(wasNearBottom){privateChatMessages.scrollTop=privateChatMessages.scrollHeight;requestAnimationFrame(()=>{privateChatMessages.scrollTop=privateChatMessages.scrollHeight});}
  else privateChatMessages.scrollTop=prevScrollTop;
@@ -3270,7 +3270,7 @@ function weztyReactionHtml(data){
 }
 (function initChatReactions(){
  const picker=document.getElementById("chatReactionPicker");if(!picker)return;
- let targetId=null,targetMine="",pressTimer=null,pressBubble=null;
+ let targetId=null,targetMine="",pressTimer=null,pressBubble=null,pressStart=null,lastTap={id:null,at:0};
  function hide(){picker.style.display="none";targetId=null}
  function show(bubble){
   if(window.weztyViewAsHer||!auth.currentUser)return;
@@ -3279,15 +3279,38 @@ function weztyReactionHtml(data){
   picker.style.display="flex";
   const r=bubble.getBoundingClientRect(),pw=picker.offsetWidth||230;
   picker.style.left=Math.max(8,Math.min(innerWidth-pw-8,r.left+r.width/2-pw/2))+"px";
-  picker.style.top=Math.max(8,r.top-58)+"px";
+  picker.style.top=(r.top>70?r.top-58:r.bottom+8)+"px";
  }
  privateChatMessages.addEventListener("pointerdown",event=>{
   const bubble=event.target.closest(".private-chat-bubble");
   if(!bubble||event.target.closest(".private-chat-delete"))return;
-  pressBubble=bubble;clearTimeout(pressTimer);
-  pressTimer=setTimeout(()=>{if(pressBubble===bubble)show(bubble)},450);
+  pressBubble=bubble;pressStart={x:event.clientX,y:event.clientY,at:Date.now()};clearTimeout(pressTimer);
+  pressTimer=setTimeout(()=>{if(pressBubble===bubble){lastTap={id:null,at:0};show(bubble)}},450);
  });
- ["pointerup","pointercancel","pointerleave"].forEach(t=>privateChatMessages.addEventListener(t,()=>{clearTimeout(pressTimer);pressBubble=null}));
+ privateChatMessages.addEventListener("pointermove",event=>{
+  if(!pressStart)return;
+  if(Math.hypot(event.clientX-pressStart.x,event.clientY-pressStart.y)>12){clearTimeout(pressTimer);pressBubble=null;pressStart=null;lastTap={id:null,at:0};}
+ },{passive:true});
+ privateChatMessages.addEventListener("pointerup",event=>{
+  clearTimeout(pressTimer);
+  const bubble=pressBubble,start=pressStart;pressBubble=null;pressStart=null;
+  if(!bubble||!start||event.target.closest(".private-chat-delete"))return;
+  // A tap = short press without scrolling/dragging. Two taps on the same
+  // message within 400ms open the reaction picker (double-tap).
+  if(Date.now()-start.at>350||Math.hypot(event.clientX-start.x,event.clientY-start.y)>12)return;
+  const now=Date.now(),id=bubble.dataset.msgId;
+  if(lastTap.id===id&&now-lastTap.at<=400){
+   lastTap={id:null,at:0};event.preventDefault();
+   try{window.getSelection()?.removeAllRanges();}catch(e){}
+   show(bubble);
+  }else lastTap={id,at:now};
+ });
+ ["pointercancel","pointerleave"].forEach(t=>privateChatMessages.addEventListener(t,()=>{clearTimeout(pressTimer);pressBubble=null;pressStart=null}));
+ privateChatMessages.addEventListener("dblclick",event=>{
+  const bubble=event.target.closest(".private-chat-bubble");
+  if(!bubble||event.target.closest(".private-chat-delete"))return;
+  event.preventDefault();try{window.getSelection()?.removeAllRanges();}catch(e){}show(bubble);
+ });
  privateChatMessages.addEventListener("contextmenu",event=>{if(event.target.closest(".private-chat-bubble"))event.preventDefault()});
  privateChatMessages.addEventListener("scroll",hide,{passive:true});
  document.addEventListener("pointerdown",event=>{if(picker.style.display==="flex"&&!event.target.closest("#chatReactionPicker"))hide()});
@@ -3297,7 +3320,7 @@ function weztyReactionHtml(data){
   if(window.weztyViewAsHer||!auth.currentUser)return;
   const isAdminUid=auth.currentUser.uid===WEZTY_ADMIN_UID;
   const field=isAdminUid?"reactionAdmin":"reactionViewer";
-  try{await updateDoc(doc(db,"private_messages",id),{[field]:emoji===mine?null:emoji,[field+"AtMs"]:Date.now()});}
+  try{await updateDoc(doc(db,"private_messages",id),{[field]:emoji===mine?null:emoji,[field+"AtMs"]:Date.now()});if(emoji!==mine)weztyInstantPing();}
   catch(e){console.error("Chat reaction:",e);alert("التفاعل ما اتحفظش، جرب تاني.");}
  });
 })();
