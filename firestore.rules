@@ -34,7 +34,21 @@ service cloud.firestore {
         && request.resource.data.text.size() > 0
         && request.resource.data.text.size() <= 2000
         && request.resource.data.createdAt == request.time;
-      allow update: if false;
+      // التفاعلات: كل حساب يغيّر تفاعله هو بس (reactionAdmin / reactionViewer).
+      allow update: if isAllowedUser() && (
+        (isAdmin()
+          && request.resource.data.diff(resource.data).affectedKeys()
+               .hasOnly(['reactionAdmin', 'reactionAdminAtMs'])
+          && (request.resource.data.reactionAdmin == null
+              || request.resource.data.reactionAdmin in ['💗', '😂', '😮', '😢', '👍'])
+          && request.resource.data.reactionAdminAtMs is int)
+        || (!isAdmin()
+          && request.resource.data.diff(resource.data).affectedKeys()
+               .hasOnly(['reactionViewer', 'reactionViewerAtMs'])
+          && (request.resource.data.reactionViewer == null
+              || request.resource.data.reactionViewer in ['💗', '😂', '😮', '😢', '👍'])
+          && request.resource.data.reactionViewerAtMs is int)
+      );
       allow delete: if isAdmin();
     }
 
