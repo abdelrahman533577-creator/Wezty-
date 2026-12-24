@@ -755,6 +755,44 @@ function checkAppOpens() {
 // Instant ping (optional web-app deploy): runs fast checks on event instead of
 // waiting for the minute trigger. Rate-limited to once per 20s to protect quota.
 // NOT live until deployed as a web app; minute trigger remains the fallback.
+/** الخط الزمني: إشعار للطرفين في يوم كل تاريخ (بتوقيت القاهرة). */
+function checkTimeline() {
+  var doc = getDocument('shared_pets/timeline');
+  if (!doc) return;
+  var entries = Array.isArray(doc.entries) ? doc.entries : [];
+  var today = cairoDateString(new Date());
+  var storedRaw = getProp('timeline_notified_keys', '');
+  var notified = [];
+  try { notified = JSON.parse(storedRaw || '[]'); } catch (e) { notified = []; }
+  if (!storedRaw) {
+    // أول تشغيل: التواريخ اللي فاتت أو النهارده الموجودة أصلًا لا تُبلَّغ.
+    entries.forEach(function (e) {
+      if (e && e.id && String(e.date || '') <= today) {
+        notified.push(e.id + '|' + e.date + '|' + ADMIN_UID);
+        notified.push(e.id + '|' + e.date + '|' + VIEWER_UID);
+      }
+    });
+    setProp('timeline_notified_keys', JSON.stringify(notified.slice(-400)));
+    Logger.log('Timeline: first run, baselined ' + notified.length + ' keys without notification.');
+    return;
+  }
+  var due = entries.filter(function (e) { return e && e.id && e.date === today && e.message; });
+  if (!due.length) return;
+  var changed = false;
+  due.forEach(function (e) {
+    [ADMIN_UID, VIEWER_UID].forEach(function (uid) {
+      var key = e.id + '|' + e.date + '|' + uid;
+      if (notified.indexOf(key) !== -1) return;
+      var token = getToken(uid);
+      if (!token) return; // نعيد المحاولة في الفحص الجاي.
+      if (sendFcm(token, '📅 النهارده يوم مميز في WEZTY 💗', snippet(e.message, 180), { type: 'timeline', entryId: String(e.id) })) {
+        notified.push(key); changed = true;
+      }
+    });
+  });
+  if (changed) setProp('timeline_notified_keys', JSON.stringify(notified.slice(-400)));
+}
+
 function doPost(e) {
   var props = PropertiesService.getScriptProperties();
   var now = Date.now();
@@ -780,6 +818,7 @@ function checkWeztyNotifications() {
   try { checkStudyRace(); } catch (e) { Logger.log('checkStudyRace error: ' + e); }
   try { checkMissYouHearts(); } catch (e) { Logger.log('checkMissYouHearts error: ' + e); }
   try { checkOpenWhenOpens(); } catch (e) { Logger.log('checkOpenWhenOpens error: ' + e); }
+  try { checkTimeline(); } catch (e) { Logger.log('checkTimeline error: ' + e); }
 }
 
 /** إرسال إشعار تجريبي إلى Viewer. شغّلها يدوياً من محرر Apps Script. */
@@ -816,7 +855,7 @@ function createMinuteTrigger() {
 
 /** مسح حالة منع التكرار (للاختبار فقط). بعدها ستُعامل الرسائل الحالية كقديمة ولن يُرسل عنها. */
 function resetWeztyState() {
-  ['wezty_last_private_created_at', 'wezty_notified_private_ids', 'wezty_daily_hash', 'wezty_daily_date', 'wezty_daily_index', 'wezty_daily_notified_admin', 'wezty_daily_notified_viewer', 'wezty_game_state', 'wezty_read_notified', 'study_race_seen', 'study_race_section_seen', 'study_race_leader', 'study_race_won_uid', 'miss_hearts_notified_admin', 'miss_hearts_notified_viewer', 'open_when_notified_ids', 'app_opens_notified_last_ms']
+  ['wezty_last_private_created_at', 'wezty_notified_private_ids', 'wezty_daily_hash', 'wezty_daily_date', 'wezty_daily_index', 'wezty_daily_notified_admin', 'wezty_daily_notified_viewer', 'wezty_game_state', 'wezty_read_notified', 'study_race_seen', 'study_race_section_seen', 'study_race_leader', 'study_race_won_uid', 'miss_hearts_notified_admin', 'miss_hearts_notified_viewer', 'open_when_notified_ids', 'app_opens_notified_last_ms', 'timeline_notified_keys']
     .forEach(function (k) { props().deleteProperty(k); });
   Logger.log('WEZTY dedupe state cleared.');
 }
