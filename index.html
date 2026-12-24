@@ -2806,6 +2806,7 @@ onAuthStateChanged(auth,async user=>{
  if(!user){currentWeztyRole=null;window.weztyCurrentRole=null;try{localStorage.removeItem("weztySignedIn")}catch(e){}authGate.classList.add("wezty-show-login");authGate.style.display="flex";document.getElementById("weztyAdminBar").style.display="none";return}
  if(user.uid!==WEZTY_ADMIN_UID&&user.uid!==WEZTY_VIEWER_UID){await signOut(auth);authError.textContent="هذا الحساب غير مصرح له باستخدام WEZTY.";return}
  window.weztyViewAsHer=!!(user.uid===WEZTY_ADMIN_UID&&(function(){try{return sessionStorage.getItem("weztyViewAsHer")==="1"}catch(e){return false}})());currentWeztyRole=window.weztyViewAsHer?"viewer":(user.uid===WEZTY_ADMIN_UID?"admin":"viewer");window.weztyCurrentRole=currentWeztyRole;if(window.weztyViewAsHer){var vb=document.getElementById("weztyViewAsHerBar");if(vb)vb.style.display="flex";}
+ try{if(typeof renderFoodMemory==="function")renderFoodMemory();}catch(e){}
  try{localStorage.setItem("weztySignedIn","1")}catch(e){}authGate.classList.remove("wezty-show-login");authGate.style.display="none";
  authError.textContent="";
  setupWeztyPush(user);clearWeztyDeliveredNotifications();recordViewerAppOpen(user,Number((function(){try{return localStorage.getItem("weztyAppOpenPendingMs")}catch(e){return 0}})())||0);
@@ -3301,68 +3302,113 @@ function weztyReactionHtml(data){
  });
 })();
 
-/* Food Memory: shared 8x8 board, turn by turn. */
+/* Food Memory: shared 8x8 board, turn by turn.
+   Self-healing: a mismatch sets resolving=true and the two cards flip back
+   ~1.1s later. If that flip is ever missed (app backgrounded, page reloaded,
+   auth not ready when the timer fired), every render / panel entry / return
+   to the app retries it, so the board can never stay locked. Tap failures
+   always say why in the status line instead of doing nothing silently. */
 const FOOD_MEMORY_FOODS=["🍓","🍕","🍔","🍟","🌭","🍿","🧀","🥞","🍩","🍪","🍰","🧁","🍦","🍫","🍬","🍭","🍎","🍐","🍊","🍋","🍉","🍇","🍒","🍑","🥭","🍍","🥥","🥑","🍆","🥕","🌽","🍞"];
 const foodMemoryRef=doc(db,"shared_pets","food_memory");
 let foodMemoryState=null,foodMemoryUnsub=null,foodMemoryResolveTimer=null;
+let foodMemoryNotice="",foodMemoryResolveRound=null,foodMemoryResolveTries=0;
 function foodMemoryShuffledBoard(){
  const board=[...FOOD_MEMORY_FOODS,...FOOD_MEMORY_FOODS];
  for(let i=board.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[board[i],board[j]]=[board[j],board[i]];}
  return board;
+}
+function foodMemoryTurnName(st){return st&&st.turnUid===WEZTY_ADMIN_UID?"عبدالرحمن 💙":"وزه 💗";}
+function foodMemorySetNotice(msg){foodMemoryNotice=msg||"";renderFoodMemory();}
+function foodMemoryScheduleResolve(st){
+ clearTimeout(foodMemoryResolveTimer);
+ if(!st||!st.resolving)return;
+ const roundId=st.roundId;
+ if(foodMemoryResolveRound!==roundId){foodMemoryResolveRound=roundId;foodMemoryResolveTries=0;}
+ const wait=Math.max(200,(st.resolveAtMs||0)-Date.now());
+ foodMemoryResolveTimer=setTimeout(()=>resolveFoodMemory(roundId),wait);
 }
 function renderFoodMemory(){
  const boardEl=document.getElementById("foodMemoryBoard"),status=document.getElementById("foodMemoryStatus");
  if(!boardEl||!status)return;
  const st=foodMemoryState;
  if(!st||!Array.isArray(st.board)||st.board.length!==64){
-  boardEl.innerHTML="";status.textContent="لسه مفيش لعبة. دوس «لعبة جديدة» وابدأوا 🍓";
+  boardEl.innerHTML="";status.textContent=foodMemoryNotice||"لسه مفيش لعبة. دوس «لعبة جديدة» وابدأوا 🍓";
   document.getElementById("foodScoreAdmin").textContent="0";document.getElementById("foodScoreViewer").textContent="0";return;
  }
  const matched=new Set(st.matched||[]),open=new Set(st.open||[]);
  const scores=st.scores||{admin:0,viewer:0};
  document.getElementById("foodScoreAdmin").textContent=scores.admin||0;
  document.getElementById("foodScoreViewer").textContent=scores.viewer||0;
- const done=matched.size>=64,myTurn=auth.currentUser&&st.turnUid===auth.currentUser.uid&&!window.weztyViewAsHer;
- if(done){
+ const done=matched.size>=64,myTurn=!!auth.currentUser&&st.turnUid===auth.currentUser.uid&&!window.weztyViewAsHer;
+ if(foodMemoryNotice){status.textContent=foodMemoryNotice;}
+ else if(done){
   status.textContent=(scores.admin||0)===(scores.viewer||0)?`خلصتوا بالتعادل ${(scores.admin||0)} - ${(scores.viewer||0)} 🤝💗`:((scores.admin||0)>(scores.viewer||0)?`عبدالرحمن كسب ${scores.admin} - ${scores.viewer} 🏆💙`:`وزه كسبت ${scores.viewer} - ${scores.admin} 🏆💗`);
- }else if(st.resolving){status.textContent="مش زي بعض... استنوا ثانية 🙈";}
- else status.textContent=myTurn?"دورك 💗 افتح مربعين":(st.turnUid===WEZTY_ADMIN_UID?"دور عبدالرحمن 💙":"دور وزه 💗");
+ }else if(st.resolving){status.textContent="مش زي بعض... لحظة وبيتقلبوا 🙈";}
+ else if(window.weztyViewAsHer){status.textContent=`دور ${foodMemoryTurnName(st)} — دي معاينة بعين وزه 👀`;}
+ else if(!auth.currentUser){status.textContent="استنى ثانية، حسابك لسه بيفتح... 💗";}
+ else status.textContent=myTurn?"دورك 💗 افتح مربعين":`دور ${foodMemoryTurnName(st)}`;
  boardEl.innerHTML=st.board.map((food,i)=>{
   const faceUp=matched.has(i)||open.has(i);
-  return `<button type="button" class="food-cell${matched.has(i)?" matched":open.has(i)?" open":""}" data-food-cell="${i}" ${(!myTurn||done||st.resolving||faceUp)?"disabled":""} aria-label="${faceUp?food:"مربع مقلوب"}">${faceUp?food:"✦"}</button>`;
+  return `<button type="button" class="food-cell${matched.has(i)?" matched":open.has(i)?" open":""}" data-food-cell="${i}" ${(done||faceUp)?"disabled":""} aria-label="${faceUp?food:"مربع مقلوب"}">${faceUp?food:"✦"}</button>`;
  }).join("");
- clearTimeout(foodMemoryResolveTimer);
- if(st.resolving&&Array.isArray(st.open)&&st.open.length===2){
-  const roundId=st.roundId,wait=Math.max(150,(st.resolveAtMs||0)-Date.now());
-  foodMemoryResolveTimer=setTimeout(()=>resolveFoodMemory(roundId),wait);
- }
+ foodMemoryScheduleResolve(st);
 }
 async function resolveFoodMemory(roundId){
- if(window.weztyViewAsHer||!auth.currentUser)return;
+ const st=foodMemoryState;
+ if(!st||st.roundId!==roundId||!st.resolving)return;
+ if(window.weztyViewAsHer)return; /* preview never writes; the real devices heal it */
+ if(!auth.currentUser){
+  /* Auth was not ready when the flip came due: keep retrying instead of
+     dropping it, which used to leave the board locked forever. */
+  clearTimeout(foodMemoryResolveTimer);
+  foodMemoryResolveTimer=setTimeout(()=>resolveFoodMemory(roundId),1000);
+  return;
+ }
  try{
   await runTransaction(db,async tx=>{
    const snap=await tx.get(foodMemoryRef);if(!snap.exists())return;
    const d=snap.data();
-   if(d.roundId!==roundId||!d.resolving||!Array.isArray(d.open)||d.open.length!==2)return;
+   if(d.roundId!==roundId||!d.resolving)return;
    if(Date.now()<(d.resolveAtMs||0)-100)return;
-   tx.set(foodMemoryRef,{...d,open:[],resolving:false,resolveAtMs:null,turnUid:d.turnUid===WEZTY_ADMIN_UID?WEZTY_VIEWER_UID:WEZTY_ADMIN_UID,updatedAtMs:Date.now()});
+   const open=Array.isArray(d.open)?d.open:[];
+   tx.set(foodMemoryRef,{...d,open:[],resolving:false,resolveAtMs:null,
+    turnUid:open.length===2?(d.turnUid===WEZTY_ADMIN_UID?WEZTY_VIEWER_UID:WEZTY_ADMIN_UID):d.turnUid,
+    updatedAtMs:Date.now()});
   });
- }catch(e){console.warn("Food memory resolve:",e)}
+  foodMemoryResolveTries=0;
+ }catch(e){
+  console.warn("Food memory resolve:",e);
+  if(++foodMemoryResolveTries<=12){
+   clearTimeout(foodMemoryResolveTimer);
+   foodMemoryResolveTimer=setTimeout(()=>resolveFoodMemory(roundId),2000);
+  }else{
+   foodMemorySetNotice("الكارتين علّقوا شوية 🙈 اقفل اللعبة وافتحها تاني، أو ابدأوا لعبة جديدة.");
+  }
+ }
 }
 function listenToFoodMemory(){
- if(foodMemoryUnsub)return;
- foodMemoryUnsub=onSnapshot(foodMemoryRef,snap=>{foodMemoryState=snap.exists()?snap.data():null;renderFoodMemory();},e=>{console.warn("Food memory:",e);const s=document.getElementById("foodMemoryStatus");if(s)s.textContent="مش قادر أجيب اللعبة دلوقتي، جرب تاني.";});
+ if(foodMemoryUnsub){renderFoodMemory();return;}
+ foodMemoryUnsub=onSnapshot(foodMemoryRef,snap=>{foodMemoryState=snap.exists()?snap.data():null;foodMemoryNotice="";renderFoodMemory();},e=>{console.warn("Food memory:",e);const s=document.getElementById("foodMemoryStatus");if(s)s.textContent="مش قادر أجيب اللعبة دلوقتي، جرب تاني.";});
 }
 document.getElementById("openFoodMemory")?.addEventListener("click",()=>{showGameCenterPanel("foodMemory");listenToFoodMemory();renderFoodMemory();});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)renderFoodMemory();});
+window.addEventListener("focus",()=>renderFoodMemory());
 document.getElementById("foodMemoryBoard")?.addEventListener("click",async event=>{
  const btn=event.target.closest("[data-food-cell]");if(!btn)return;
- if(window.weztyViewAsHer||!auth.currentUser)return;
+ if(window.weztyViewAsHer){foodMemorySetNotice("دي معاينة بعين وزه 👀 اللعب من حسابك انت يا عبدالرحمن.");return;}
+ if(!auth.currentUser){foodMemorySetNotice("استنى ثانية، حسابك لسه بيفتح... 💗");return;}
+ const st=foodMemoryState;
+ if(!st||!Array.isArray(st.board)){foodMemorySetNotice("لسه مفيش لعبة. دوس «لعبة جديدة» وابدأوا 🍓");return;}
+ if(st.resolving){foodMemorySetNotice("مش زي بعض... لحظة وبيتقلبوا 🙈");foodMemoryScheduleResolve(st);return;}
+ if(st.turnUid!==auth.currentUser.uid){foodMemorySetNotice(`مش دورك دلوقتي، ده دور ${foodMemoryTurnName(st)}`);return;}
  const idx=Number(btn.dataset.foodCell);
  try{
   await runTransaction(db,async tx=>{
    const snap=await tx.get(foodMemoryRef);if(!snap.exists())throw new Error("no-game");
    const d=snap.data(),matched=new Set(d.matched||[]),open=[...(d.open||[])];
-   if(d.turnUid!==auth.currentUser.uid||d.resolving||matched.has(idx)||open.includes(idx)||open.length>=2)throw new Error("not-turn");
+   if(d.resolving)throw new Error("resolving");
+   if(d.turnUid!==auth.currentUser.uid)throw new Error("not-turn");
+   if(matched.has(idx)||open.includes(idx)||open.length>=2)throw new Error("already-open");
    open.push(idx);
    let next={...d,open,updatedAtMs:Date.now()};
    if(open.length===2){
@@ -3374,10 +3420,19 @@ document.getElementById("foodMemoryBoard")?.addEventListener("click",async event
    }
    tx.set(foodMemoryRef,next);
   });
- }catch(e){if(e.message!=="not-turn"&&e.message!=="no-game")console.warn("Food memory tap:",e)}
+  foodMemoryNotice="";
+ }catch(e){
+  console.warn("Food memory tap:",e);
+  if(e.message==="not-turn")foodMemorySetNotice(`مش دورك دلوقتي، ده دور ${foodMemoryTurnName(foodMemoryState)}`);
+  else if(e.message==="resolving"){foodMemorySetNotice("مش زي بعض... لحظة وبيتقلبوا 🙈");foodMemoryScheduleResolve(foodMemoryState);}
+  else if(e.message==="already-open")foodMemorySetNotice("الكارت ده مفتوح أصلًا، اختار واحد تاني 💗");
+  else if(e.message==="no-game")foodMemorySetNotice("لسه مفيش لعبة. دوس «لعبة جديدة» وابدأوا 🍓");
+  else foodMemorySetNotice("الضغطة ما وصلتش، جرب تدوس تاني 💗");
+ }
 });
 document.getElementById("foodMemoryNew")?.addEventListener("click",async()=>{
- if(window.weztyViewAsHer||!auth.currentUser)return;
+ if(window.weztyViewAsHer){foodMemorySetNotice("دي معاينة بعين وزه 👀 اللعب من حسابك انت يا عبدالرحمن.");return;}
+ if(!auth.currentUser){foodMemorySetNotice("استنى ثانية، حسابك لسه بيفتح... 💗");return;}
  const inProgress=foodMemoryState&&Array.isArray(foodMemoryState.board)&&(foodMemoryState.matched||[]).length<64;
  if(inProgress&&!confirm("تبدأوا لعبة جديدة؟ اللوحة الحالية هتتلخبط من الأول."))return;
  try{
