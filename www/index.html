@@ -797,9 +797,11 @@ html.wezty-night #galaxyCanvas{opacity:.55}
 #messagesPage:not(.scroll-opened) .wezty-scroll-gated{display:none!important}
 #messagesPage.scroll-opened .wezty-scroll-gated{display:block!important;opacity:1;visibility:visible;transform:none;pointer-events:auto}
 #messagesPage .card>.heart,#messagesPage .card>h1,#messagesPage .card>.sub,#messagesPage .card>.footer{display:none!important}
-#messagesPage.active{overflow-y:auto!important;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;scrollbar-width:none}
+/* Our Message must scroll: undo compact full-screen clipping for this page only */
+#messagesPage.active{display:block!important;height:100%!important;max-height:100%!important;min-height:0!important;overflow-y:auto!important;overflow-x:hidden!important;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;scrollbar-width:none;touch-action:pan-y;align-self:stretch}
 #messagesPage.active::-webkit-scrollbar{display:none}
-#messagesPage .card{padding-bottom:96px!important}
+#messagesPage .card{height:auto!important;max-height:none!important;overflow:visible!important;padding-bottom:110px!important;touch-action:pan-y}
+#weztyScrollHandle{touch-action:none!important}
 @media (prefers-reduced-motion:reduce){.wezty-scroll-paper,.wezty-scroll-sign,.wezty-bow,.wezty-scroll-string{transition-duration:.01s!important}.wezty-scroll-hint{animation:none}}
 </style>
 <style id="weztyGlobalCompact">
