@@ -793,6 +793,70 @@ function checkTimeline() {
   if (changed) setProp('timeline_notified_keys', JSON.stringify(notified.slice(-400)));
 }
 
+
+/** تفاعلات الشات: إشعار للطرف التاني لما حد يعمل/يغيّر تفاعل على رسالة.
+ *  فحص سريع كل دقيقة، لكن خفيف على الكوتا: أحدث 5 تفاعلات من كل طرف بس
+ *  (ترتيب بحقل وقت التفاعل)، ومنع تكرار بمفتاح رسالة+فاعل+إيموجي+وقت.
+ *  أول تشغيل بيأسس التفاعلات الموجودة من غير إزعاج، وشيل التفاعل ما بيبعتش. */
+function checkChatReactions() {
+  var sides = [
+    { emojiField: 'reactionAdmin', atField: 'reactionAdminAtMs', actor: ADMIN_UID },
+    { emojiField: 'reactionViewer', atField: 'reactionViewerAtMs', actor: VIEWER_UID }
+  ];
+  var events = [];
+  sides.forEach(function (side) {
+    var res = googleFetch(
+      FIRESTORE_BASE + '/private_messages?pageSize=5&orderBy=' + encodeURIComponent(side.atField + ' desc'),
+      'get'
+    );
+    if (res.code !== 200) {
+      Logger.log('List chat reactions (' + side.atField + ') failed: ' + res.code + ' ' + res.body);
+      return;
+    }
+    var docs = (parseJson(res.body) || {}).documents || [];
+    docs.forEach(function (d) {
+      var f = fsFields(d.fields || {});
+      var emoji = f[side.emojiField];
+      var atMs = f[side.atField];
+      if (!emoji || !atMs) return; // شيل التفاعل (emoji فاضي) ما بيبعتش إشعار.
+      events.push({
+        id: String(d.name || '').split('/').pop(),
+        actor: side.actor,
+        emoji: emoji,
+        atMs: atMs,
+        text: f.text || ''
+      });
+    });
+  });
+  if (!events.length) return;
+  events.sort(function (a, b) { return a.atMs - b.atMs; });
+
+  var storedRaw = getProp('chat_reaction_notified_keys', '');
+  var notified = [];
+  try { notified = JSON.parse(storedRaw || '[]'); } catch (e) { notified = []; }
+  var keyOf = function (e) { return e.id + '|' + e.actor + '|' + e.emoji + '|' + e.atMs; };
+
+  if (!storedRaw) {
+    setProp('chat_reaction_notified_keys', JSON.stringify(events.map(keyOf).slice(-100)));
+    Logger.log('Chat reactions: first run, baselined ' + events.length + ' reactions without notification.');
+    return;
+  }
+
+  var changed = false;
+  events.forEach(function (e) {
+    var key = keyOf(e);
+    if (notified.indexOf(key) !== -1) return;
+    var token = getToken(otherUid(e.actor));
+    if (!token) return; // نعيد المحاولة في الفحص الجاي.
+    var title = displayName(e.actor) + (e.actor === ADMIN_UID ? ' عمل ' : ' عملت ') + e.emoji + ' على رسالتك';
+    if (sendFcm(token, title, snippet(e.text, 120), { type: 'chat_reaction', messageId: e.id, emoji: e.emoji })) {
+      notified.push(key);
+      changed = true;
+    }
+  });
+  if (changed) setProp('chat_reaction_notified_keys', JSON.stringify(notified.slice(-100)));
+}
+
 function doPost(e) {
   var props = PropertiesService.getScriptProperties();
   var now = Date.now();
@@ -800,6 +864,7 @@ function doPost(e) {
   if (now - last < 20000) return ContentService.createTextOutput('rate-limited');
   props.setProperty('instant_ping_last_ms', String(now));
   try { checkPrivateMessages(); } catch (err) {}
+  try { checkChatReactions(); } catch (err) {}
   try { checkReadReceipts(); } catch (err) {}
   try { checkAppOpens(); } catch (err) {}
   return ContentService.createTextOutput('ok');
@@ -810,6 +875,7 @@ function checkWeztyNotifications() {
   // slow checks every 5 minutes. Private list 25->10.
   var slow = (new Date().getMinutes() % 5 === 0);
   try { checkPrivateMessages(); } catch (e) { Logger.log('checkPrivateMessages error: ' + e); }
+  try { checkChatReactions(); } catch (e) { Logger.log('checkChatReactions error: ' + e); }
   try { checkReadReceipts(); } catch (e) { Logger.log('checkReadReceipts error: ' + e); }
   try { checkAppOpens(); } catch (e) { Logger.log('checkAppOpens error: ' + e); }
   try { checkDailyMessage(); } catch (e) { Logger.log('checkDailyMessage error: ' + e); }
@@ -855,7 +921,7 @@ function createMinuteTrigger() {
 
 /** مسح حالة منع التكرار (للاختبار فقط). بعدها ستُعامل الرسائل الحالية كقديمة ولن يُرسل عنها. */
 function resetWeztyState() {
-  ['wezty_last_private_created_at', 'wezty_notified_private_ids', 'wezty_daily_hash', 'wezty_daily_date', 'wezty_daily_index', 'wezty_daily_notified_admin', 'wezty_daily_notified_viewer', 'wezty_game_state', 'wezty_read_notified', 'study_race_seen', 'study_race_section_seen', 'study_race_leader', 'study_race_won_uid', 'miss_hearts_notified_admin', 'miss_hearts_notified_viewer', 'open_when_notified_ids', 'app_opens_notified_last_ms', 'timeline_notified_keys']
+  ['wezty_last_private_created_at', 'wezty_notified_private_ids', 'wezty_daily_hash', 'wezty_daily_date', 'wezty_daily_index', 'wezty_daily_notified_admin', 'wezty_daily_notified_viewer', 'wezty_game_state', 'wezty_read_notified', 'study_race_seen', 'study_race_section_seen', 'study_race_leader', 'study_race_won_uid', 'miss_hearts_notified_admin', 'miss_hearts_notified_viewer', 'open_when_notified_ids', 'app_opens_notified_last_ms', 'timeline_notified_keys', 'chat_reaction_notified_keys']
     .forEach(function (k) { props().deleteProperty(k); });
   Logger.log('WEZTY dedupe state cleared.');
 }
