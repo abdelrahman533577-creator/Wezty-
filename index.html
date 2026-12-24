@@ -797,10 +797,19 @@ html.wezty-night #galaxyCanvas{opacity:.55}
 #messagesPage:not(.scroll-opened) .wezty-scroll-gated{display:none!important}
 #messagesPage.scroll-opened .wezty-scroll-gated{display:block!important;opacity:1;visibility:visible;transform:none;pointer-events:auto}
 #messagesPage .card>.heart,#messagesPage .card>h1,#messagesPage .card>.sub,#messagesPage .card>.footer{display:none!important}
-/* Our Message must scroll: undo compact full-screen clipping for this page only */
-#messagesPage.active{display:block!important;height:100%!important;max-height:100%!important;min-height:0!important;overflow-y:auto!important;overflow-x:hidden!important;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;scrollbar-width:none;touch-action:pan-y;align-self:stretch}
-#messagesPage.active::-webkit-scrollbar{display:none}
-#messagesPage .card{height:auto!important;max-height:none!important;overflow:visible!important;padding-bottom:110px!important;touch-action:pan-y}
+/* Our Message must scroll. PR #121 made the section itself the scroller with
+   height:100%, but as a flex item of body that percentage resolved to the
+   content height: the section grew past the screen, body overflow:hidden
+   clipped it, and scrollHeight equalled clientHeight so nothing could move.
+   Reuse the proven pattern of the working sections (Know Me / Study): the
+   section gets a definite viewport-based height and the inner .card is the
+   explicit scroll container. */
+#messagesPage.active{display:block!important;flex:0 0 auto!important;align-self:center;margin:0 auto!important;height:calc(100svh - 118px - max(env(safe-area-inset-top),38px))!important;height:calc(100dvh - 118px - max(env(safe-area-inset-top),38px))!important;max-height:calc(100dvh - 118px - max(env(safe-area-inset-top),38px))!important;min-height:0!important;overflow:hidden!important;padding:0!important;box-sizing:border-box!important}
+#messagesPage .card{display:block!important;height:100%!important;max-height:100%!important;min-height:0!important;overflow-y:auto!important;overflow-x:hidden!important;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;scrollbar-width:none;touch-action:pan-y;padding-bottom:calc(110px + env(safe-area-inset-bottom))!important;box-sizing:border-box!important}
+#messagesPage .card::-webkit-scrollbar{display:none}
+#messagesPage .card *{touch-action:pan-y}
+#weztyScroll{margin-top:15dvh;transition:margin-top .7s ease}
+#weztyScroll.open{margin-top:14px}
 #weztyScrollHandle{touch-action:none!important}
 @media (prefers-reduced-motion:reduce){.wezty-scroll-paper,.wezty-scroll-sign,.wezty-bow,.wezty-scroll-string{transition-duration:.01s!important}.wezty-scroll-hint{animation:none}}
 </style>
