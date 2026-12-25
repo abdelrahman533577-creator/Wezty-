@@ -1,1 +1,5 @@
-node_modules/\nandroid/\n.DS_Store\n
+node_modules/
+android/
+.DS_Store
+test-results/
+playwright-report/

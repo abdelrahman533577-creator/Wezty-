@@ -1,0 +1,182 @@
+import { readFileSync } from 'node:fs';
+import { expect, openSection, openWezty, test } from './support/wezty-test.mjs';
+
+test('loads on a mobile viewport and enters without a blank screen or fatal error', async ({ page, wezty }) => {
+  await openWezty(page);
+
+  await expect(page.locator('#weztyScrollHandle')).toBeVisible();
+  await expect(page.locator('.bottom-nav')).toBeVisible();
+  expect(wezty.pageErrors).toEqual([]);
+  // External requests are blocked by the helper. The important guarantee is
+  // that Firebase itself is stubbed, so no real project/quota can be reached.
+  expect(wezty.blockedExternal.some((url) => url.includes('firestore.googleapis.com'))).toBe(false);
+  expect(wezty.blockedExternal.some((url) => url.includes('identitytoolkit.googleapis.com'))).toBe(false);
+});
+
+test('bottom bar keeps all nine sections reachable inside the phone width', async ({ page }) => {
+  await openWezty(page);
+
+  const buttons = page.locator('.bottom-nav .nav-btn');
+  await expect(buttons).toHaveCount(9);
+  await expect(buttons).toHaveText([
+    /Our Message/,
+    /Know Me/,
+    /Study/,
+    /Memories/,
+    /Chat/,
+    /Games/,
+    /Photos/,
+    /Timeline/,
+    /Music/,
+  ]);
+
+  const barBox = await page.locator('.bottom-nav').boundingBox();
+  expect(barBox.x).toBeGreaterThanOrEqual(0);
+  expect(barBox.x + barBox.width).toBeLessThanOrEqual(391);
+  expect(barBox.y + barBox.height).toBeLessThanOrEqual(845);
+
+  await openSection(page, 'comingPage');
+  await expect(page.locator('#privateChatInput')).toBeVisible();
+  await openSection(page, 'gamesPage');
+  await expect(page.locator('#openFoodMemory')).toBeVisible();
+  await openSection(page, 'memoriesPage');
+  await expect(page.locator('.memories-title')).toBeVisible();
+});
+
+test('Our Message starts closed, opens inside the paper, then scrolls to read score', async ({ page }) => {
+  await openWezty(page);
+
+  await expect(page.locator('#message')).toContainText('رسالة تجريبية');
+  await expect(page.locator('#weztyScroll')).not.toHaveClass(/open/);
+  await expect(page.locator('#messagesPage .read-section')).toBeHidden();
+  await expect(page.locator('#readScore')).toBeHidden();
+
+  await page.locator('#weztyScrollHandle').tap();
+  await expect(page.locator('#weztyScroll')).toHaveClass(/open/);
+  await expect(page.locator('#weztyScrollBody')).not.toHaveText('', { timeout: 15_000 });
+
+  // Tapping the paper completes the letter-by-letter typing immediately.
+  await page.locator('#weztyScrollPaper').tap();
+  await expect(page.locator('#messagesPage')).toHaveClass(/scroll-opened/);
+  await expect(page.locator('#weztyScrollTitle')).toContainText('رسالة تجريبية');
+  await expect(page.locator('#weztyScrollBody')).toContainText('الكلام بيظهر جواها');
+  await expect(page.locator('#weztyScrollSign')).toBeVisible();
+
+  const card = page.locator('#messagesPage .card');
+  const scrollState = await card.evaluate((element) => {
+    element.scrollTop = element.scrollHeight;
+    return {
+      scrollTop: element.scrollTop,
+      scrollHeight: element.scrollHeight,
+      clientHeight: element.clientHeight,
+    };
+  });
+  expect(scrollState.scrollHeight).toBeGreaterThan(scrollState.clientHeight);
+  expect(scrollState.scrollTop).toBeGreaterThan(0);
+
+  await expect(page.locator('#messagesPage .read-section')).toBeVisible();
+  await expect(page.locator('#readScore')).toBeVisible();
+  const scoreBox = await page.locator('#readScore').boundingBox();
+  const navBox = await page.locator('.bottom-nav').boundingBox();
+  expect(scoreBox.y + scoreBox.height).toBeLessThanOrEqual(navBox.y + 1);
+});
+
+test('Chat opens at the bottom and the composer grows, centers send, then shrinks after sending', async ({ page }) => {
+  await openWezty(page);
+  await openSection(page, 'comingPage');
+
+  const bubbles = page.locator('#privateChatMessages .private-chat-bubble');
+  await expect(bubbles).toHaveCount(36);
+  await expect(bubbles.last()).toContainText('رسالة شات تجريبية رقم 36');
+
+  const messages = page.locator('#privateChatMessages');
+  await expect.poll(async () => messages.evaluate((element) => (
+    element.scrollHeight - element.scrollTop - element.clientHeight
+  ))).toBeLessThan(180);
+
+  const input = page.locator('#privateChatInput');
+  const send = page.locator('#privateChatSend');
+  const longText = 'دي رسالة طويلة للاختبار '.repeat(12).trim();
+  await input.fill(longText);
+
+  const grownInputBox = await input.boundingBox();
+  const grownSendBox = await send.boundingBox();
+  expect(grownInputBox.height).toBeGreaterThan(60);
+  expect(Math.abs(grownSendBox.width - grownSendBox.height)).toBeLessThanOrEqual(2);
+  const inputCenter = grownInputBox.y + grownInputBox.height / 2;
+  const sendCenter = grownSendBox.y + grownSendBox.height / 2;
+  expect(Math.abs(inputCenter - sendCenter)).toBeLessThanOrEqual(3);
+  expect(grownSendBox.x).toBeGreaterThanOrEqual(grownInputBox.x);
+  expect(grownSendBox.x + grownSendBox.width).toBeLessThanOrEqual(grownInputBox.x + grownInputBox.width + 1);
+
+  await send.tap();
+  await expect(bubbles.last()).toContainText('دي رسالة طويلة للاختبار');
+  await expect(input).toHaveValue('');
+  await expect.poll(async () => (await input.boundingBox()).height).toBeLessThanOrEqual(46);
+  const shrunkSendBox = await send.boundingBox();
+  expect(Math.abs(shrunkSendBox.width - shrunkSendBox.height)).toBeLessThanOrEqual(2);
+  await expect(send).toHaveText('');
+});
+
+test('double-tapping a Chat message opens reactions and saves the chosen reaction', async ({ page }) => {
+  await openWezty(page);
+  await openSection(page, 'comingPage');
+
+  const bubble = page.locator('#privateChatMessages .private-chat-bubble').last();
+  await bubble.dblclick();
+
+  const picker = page.locator('#chatReactionPicker');
+  await expect(picker).toBeVisible();
+  await expect(picker.locator('button')).toHaveCount(5);
+  await picker.getByRole('button', { name: '💗' }).tap();
+
+  await expect(picker).toBeHidden();
+  await expect(bubble.locator('.chat-reactions')).toContainText('💗');
+  await expect(bubble).toHaveAttribute('data-my-reaction', '💗');
+});
+
+test('Food Memory renders 64 squares and a matching pair scores without locking the board', async ({ page }) => {
+  await openWezty(page);
+  await openSection(page, 'gamesPage');
+  await page.locator('#openFoodMemory').tap();
+
+  const cells = page.locator('#foodMemoryBoard [data-food-cell]');
+  await expect(cells).toHaveCount(64);
+  await expect(page.locator('#foodMemoryStatus')).toContainText('دورك');
+
+  // The fake board is two identical halves, so cells 0 and 32 match.
+  await cells.nth(0).tap();
+  await expect(cells.nth(0)).toHaveClass(/open/);
+  await expect(cells.nth(0)).toContainText('🍓');
+
+  await cells.nth(32).tap();
+  await expect(cells.nth(0)).toHaveClass(/matched/);
+  await expect(cells.nth(32)).toHaveClass(/matched/);
+  await expect(page.locator('#foodScoreAdmin')).toHaveText('1');
+  await expect(page.locator('#foodMemoryStatus')).toContainText('دورك');
+});
+
+test('shipped copies stay identical and removed features stay removed', async () => {
+  const rootIndex = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  const wwwIndex = readFileSync(new URL('../www/index.html', import.meta.url), 'utf8');
+  expect(wwwIndex).toBe(rootIndex);
+
+  for (const removed of [
+    'Do You Love Me',
+    'Wish Star',
+    'نجمة الأمنية',
+    'Mystery Room',
+    'غرفة التحقيق',
+    'Wheel of Surprises',
+    'عجلة المفاجآت',
+    'Secret Zone',
+    'checkWishStar',
+    'checkLoveSurprise',
+  ]) {
+    expect(rootIndex).not.toContain(removed);
+  }
+
+  for (const marker of ['weztyScrollHandle', 'chatReactionPicker', 'openFoodMemory', 'timelinePage']) {
+    expect(rootIndex).toContain(marker);
+  }
+});
