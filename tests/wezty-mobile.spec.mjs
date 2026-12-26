@@ -152,6 +152,10 @@ test('Food Memory renders 64 squares and a matching pair scores without locking 
   await cells.nth(32).tap();
   await expect(cells.nth(0)).toHaveClass(/matched/);
   await expect(cells.nth(32)).toHaveClass(/matched/);
+  // Animation bundle: the matched pair flips in 3D and shines once.
+  await expect(cells.nth(32)).toHaveClass(/wezty-flip/);
+  await expect(cells.nth(0)).toHaveClass(/wezty-shine/);
+  await expect(cells.nth(32)).toHaveClass(/wezty-shine/);
   await expect(page.locator('#foodScoreAdmin')).toHaveText('1');
   await expect(page.locator('#foodMemoryStatus')).toContainText('دورك');
 });
@@ -239,6 +243,105 @@ test('timeline future entries are hidden from viewer and guest until their date'
   await expect(list).toContainText('يوم تجريبي للاختبار');
   await expect(list).not.toContainText('مفاجأة تجريبية لسه جاية');
   await expect(list).not.toContainText('مخفية عن وزه');
+});
+
+test('heart explosion fires once when both read, then never replays that day', async ({ page }) => {
+  await openWezty(page);
+  // The fake seed has both reads registered today, so the burst fires on load.
+  const burst = page.locator('#weztyHeartExplosion .wezty-burst-heart');
+  await expect.poll(async () => burst.count(), { timeout: 5_000 }).toBeGreaterThan(10);
+  const dedupe = await page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith('weztyHeartExplosion:')));
+  expect(dedupe.length).toBe(1);
+
+  await page.reload();
+  await expect(page.locator('#weztyAuthGate')).toBeHidden({ timeout: 15_000 });
+  await page.waitForTimeout(1200);
+  await expect(page.locator('#weztyHeartExplosion')).toHaveCount(0);
+});
+
+test('living candle glows only on Amber Candle; black rainbow theme cycles colors while dragging', async ({ page }) => {
+  await openWezty(page);
+  // Seeded theme is amberCandle: the candle glow layer is on.
+  await expect(page.locator('html')).toHaveAttribute('data-wezty-theme', 'amberCandle');
+  await expect(page.locator('#weztyCandleGlow')).toBeVisible();
+
+  // Switch to the black rainbow theme from admin.
+  await page.locator('#weztyAdminToggle').tap();
+  await page.evaluate(() => { document.querySelector('#weztyThemeSelect').closest('details').open = true; });
+  await page.locator('#weztyThemeSelect').selectOption('blackRainbow');
+  await expect(page.locator('html')).toHaveAttribute('data-wezty-theme', 'blackRainbow');
+  await expect(page.locator('#weztyCandleGlow')).toBeHidden();
+  await page.locator('#weztyAdminClose').tap();
+
+  const layer = page.locator('#weztyRainbowLayer');
+  await expect(layer).toHaveCSS('opacity', '0');
+  const bodyBg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+  expect(bodyBg).toBe('rgb(0, 0, 0)');
+
+  // Press and drag: the color layer fades in and its hue keeps rotating.
+  await page.mouse.move(120, 420);
+  await page.mouse.down();
+  await page.mouse.move(280, 520, { steps: 12 });
+  await expect.poll(async () => layer.evaluate((el) => getComputedStyle(el).opacity)).toBe('1');
+  const hue1 = await layer.evaluate((el) => Number(el.style.getPropertyValue('--hue')));
+  await page.mouse.move(90, 300, { steps: 12 });
+  await page.waitForTimeout(350);
+  const hue2 = await layer.evaluate((el) => Number(el.style.getPropertyValue('--hue')));
+  expect(hue2).not.toBe(hue1);
+
+  // Release: colors fade back to pure black.
+  await page.mouse.up();
+  await expect.poll(async () => layer.evaluate((el) => getComputedStyle(el).opacity), { timeout: 3_000 }).toBe('0');
+
+  // Switching back to Amber Candle restores the candle glow and stops rainbow.
+  await page.locator('#weztyAdminToggle').tap();
+  await page.evaluate(() => { document.querySelector('#weztyThemeSelect').closest('details').open = true; });
+  await page.locator('#weztyThemeSelect').selectOption('amberCandle');
+  await expect(page.locator('html')).toHaveAttribute('data-wezty-theme', 'amberCandle');
+  await expect(page.locator('#weztyCandleGlow')).toBeVisible();
+  await page.locator('#weztyAdminClose').tap();
+  await page.mouse.move(120, 420);
+  await page.mouse.down();
+  await page.mouse.move(280, 520, { steps: 8 });
+  await page.waitForTimeout(250);
+  await expect(layer).toHaveCSS('opacity', '0');
+  await page.mouse.up();
+});
+
+test('golden confetti falls once when someone wins Food Memory', async ({ page }) => {
+  test.setTimeout(120_000);
+  // Seed a near-finished board (31 of 32 pairs matched) so one real
+  // matching tap wins the game without 64 slow taps.
+  await page.addInitScript(() => {
+    const doc = window.__WEZTY_FAKE_SEED__.docs['shared_pets/food_memory'];
+    doc.matched = doc.board.map((_, i) => i).filter((i) => i !== 0 && i !== 32);
+    doc.scores = { admin: 31, viewer: 0 };
+  });
+  await openWezty(page);
+  await openSection(page, 'gamesPage');
+  await page.locator('#openFoodMemory').tap();
+  const cells = page.locator('#foodMemoryBoard [data-food-cell]');
+  await expect(cells).toHaveCount(64);
+
+  // Fake board is two identical halves: cells 0 and 32 are the last pair.
+  await cells.nth(0).tap();
+  await cells.nth(32).tap();
+  await expect(cells.nth(0)).toHaveClass(/matched/);
+  await expect(page.locator('#foodMemoryStatus')).toContainText('كسب');
+  const pieces = page.locator('#weztyGoldConfetti .wezty-gold-confetti');
+  await expect.poll(async () => pieces.count(), { timeout: 5_000 }).toBeGreaterThan(20);
+
+  // The win is deduped per device: leaving and re-entering the finished
+  // game does not replay the confetti. (The fake Firestore reseeds on
+  // reload, so this is checked within one load plus the dedupe key.)
+  const dedupe = await page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith('weztyFoodConfetti:')));
+  expect(dedupe.length).toBe(1);
+  await expect(page.locator('#weztyGoldConfetti')).toHaveCount(0, { timeout: 8_000 });
+  // A re-render of the finished game (window focus path) must not replay it.
+  await page.evaluate(() => window.dispatchEvent(new Event('focus')));
+  await page.waitForTimeout(800);
+  await expect(page.locator('#foodMemoryStatus')).toContainText('كسب');
+  await expect(page.locator('#weztyGoldConfetti')).toHaveCount(0);
 });
 
 test('shipped copies stay identical and removed features stay removed', async () => {
