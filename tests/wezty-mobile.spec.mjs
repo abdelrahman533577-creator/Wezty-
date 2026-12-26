@@ -401,3 +401,27 @@ test('shipped copies stay identical and removed features stay removed', async ()
     expect(rootIndex).toContain(marker);
   }
 });
+
+test('section switch is instant: new section visible well under the old fade delay', async ({ page }) => {
+  await openWezty(page);
+  for (const target of ['comingPage', 'photosPage', 'musicPage', 'messagesPage']) {
+    const ms = await page.evaluate(async (pageId) => {
+      const btn = document.querySelector(`.nav-btn[data-page="${pageId}"]`);
+      const start = performance.now();
+      btn.click();
+      return await new Promise((resolve) => {
+        const check = () => {
+          const el = document.getElementById(pageId);
+          if (el.classList.contains('active') && getComputedStyle(el).opacity === '1') {
+            resolve(performance.now() - start);
+          } else requestAnimationFrame(check);
+        };
+        check();
+        setTimeout(() => resolve(99999), 5000);
+      });
+    }, target);
+    // Old sequence waited 350ms before even showing the section, then faded
+    // 360ms. Budget keeps the switch feeling instant on fake data.
+    expect(ms, `${target} switch`).toBeLessThan(600);
+  }
+});
