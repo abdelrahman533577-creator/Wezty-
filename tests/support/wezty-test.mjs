@@ -44,7 +44,7 @@ function fakeSeed() {
     user: { uid: ADMIN_UID, email: 'fake-admin@wezty.test' },
     docs: {
       'wezty_admin/content': {
-        theme: 'bouquetBeige',
+        theme: 'amberCandle',
         messages,
         hiddenNavPages: [],
       },
