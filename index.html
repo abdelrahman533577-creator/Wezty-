@@ -3575,7 +3575,7 @@ function weztyAnimRainbowFrame(){
  if(!layer||!r.active||!r.down){r.raf=0;return;}
  r.hue=(r.hue+2.4+r.speed)%360;r.speed*=.82;
  layer.style.setProperty("--hue",String(Math.round(r.hue)));
- layer.style.setProperty("--rx",r.x+"px");layer.style.setProperty("--ry",r.y+"px");
+ layer.style.transform="translate("+(r.x-100)+"px,"+(r.y-100)+"px)";
  r.raf=requestAnimationFrame(weztyAnimRainbowFrame);
 }
 function weztyAnimRainbowStop(){
@@ -3636,6 +3636,11 @@ function weztyHeartExplosionMaybe(dateKey){
  setTimeout(()=>box.remove(),3200);
 }
 function weztyGoldConfettiMaybe(roundId){
+ /* Confetti only inside the Food Memory game itself: a won round first
+    seen on preload/another section is NOT marked seen here, so it plays
+    once when the game is next opened instead of falling in Our Message. */
+ const foodEl=document.getElementById("foodMemory"),gamesEl=document.getElementById("gamesPage");
+ if(!foodEl||foodEl.classList.contains("center-hidden")||!gamesEl||!gamesEl.classList.contains("active"))return;
  try{
   const key="weztyFoodConfetti:"+roundId;
   if(localStorage.getItem(key))return;
@@ -4511,7 +4516,7 @@ renderList();
 <style id="weztyAnimBundleStyle">
 /* Animation bundle (2026-12-26): transform/opacity only, limited particles,
    nothing always-on heavy; layers never intercept touches. */
-#weztyRainbowLayer{position:fixed;inset:0;z-index:1;pointer-events:none;opacity:0;transition:opacity .7s ease;mix-blend-mode:screen;background:radial-gradient(circle at var(--rx,50%) var(--ry,50%),hsla(var(--hue,0),100%,62%,.75) 0,hsla(calc(var(--hue,0) + 70),100%,58%,.45) 26%,hsla(calc(var(--hue,0) + 150),100%,55%,.22) 48%,transparent 68%),linear-gradient(calc(var(--hue,0)*1deg),hsla(var(--hue,0),100%,50%,.20),hsla(calc(var(--hue,0) + 120),100%,50%,.20),hsla(calc(var(--hue,0) + 240),100%,50%,.20))}
+#weztyRainbowLayer{position:fixed;left:0;top:0;width:200px;height:200px;border-radius:50%;z-index:1;pointer-events:none;opacity:0;transition:opacity .7s ease;mix-blend-mode:screen;will-change:transform,opacity;background:radial-gradient(circle,hsla(var(--hue,0),100%,62%,.85) 0,hsla(calc(var(--hue,0) + 70),100%,58%,.5) 38%,hsla(calc(var(--hue,0) + 150),100%,55%,.18) 62%,transparent 72%)}
 #weztyRainbowLayer.wezty-rainbow-on{transition:none}
 #weztyCandleGlow{position:fixed;z-index:1;pointer-events:none;display:none;width:52vmin;height:52vmin;left:22vw;top:34vh;transform:translate(-50%,-50%);border-radius:50%;mix-blend-mode:screen;background:radial-gradient(circle,rgba(255,196,110,.55) 0,rgba(255,160,70,.32) 32%,rgba(224,120,50,.14) 55%,transparent 72%);animation:weztyCandleFlicker 2.6s ease-in-out infinite;will-change:opacity,transform}
 html[data-wezty-theme="amberCandle"] #weztyCandleGlow{display:block}
