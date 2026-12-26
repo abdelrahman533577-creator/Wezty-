@@ -56,7 +56,11 @@ function fakeSeed() {
       'shared_pets/app_opens': { totalCount: 3, byDay: { [today]: 1 }, events: [] },
       'shared_pets/open_when_opens': { totalCount: 0, sectionCounts: {}, events: [] },
       'shared_pets/timeline': {
-        entries: [{ id: 'fake-timeline', date: today, message: 'يوم تجريبي للاختبار 📅' }],
+        entries: [
+          { id: 'fake-timeline-past', date: '2026-06-22', message: 'ذكرى تجريبية عدت 💗' },
+          { id: 'fake-timeline', date: today, message: 'يوم تجريبي للاختبار 📅' },
+          { id: 'fake-timeline-future', date: '2099-12-31', message: 'مفاجأة تجريبية لسه جاية 🙈' },
+        ],
       },
       'shared_pets/food_memory': {
         board: [...foods, ...foods],
