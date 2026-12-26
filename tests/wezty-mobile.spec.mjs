@@ -259,64 +259,14 @@ test('heart explosion fires once when both read, then never replays that day', a
   await expect(page.locator('#weztyHeartExplosion')).toHaveCount(0);
 });
 
-test('living candle glows only on Amber Candle; black rainbow theme cycles colors while dragging', async ({ page }) => {
+test('living candle glows on Amber Candle; black rainbow theme is removed', async ({ page }) => {
   await openWezty(page);
   // Seeded theme is amberCandle: the candle glow layer is on.
   await expect(page.locator('html')).toHaveAttribute('data-wezty-theme', 'amberCandle');
   await expect(page.locator('#weztyCandleGlow')).toBeVisible();
-
-  // Switch to the black rainbow theme from admin.
-  await page.locator('#weztyAdminToggle').tap();
-  await page.evaluate(() => { document.querySelector('#weztyThemeSelect').closest('details').open = true; });
-  await page.locator('#weztyThemeSelect').selectOption('blackRainbow');
-  await expect(page.locator('html')).toHaveAttribute('data-wezty-theme', 'blackRainbow');
-  await expect(page.locator('#weztyCandleGlow')).toBeHidden();
-  await page.locator('#weztyAdminClose').tap();
-
-  const layer = page.locator('#weztyRainbowLayer');
-  await expect(layer).toHaveCSS('opacity', '0');
-  const bodyBg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
-  expect(bodyBg).toBe('rgb(0, 0, 0)');
-
-  // Press and drag: the color layer fades in and its hue keeps rotating.
-  await page.mouse.move(120, 420);
-  await page.mouse.down();
-  await page.mouse.move(280, 520, { steps: 12 });
-  await expect.poll(async () => layer.evaluate((el) => getComputedStyle(el).opacity)).toBe('1');
-  // The glow is a localized circle around the finger, not full-screen color:
-  // fixed moderate size, centered on the drag point (280,520).
-  const box1 = await layer.boundingBox();
-  expect(box1.width).toBeLessThanOrEqual(220);
-  expect(box1.height).toBeLessThanOrEqual(220);
-  expect(Math.abs(box1.x + box1.width / 2 - 280)).toBeLessThan(30);
-  expect(Math.abs(box1.y + box1.height / 2 - 520)).toBeLessThan(30);
-  const hue1 = await layer.evaluate((el) => Number(el.style.getPropertyValue('--hue')));
-  await page.mouse.move(90, 300, { steps: 12 });
-  await page.waitForTimeout(350);
-  const hue2 = await layer.evaluate((el) => Number(el.style.getPropertyValue('--hue')));
-  expect(hue2).not.toBe(hue1);
-  // ...and the circle follows the finger to the new drag point (90,300).
-  const box2 = await layer.boundingBox();
-  expect(Math.abs(box2.x + box2.width / 2 - 90)).toBeLessThan(30);
-  expect(Math.abs(box2.y + box2.height / 2 - 300)).toBeLessThan(30);
-
-  // Release: colors fade back to pure black.
-  await page.mouse.up();
-  await expect.poll(async () => layer.evaluate((el) => getComputedStyle(el).opacity), { timeout: 3_000 }).toBe('0');
-
-  // Switching back to Amber Candle restores the candle glow and stops rainbow.
-  await page.locator('#weztyAdminToggle').tap();
-  await page.evaluate(() => { document.querySelector('#weztyThemeSelect').closest('details').open = true; });
-  await page.locator('#weztyThemeSelect').selectOption('amberCandle');
-  await expect(page.locator('html')).toHaveAttribute('data-wezty-theme', 'amberCandle');
-  await expect(page.locator('#weztyCandleGlow')).toBeVisible();
-  await page.locator('#weztyAdminClose').tap();
-  await page.mouse.move(120, 420);
-  await page.mouse.down();
-  await page.mouse.move(280, 520, { steps: 8 });
-  await page.waitForTimeout(250);
-  await expect(layer).toHaveCSS('opacity', '0');
-  await page.mouse.up();
+  // The black rainbow theme is gone: no admin option, no glow layer.
+  await expect(page.locator('#weztyThemeSelect option[value="blackRainbow"]')).toHaveCount(0);
+  await expect(page.locator('#weztyRainbowLayer')).toHaveCount(0);
 });
 
 test('golden confetti falls once when someone wins Food Memory', async ({ page }) => {
