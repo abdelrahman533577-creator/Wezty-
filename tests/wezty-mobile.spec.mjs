@@ -209,6 +209,38 @@ test('Food Memory size selector starts 16, 80 and 100 boards with the right colu
   await expect(cells.nth(0)).toHaveClass(/open|matched/);
 });
 
+test('timeline future entries are hidden from viewer and guest until their date', async ({ page }) => {
+  await openWezty(page);
+  await openSection(page, 'timelinePage');
+  const list = page.locator('#timelineList');
+  // Admin sees past, today and future, with the hidden marker on the future one.
+  await expect(list).toContainText('ذكرى تجريبية عدت');
+  await expect(list).toContainText('يوم تجريبي للاختبار');
+  await expect(list).toContainText('مفاجأة تجريبية لسه جاية');
+  await expect(list).toContainText('مخفية عن وزه لحد يومها');
+  await expect(page.locator('#weztyTimelineAdminList')).toContainText('مخفية عن وزه لحد يومها');
+
+  // Guest preview (view as وزه): future entry gone, past/today still there.
+  // The fixture clears the guest flag on each load, so re-arm it via a
+  // localStorage marker that a later init script turns back on.
+  await page.addInitScript(() => {
+    try {
+      if (localStorage.getItem('weztyGuestTest') === '1') {
+        sessionStorage.setItem('weztyViewAsHer', '1');
+      }
+    } catch {}
+  });
+  await page.evaluate(() => localStorage.setItem('weztyGuestTest', '1'));
+  await page.reload();
+  await expect(page.locator('#weztyAuthGate')).toBeHidden({ timeout: 15_000 });
+  await page.locator('#goHomeButton').tap();
+  await openSection(page, 'timelinePage');
+  await expect(list).toContainText('ذكرى تجريبية عدت');
+  await expect(list).toContainText('يوم تجريبي للاختبار');
+  await expect(list).not.toContainText('مفاجأة تجريبية لسه جاية');
+  await expect(list).not.toContainText('مخفية عن وزه');
+});
+
 test('shipped copies stay identical and removed features stay removed', async () => {
   const rootIndex = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
   const wwwIndex = readFileSync(new URL('../www/index.html', import.meta.url), 'utf8');
