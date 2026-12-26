@@ -283,11 +283,22 @@ test('living candle glows only on Amber Candle; black rainbow theme cycles color
   await page.mouse.down();
   await page.mouse.move(280, 520, { steps: 12 });
   await expect.poll(async () => layer.evaluate((el) => getComputedStyle(el).opacity)).toBe('1');
+  // The glow is a localized circle around the finger, not full-screen color:
+  // fixed moderate size, centered on the drag point (280,520).
+  const box1 = await layer.boundingBox();
+  expect(box1.width).toBeLessThanOrEqual(220);
+  expect(box1.height).toBeLessThanOrEqual(220);
+  expect(Math.abs(box1.x + box1.width / 2 - 280)).toBeLessThan(30);
+  expect(Math.abs(box1.y + box1.height / 2 - 520)).toBeLessThan(30);
   const hue1 = await layer.evaluate((el) => Number(el.style.getPropertyValue('--hue')));
   await page.mouse.move(90, 300, { steps: 12 });
   await page.waitForTimeout(350);
   const hue2 = await layer.evaluate((el) => Number(el.style.getPropertyValue('--hue')));
   expect(hue2).not.toBe(hue1);
+  // ...and the circle follows the finger to the new drag point (90,300).
+  const box2 = await layer.boundingBox();
+  expect(Math.abs(box2.x + box2.width / 2 - 90)).toBeLessThan(30);
+  expect(Math.abs(box2.y + box2.height / 2 - 300)).toBeLessThan(30);
 
   // Release: colors fade back to pure black.
   await page.mouse.up();
@@ -342,6 +353,28 @@ test('golden confetti falls once when someone wins Food Memory', async ({ page }
   await page.waitForTimeout(800);
   await expect(page.locator('#foodMemoryStatus')).toContainText('كسب');
   await expect(page.locator('#weztyGoldConfetti')).toHaveCount(0);
+});
+
+test('golden confetti never falls outside Food Memory; a pre-won round celebrates on entering the game', async ({ page }) => {
+  test.setTimeout(120_000);
+  // Seed an already-won round before the app opens.
+  await page.addInitScript(() => {
+    const doc = window.__WEZTY_FAKE_SEED__.docs['shared_pets/food_memory'];
+    doc.matched = doc.board.map((_, i) => i);
+    doc.scores = { admin: 20, viewer: 12 };
+  });
+  await openWezty(page);
+  // Our Message is active and sections preload in the background: no confetti.
+  await expect(page.locator('#messagesPage')).toHaveClass(/active/);
+  await page.waitForTimeout(2500);
+  await expect(page.locator('#weztyGoldConfetti')).toHaveCount(0);
+
+  // Entering Food Memory plays it once, inside the game.
+  await openSection(page, 'gamesPage');
+  await page.locator('#openFoodMemory').tap();
+  await expect(page.locator('#foodMemoryStatus')).toContainText('كسب');
+  await expect.poll(async () => page.locator('#weztyGoldConfetti .wezty-gold-confetti').count(), { timeout: 5_000 }).toBeGreaterThan(20);
+  await expect(page.locator('#weztyGoldConfetti')).toHaveCount(0, { timeout: 8_000 });
 });
 
 test('shipped copies stay identical and removed features stay removed', async () => {
