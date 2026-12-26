@@ -156,6 +156,59 @@ test('Food Memory renders 64 squares and a matching pair scores without locking 
   await expect(page.locator('#foodMemoryStatus')).toContainText('دورك');
 });
 
+test('Food Memory size selector starts 16, 80 and 100 boards with the right columns', async ({ page }) => {
+  page.on('dialog', (dialog) => dialog.accept());
+  await openWezty(page);
+  await openSection(page, 'gamesPage');
+  await page.locator('#openFoodMemory').tap();
+
+  const cells = page.locator('#foodMemoryBoard [data-food-cell]');
+  const board = page.locator('#foodMemoryBoard');
+  const sizeButtons = page.locator('#foodMemorySizes [data-food-size]');
+  await expect(sizeButtons).toHaveCount(5);
+  await expect(page.locator('[data-food-size="64"]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(cells).toHaveCount(64);
+
+  const columnCount = () => board.evaluate((element) => (
+    getComputedStyle(element).gridTemplateColumns.split(' ').filter(Boolean).length
+  ));
+
+  // 16 squares: 4 columns, and flipping two cards either matches or flips
+  // back and passes the turn — never locks the board.
+  await page.locator('[data-food-size="16"]').tap();
+  await expect(page.locator('[data-food-size="16"]')).toHaveAttribute('aria-pressed', 'true');
+  await page.locator('#foodMemoryNew').tap();
+  await expect(cells).toHaveCount(16);
+  expect(await columnCount()).toBe(4);
+  await expect(page.locator('#foodMemoryStatus')).toContainText('دورك');
+
+  await cells.nth(0).tap();
+  await expect(cells.nth(0)).toHaveClass(/open|matched/);
+  await cells.nth(1).tap();
+  await expect.poll(async () => {
+    const status = await page.locator('#foodMemoryStatus').textContent();
+    const score = await page.locator('#foodScoreAdmin').textContent();
+    return score === '1' || status.includes('دور وزه');
+  }, { timeout: 5_000 }).toBe(true);
+
+  // 80 squares: 8 columns x 10 rows.
+  await page.locator('[data-food-size="80"]').tap();
+  await page.locator('#foodMemoryNew').tap();
+  await expect(cells).toHaveCount(80);
+  expect(await columnCount()).toBe(8);
+  await expect(page.locator('#foodScoreAdmin')).toHaveText('0');
+
+  // 100 squares: 10 columns, cells still tappable on a phone width.
+  await page.locator('[data-food-size="100"]').tap();
+  await page.locator('#foodMemoryNew').tap();
+  await expect(cells).toHaveCount(100);
+  expect(await columnCount()).toBe(10);
+  const cellBox = await cells.nth(0).boundingBox();
+  expect(cellBox.width).toBeGreaterThanOrEqual(28);
+  await cells.nth(0).tap();
+  await expect(cells.nth(0)).toHaveClass(/open|matched/);
+});
+
 test('shipped copies stay identical and removed features stay removed', async () => {
   const rootIndex = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
   const wwwIndex = readFileSync(new URL('../www/index.html', import.meta.url), 'utf8');
