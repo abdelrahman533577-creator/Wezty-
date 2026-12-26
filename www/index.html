@@ -910,6 +910,13 @@ h3{font-size:16px!important;margin:2px 0 4px!important}
 #chatReactionPicker button{border:0;background:transparent;font-size:24px;line-height:1.25;padding:2px 4px;cursor:pointer;border-radius:999px}
 #chatReactionPicker button.mine{background:rgba(255,182,213,.28)}
 .food-memory-board{display:grid;grid-template-columns:repeat(8,1fr);gap:5px;max-width:430px;margin:14px auto 0}
+.food-memory-board[data-cols="4"]{max-width:330px;gap:7px}
+.food-memory-board[data-cols="6"]{max-width:400px;gap:6px}
+.food-memory-board[data-cols="10"]{gap:4px}
+.food-memory-board[data-cols="10"] .food-cell{font-size:clamp(14px,4.4vw,20px);border-radius:8px}
+.food-size-row{display:flex;align-items:center;justify-content:center;gap:5px;flex-wrap:nowrap;margin-top:10px;font-weight:800;font-size:13px}
+.food-size-btn{border:1px solid var(--wezty-border,#e8a7c355);background:rgba(255,255,255,.10);color:var(--wezty-text,#fff6ee);border-radius:999px;padding:4px 11px;font-family:inherit;font-weight:800;font-size:13px;cursor:pointer}
+.food-size-btn[aria-pressed="true"]{background:var(--wezty-accent,#c2185b);color:#fff;border-color:transparent}
 .food-cell{aspect-ratio:1;border:1px solid var(--wezty-border,#e8a7c355);border-radius:10px;background:linear-gradient(145deg,rgba(255,255,255,.14),rgba(255,182,213,.10));color:var(--wezty-text,#fff6ee);font-size:clamp(17px,5.4vw,25px);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;font-family:inherit}
 .food-cell.open{background:rgba(255,248,241,.92)}
 .food-cell.matched{background:rgba(255,214,231,.55);opacity:.82;cursor:default}
@@ -946,7 +953,7 @@ h3{font-size:16px!important;margin:2px 0 4px!important}
     <button class="center-game-card" id="openHeartCatch" type="button"><span>💗</span><strong>صيد القلوب</strong><small>قلوب بتقع... اصطاديها واجمعي أكثر</small></button>
     <button class="center-game-card" id="openOpenWhen" type="button"><span>💌</span><strong>افتحي لما...</strong><small>رسايل مني ليكي، افتحي اللي يناسب حالتك</small></button>
     <button class="center-game-card" id="openNumberHub" type="button"><span>🔢</span><strong>Guess the Number</strong><small>كل واحد يخمن الرقم السري للتاني</small></button>
-    <button class="center-game-card" id="openFoodMemory" type="button"><span>🍓</span><strong>ذاكرة الأكل</strong><small>64 مربع... مين يفتكر أماكن الأكل أكثر؟</small></button>
+    <button class="center-game-card" id="openFoodMemory" type="button"><span>🍓</span><strong>ذاكرة الأكل</strong><small>من 16 ل100 مربع... مين يفتكر أماكن الأكل أكثر؟</small></button>
    </div>
   </div>
 
@@ -991,7 +998,8 @@ h3{font-size:16px!important;margin:2px 0 4px!important}
    <button class="center-back" type="button" data-center-back>خروج ← مركز الألعاب</button>
    <div class="center-kicker">🍓 FOOD MEMORY</div>
    <h2 class="center-title">ذاكرة الأكل</h2>
-   <p class="center-subtitle">64 مربع و32 شكل أكل، كل شكل ليه توأم. العبوا بالدور: اللي يلاقي توأم يكمل، واللي يغلط الدور يروح للتاني.</p>
+   <p class="center-subtitle">اختاروا حجم اللوحة وابدأوا لعبة جديدة، كل شكل أكل ليه توأم. العبوا بالدور: اللي يلاقي توأم يكمل، واللي يغلط الدور يروح للتاني.</p>
+   <div class="food-size-row" id="foodMemorySizes" role="group" aria-label="حجم لوحة ذاكرة الأكل"><span>حجم اللعبة:</span><button type="button" class="food-size-btn" data-food-size="16" aria-pressed="false">16</button><button type="button" class="food-size-btn" data-food-size="36" aria-pressed="false">36</button><button type="button" class="food-size-btn" data-food-size="64" aria-pressed="true">64</button><button type="button" class="food-size-btn" data-food-size="80" aria-pressed="false">80</button><button type="button" class="food-size-btn" data-food-size="100" aria-pressed="false">100</button></div>
    <div class="food-score"><span>عبدالرحمن 💙 <b id="foodScoreAdmin">0</b></span><span>وزه 💗 <b id="foodScoreViewer">0</b></span></div>
    <div id="foodMemoryStatus" class="center-status" role="status">جاري تحميل اللعبة...</div>
    <div id="foodMemoryBoard" class="food-memory-board" aria-label="لوحة ذاكرة الأكل"></div>
@@ -3383,14 +3391,30 @@ function weztyReactionHtml(data){
    auth not ready when the timer fired), every render / panel entry / return
    to the app retries it, so the board can never stay locked. Tap failures
    always say why in the status line instead of doing nothing silently. */
-const FOOD_MEMORY_FOODS=["🍓","🍕","🍔","🍟","🌭","🍿","🧀","🥞","🍩","🍪","🍰","🧁","🍦","🍫","🍬","🍭","🍎","🍐","🍊","🍋","🍉","🍇","🍒","🍑","🥭","🍍","🥥","🥑","🍆","🥕","🌽","🍞"];
+const FOOD_MEMORY_FOODS=["🍓","🍕","🍔","🍟","🌭","🍿","🧀","🥞","🍩","🍪","🍰","🧁","🍦","🍫","🍬","🍭","🍎","🍐","🍊","🍋","🍉","🍇","🍒","🍑","🥭","🍍","🥥","🥑","🍆","🥕","🌽","🍞","🥐","🥖","🥨","🥯","🧇","🥓","🍗","🍖","🌮","🌯","🥗","🍝","🍜","🍣","🍤","🥟","🍳","🧃","🥤"];
+const FOOD_MEMORY_SIZES={16:4,36:6,64:8,80:8,100:10};
 const foodMemoryRef=doc(db,"shared_pets","food_memory");
 let foodMemoryState=null,foodMemoryUnsub=null,foodMemoryResolveTimer=null;
-let foodMemoryNotice="",foodMemoryResolveRound=null,foodMemoryResolveTries=0;
-function foodMemoryShuffledBoard(){
- const board=[...FOOD_MEMORY_FOODS,...FOOD_MEMORY_FOODS];
- for(let i=board.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[board[i],board[j]]=[board[j],board[i]];}
- return board;
+let foodMemoryNotice="",foodMemoryResolveRound=null,foodMemoryResolveTries=0,foodMemorySelectedSize=null;
+function foodMemoryShuffle(list){
+ const out=[...list];
+ for(let i=out.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[out[i],out[j]]=[out[j],out[i]];}
+ return out;
+}
+function foodMemoryShuffledBoard(size){
+ const pairs=(FOOD_MEMORY_SIZES[size]?size:64)/2;
+ const foods=foodMemoryShuffle(FOOD_MEMORY_FOODS).slice(0,pairs);
+ return foodMemoryShuffle([...foods,...foods]);
+}
+function foodMemorySizeOf(st){
+ if(st&&FOOD_MEMORY_SIZES[st.size]&&Array.isArray(st.board)&&st.board.length===st.size)return st.size;
+ if(st&&Array.isArray(st.board)&&FOOD_MEMORY_SIZES[st.board.length])return st.board.length;
+ return 64;
+}
+function foodMemorySyncSizeButtons(){
+ document.querySelectorAll("[data-food-size]").forEach(btn=>{
+  btn.setAttribute("aria-pressed",Number(btn.dataset.foodSize)===foodMemorySelectedSize?"true":"false");
+ });
 }
 function foodMemoryTurnName(st){return st&&st.turnUid===WEZTY_ADMIN_UID?"عبدالرحمن 💙":"وزه 💗";}
 function foodMemorySetNotice(msg){foodMemoryNotice=msg||"";renderFoodMemory();}
@@ -3406,15 +3430,21 @@ function renderFoodMemory(){
  const boardEl=document.getElementById("foodMemoryBoard"),status=document.getElementById("foodMemoryStatus");
  if(!boardEl||!status)return;
  const st=foodMemoryState;
- if(!st||!Array.isArray(st.board)||st.board.length!==64){
-  boardEl.innerHTML="";status.textContent=foodMemoryNotice||"لسه مفيش لعبة. دوس «لعبة جديدة» وابدأوا 🍓";
+ if(foodMemorySelectedSize===null)foodMemorySelectedSize=foodMemorySizeOf(st);
+ foodMemorySyncSizeButtons();
+ if(!st||!Array.isArray(st.board)||!FOOD_MEMORY_SIZES[st.board.length]){
+  boardEl.innerHTML="";boardEl.dataset.cols="8";boardEl.style.gridTemplateColumns="repeat(8,1fr)";
+  status.textContent=foodMemoryNotice||"لسه مفيش لعبة. دوس «لعبة جديدة» وابدأوا 🍓";
   document.getElementById("foodScoreAdmin").textContent="0";document.getElementById("foodScoreViewer").textContent="0";return;
  }
+ const boardCols=FOOD_MEMORY_SIZES[foodMemorySizeOf(st)];
+ boardEl.dataset.cols=String(boardCols);
+ boardEl.style.gridTemplateColumns=`repeat(${boardCols},1fr)`;
  const matched=new Set(st.matched||[]),open=new Set(st.open||[]);
  const scores=st.scores||{admin:0,viewer:0};
  document.getElementById("foodScoreAdmin").textContent=scores.admin||0;
  document.getElementById("foodScoreViewer").textContent=scores.viewer||0;
- const done=matched.size>=64,myTurn=!!auth.currentUser&&st.turnUid===auth.currentUser.uid&&!window.weztyViewAsHer;
+ const done=matched.size>=st.board.length,myTurn=!!auth.currentUser&&st.turnUid===auth.currentUser.uid&&!window.weztyViewAsHer;
  if(foodMemoryNotice){status.textContent=foodMemoryNotice;}
  else if(done){
   status.textContent=(scores.admin||0)===(scores.viewer||0)?`خلصتوا بالتعادل ${(scores.admin||0)} - ${(scores.viewer||0)} 🤝💗`:((scores.admin||0)>(scores.viewer||0)?`عبدالرحمن كسب ${scores.admin} - ${scores.viewer} 🏆💙`:`وزه كسبت ${scores.viewer} - ${scores.admin} 🏆💗`);
@@ -3468,6 +3498,13 @@ function listenToFoodMemory(){
 document.getElementById("openFoodMemory")?.addEventListener("click",()=>{showGameCenterPanel("foodMemory");listenToFoodMemory();renderFoodMemory();});
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)renderFoodMemory();});
 window.addEventListener("focus",()=>renderFoodMemory());
+document.getElementById("foodMemorySizes")?.addEventListener("click",event=>{
+ const btn=event.target.closest("[data-food-size]");if(!btn)return;
+ if(window.weztyViewAsHer){foodMemorySetNotice("دي معاينة بعين وزه 👀 اللعب من حسابك انت يا عبدالرحمن.");return;}
+ foodMemorySelectedSize=Number(btn.dataset.foodSize);
+ foodMemorySyncSizeButtons();
+ foodMemorySetNotice(`الحجم ${foodMemorySelectedSize} جاهز 💗 دوس «لعبة جديدة» عشان تبدأوا بيه.`);
+});
 document.getElementById("foodMemoryBoard")?.addEventListener("click",async event=>{
  const btn=event.target.closest("[data-food-cell]");if(!btn)return;
  if(window.weztyViewAsHer){foodMemorySetNotice("دي معاينة بعين وزه 👀 اللعب من حسابك انت يا عبدالرحمن.");return;}
@@ -3508,10 +3545,11 @@ document.getElementById("foodMemoryBoard")?.addEventListener("click",async event
 document.getElementById("foodMemoryNew")?.addEventListener("click",async()=>{
  if(window.weztyViewAsHer){foodMemorySetNotice("دي معاينة بعين وزه 👀 اللعب من حسابك انت يا عبدالرحمن.");return;}
  if(!auth.currentUser){foodMemorySetNotice("استنى ثانية، حسابك لسه بيفتح... 💗");return;}
- const inProgress=foodMemoryState&&Array.isArray(foodMemoryState.board)&&(foodMemoryState.matched||[]).length<64;
- if(inProgress&&!confirm("تبدأوا لعبة جديدة؟ اللوحة الحالية هتتلخبط من الأول."))return;
+ const size=FOOD_MEMORY_SIZES[foodMemorySelectedSize]?foodMemorySelectedSize:foodMemorySizeOf(foodMemoryState);
+ const inProgress=foodMemoryState&&Array.isArray(foodMemoryState.board)&&(foodMemoryState.matched||[]).length<foodMemoryState.board.length;
+ if(inProgress&&!confirm(`تبدأوا لعبة جديدة ${size} مربع؟ اللوحة الحالية هتتلخبط من الأول.`))return;
  try{
-  await setDoc(foodMemoryRef,{board:foodMemoryShuffledBoard(),matched:[],open:[],resolving:false,resolveAtMs:null,scores:{admin:0,viewer:0},turnUid:auth.currentUser.uid,roundId:"food-"+Date.now(),startedBy:auth.currentUser.uid,updatedAtMs:Date.now()});
+  await setDoc(foodMemoryRef,{board:foodMemoryShuffledBoard(size),size,cols:FOOD_MEMORY_SIZES[size],matched:[],open:[],resolving:false,resolveAtMs:null,scores:{admin:0,viewer:0},turnUid:auth.currentUser.uid,roundId:"food-"+Date.now(),startedBy:auth.currentUser.uid,updatedAtMs:Date.now()});
  }catch(e){console.error("Food memory new:",e);alert("اللعبة الجديدة ما اتحفظتش، جرب تاني.");}
 });
 
