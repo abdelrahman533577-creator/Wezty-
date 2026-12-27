@@ -1019,6 +1019,7 @@ h3{font-size:16px!important;margin:2px 0 4px!important}
     <button class="music-tab" id="musicTabAbdelrhman" type="button" data-music-tab="abdelrhman">💙 Abdelrhman</button>
    </div>
    <div id="musicList" class="music-list"></div>
+   <button id="weztyListenBtn" type="button" style="border:1px solid #e0a45888;border-radius:999px;padding:10px 22px;background:rgba(42,20,15,.9);color:#fff6ec;font-weight:800;font-family:inherit;cursor:pointer;display:block;margin:14px auto 4px">🎧 نسمع سوا</button>
    <p class="center-status" id="musicPageStatus" role="status"></p>
   </main></section>
 <section class="page-section" id="photosPage"><main class="photos-page">
@@ -1029,6 +1030,17 @@ h3{font-size:16px!important;margin:2px 0 4px!important}
    </div>
    <div id="photosHero"></div>
    <button class="photos-add-btn" id="photosAddBtn" type="button">ضيفوا صورة أو فيديو 📸🎬💗</button>
+   <button class="photos-add-btn" id="photosCameraBtn" type="button" style="margin-top:10px">صوّروا دلوقتي بالكاميرا 📷💗</button>
+   <div id="weztyCamera" style="display:none;position:fixed;inset:0;z-index:39005;background:#160b12;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:18px;box-sizing:border-box">
+    <video id="weztyCameraVideo" autoplay playsinline muted style="max-width:100%;max-height:68vh;border-radius:20px;border:1px solid #e0a45888;background:#000"></video>
+    <div id="weztyCameraStatus" style="color:#fff6ec;font-weight:800;font-size:14px;text-align:center">الكاميرا جاهزة 📷</div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center">
+     <button id="weztyCameraShot" type="button" style="border:0;border-radius:999px;padding:12px 22px;background:linear-gradient(135deg,#d88aa5,#c0698c);color:#fff;font-weight:800;font-family:inherit;cursor:pointer">📸 صوّر</button>
+     <button id="weztyCameraRec" type="button" style="border:1px solid #e0a45888;border-radius:999px;padding:12px 22px;background:rgba(42,20,15,.95);color:#fff6ec;font-weight:800;font-family:inherit;cursor:pointer">🎬 سجّل فيديو</button>
+     <button id="weztyCameraFlip" type="button" style="border:1px solid #e0a45888;border-radius:999px;padding:12px 22px;background:rgba(42,20,15,.95);color:#fff6ec;font-weight:800;font-family:inherit;cursor:pointer">🔄 اقلب الكاميرا</button>
+     <button id="weztyCameraClose" type="button" style="border:1px solid #e0a45888;border-radius:999px;padding:12px 22px;background:transparent;color:#fff6ec;font-weight:800;font-family:inherit;cursor:pointer">اقفل ✕</button>
+    </div>
+   </div>
    <input id="photosFileInput" type="file" accept="image/*,video/*" multiple style="display:none">
    <p class="photos-status" id="photosStatus" role="status"></p>
    <div id="photosGrid" class="photos-grid"></div>
@@ -1048,7 +1060,19 @@ h3{font-size:16px!important;margin:2px 0 4px!important}
  <button id="photosLightboxPin" type="button" style="display:none">📌 ثبّت دي الصورة الرئيسية</button>
  <button id="photosLightboxDelete" type="button" style="display:none">امسح الصورة 🗑️</button>
 </div>
-<section class="page-section" id="comingPage"><main class="private-chat"><h2 class="coming-title">Chat</h2><p class="coming-subtitle">أي رسالة تبعتها هتظهر عند الطرف التاني مباشرة ❤️</p><div id="privateChatStatus" class="chat-status" style="display:none!important" aria-hidden="true">جاري الاتصال...</div><div id="weztyPushStatus" class="chat-status" style="display:none!important" aria-hidden="true">الإشعارات: جاري التحقق...</div><button id="weztyPushRetry" class="game-action" type="button" style="display:none!important" aria-hidden="true" tabindex="-1">إعادة تسجيل الإشعارات 🔔</button><div id="privateChatMessages" class="private-chat-messages" aria-live="polite"></div><form id="privateChatForm" class="private-chat-form"><textarea id="privateChatInput" maxlength="2000" rows="1" placeholder="اكتب رسالتك هنا..." required></textarea><button id="privateChatSend" class="game-action" type="submit" aria-label="إرسال" title="إرسال"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 3.5 L20 12 L5 20.5 Z" fill="currentColor"/></svg></button></form><div id="chatReactionPicker" role="menu" aria-label="اختار تفاعل"></div></main></section><div id="musicDock" aria-label="مشغل الأغاني">
+<section class="page-section" id="comingPage"><main class="private-chat"><h2 class="coming-title">Chat</h2><button id="weztyCallBtn" type="button" style="border:0;border-radius:999px;padding:9px 20px;background:linear-gradient(135deg,#d88aa5,#c0698c);color:#fff;font-weight:800;font-family:inherit;cursor:pointer;margin:4px auto 8px;display:block">📞 مكالمة صوتية</button>
+<div id="weztyCallOverlay" style="display:none;position:fixed;inset:0;z-index:39006;background:radial-gradient(circle at 50% 30%,#3a1c12,#160b12 70%);flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:22px;box-sizing:border-box;text-align:center">
+ <div style="font-size:64px">🪿💗</div>
+ <div id="weztyCallTitle" style="color:#fff6ec;font-size:24px;font-weight:800">مكالمة WEZTY</div>
+ <div id="weztyCallStatus" style="color:#e8cdb2;font-size:15px;font-weight:700">جاري الاتصال...</div>
+ <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center">
+  <button id="weztyCallAnswer" type="button" style="display:none;border:0;border-radius:999px;padding:14px 28px;background:linear-gradient(135deg,#7bc47f,#3f9e57);color:#fff;font-weight:800;font-family:inherit;cursor:pointer">✅ رد</button>
+  <button id="weztyCallMute" type="button" style="display:none;border:1px solid #e0a45888;border-radius:999px;padding:14px 24px;background:rgba(42,20,15,.95);color:#fff6ec;font-weight:800;font-family:inherit;cursor:pointer">🔇 كتم</button>
+  <button id="weztyCallSpeaker" type="button" style="display:none;border:1px solid #e0a45888;border-radius:999px;padding:14px 24px;background:rgba(42,20,15,.95);color:#fff6ec;font-weight:800;font-family:inherit;cursor:pointer">🔊 سبيكر</button>
+  <button id="weztyCallEnd" type="button" style="border:0;border-radius:999px;padding:14px 28px;background:linear-gradient(135deg,#e05252,#b02a2a);color:#fff;font-weight:800;font-family:inherit;cursor:pointer">📞 اقفل</button>
+ </div>
+ <audio id="weztyCallAudio" autoplay playsinline></audio>
+</div><p class="coming-subtitle">أي رسالة تبعتها هتظهر عند الطرف التاني مباشرة ❤️</p><div id="privateChatStatus" class="chat-status" style="display:none!important" aria-hidden="true">جاري الاتصال...</div><div id="weztyPushStatus" class="chat-status" style="display:none!important" aria-hidden="true">الإشعارات: جاري التحقق...</div><button id="weztyPushRetry" class="game-action" type="button" style="display:none!important" aria-hidden="true" tabindex="-1">إعادة تسجيل الإشعارات 🔔</button><div id="privateChatMessages" class="private-chat-messages" aria-live="polite"></div><form id="privateChatForm" class="private-chat-form"><textarea id="privateChatInput" maxlength="2000" rows="1" placeholder="اكتب رسالتك هنا..." required></textarea><button id="privateChatSend" class="game-action" type="submit" aria-label="إرسال" title="إرسال"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 3.5 L20 12 L5 20.5 Z" fill="currentColor"/></svg></button></form><div id="chatReactionPicker" role="menu" aria-label="اختار تفاعل"></div></main></section><div id="musicDock" aria-label="مشغل الأغاني">
  <div class="music-dock-main">
   <div class="music-art" id="musicDockArt">🎵</div>
   <button id="musicDockInfo" type="button"><strong id="musicDockTitle">—</strong><small id="musicDockArtist">—</small></button>
@@ -1721,6 +1745,216 @@ window.weztyNativeHandlers={
   return new Blob([bytes],{type:mime||"audio/mpeg"});
  }
 };
+
+/* ===== 15 in-app camera + 31 voice call + 33 listen together (2026-12-27) ===== */
+(function(){
+ const $id=id=>document.getElementById(id);
+ /* ---------- 15 camera ---------- */
+ let camStream=null,camFacing="environment",camRec=null,camChunks=[],camRecTimer=null;
+ function camStatus(t){const el=$id("weztyCameraStatus");if(el)el.textContent=t;}
+ async function camOpen(){
+  if(!auth.currentUser||!currentWeztyRole){photosSetStatus("سجّل دخولك الأول عشان تصوّر 📸");return;}
+  try{
+   camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:camFacing},audio:true});
+   const v=$id("weztyCameraVideo");v.srcObject=camStream;
+   $id("weztyCamera").style.display="flex";camStatus("الكاميرا جاهزة 📷");
+  }catch(e){photosSetStatus("الكاميرا ما فتحتش — اسمح بإذن الكاميرا والمايك من إعدادات التطبيق 📷");}
+ }
+ function camClose(){
+  if(camRec&&camRec.state!=="inactive")try{camRec.stop()}catch(e){}
+  if(camStream)camStream.getTracks().forEach(t=>t.stop());
+  camStream=null;$id("weztyCamera").style.display="none";
+ }
+ $id("photosCameraBtn")?.addEventListener("click",camOpen);
+ $id("weztyCameraClose")?.addEventListener("click",camClose);
+ $id("weztyCameraFlip")?.addEventListener("click",async()=>{camFacing=camFacing==="environment"?"user":"environment";camClose();await camOpen();});
+ $id("weztyCameraShot")?.addEventListener("click",async()=>{
+  const v=$id("weztyCameraVideo");if(!v||!v.videoWidth)return;
+  const c=document.createElement("canvas");c.width=v.videoWidth;c.height=v.videoHeight;
+  c.getContext("2d").drawImage(v,0,0);
+  camStatus("جاري حفظ الصورة... 📸");
+  try{
+   const blob=await new Promise(r=>c.toBlob(r,"image/jpeg",0.92));
+   const file=new File([blob],"wezty-"+Date.now()+".jpg",{type:"image/jpeg"});
+   const dataUrl=await photosCompress(file);
+   if(!PHOTOS_DATAURL_RE.test(dataUrl)||dataUrl.length>400000)throw new Error("COMPRESS_FAILED");
+   await addDoc(collection(db,"wezty_photos"),{dataUrl:dataUrl,addedBy:auth.currentUser.uid,role:currentWeztyRole,createdAtMs:Date.now(),createdAt:serverTimestamp()});
+   camStatus("اتحفظت وبقت منورة في ذكرياتكم 💗📸");photosHeartsBurst();
+  }catch(e){camStatus("الصورة ما اتحفظتش، راجع النت وحاول تاني 💗");}
+ });
+ $id("weztyCameraRec")?.addEventListener("click",()=>{
+  const btn=$id("weztyCameraRec");
+  if(camRec&&camRec.state==="recording"){camRec.stop();return;}
+  if(!camStream||typeof MediaRecorder==="undefined"){camStatus("تسجيل الفيديو مش متاح على الجهاز ده 🎬");return;}
+  camChunks=[];
+  const mime=["video/webm;codecs=vp8,opus","video/webm","video/mp4"].find(m=>{try{return MediaRecorder.isTypeSupported(m)}catch(e){return false}});
+  try{camRec=new MediaRecorder(camStream,mime?{mimeType:mime,videoBitsPerSecond:1400000,audioBitsPerSecond:96000}:{videoBitsPerSecond:1400000});}
+  catch(e){camStatus("تسجيل الفيديو ما بدأش 🎬");return;}
+  camRec.ondataavailable=e=>{if(e.data&&e.data.size)camChunks.push(e.data);};
+  camRec.onstop=async()=>{
+   clearTimeout(camRecTimer);btn.textContent="🎬 سجّل فيديو";
+   const type=(camRec.mimeType||"video/webm").split(";")[0];
+   const blob=new Blob(camChunks,{type:type});
+   if(!blob.size){camStatus("الفيديو طلع فاضي، حاول تاني 🎬");return;}
+   camStatus("جاري حفظ الفيديو... 🎬");
+   try{
+    const file=new File([blob],"wezty-"+Date.now()+(type.includes("mp4")?".mp4":".webm"),{type:type});
+    await photosAddVideo(file,auth.currentUser);
+    camStatus("اتحفظ الفيديو في ذكرياتكم 💗🎬");photosHeartsBurst();
+   }catch(e){camStatus("الفيديو ما اتحفظش — خليه أقصر من دقيقة وراجع النت 🎬");}
+  };
+  camRec.start(1000);btn.textContent="⏹ وقّف التسجيل";camStatus("بيسجل... دوس وقّف لما تخلص 🎬");
+  camRecTimer=setTimeout(()=>{if(camRec&&camRec.state==="recording")camRec.stop();},60000);
+ });
+
+ /* ---------- 31 voice call (WebRTC, Firestore signaling) ---------- */
+ const callRef=()=>doc(db,"shared_pets","call_signal");
+ const STUN=[{urls:"stun:stun.l.google.com:19302"},{urls:"stun:stun1.l.google.com:19302"}];
+ let pc=null,localStream=null,callUnsub=null,callState="idle",myIce=[],remoteIceSeen=0,callTimer=null,speakerOn=false;
+ function callUI(state,title,status){
+  const ov=$id("weztyCallOverlay");if(!ov)return;
+  ov.style.display=state==="idle"?"none":"flex";
+  if(title)$id("weztyCallTitle").textContent=title;
+  if(status)$id("weztyCallStatus").textContent=status;
+  $id("weztyCallAnswer").style.display=state==="ringing"?"":"none";
+  $id("weztyCallMute").style.display=state==="incall"?"":"none";
+  $id("weztyCallSpeaker").style.display=state==="incall"?"":"none";
+  $id("weztyCallEnd").textContent=state==="ringing"?"❌ رفض":"📞 اقفل";
+ }
+ function otherName(){return currentWeztyRole==="admin"?"وزتي 💗":"عبدالرحمن 💙";}
+ async function cleanupCallDoc(){
+  try{await setDoc(callRef(),{state:"idle",caller:"",offer:null,answer:null,iceCaller:[],iceCallee:[],at:Date.now()},{merge:true});}catch(e){}
+ }
+ function teardownCall(){
+  if(callTimer)clearInterval(callTimer);callTimer=null;
+  if(pc){try{pc.close()}catch(e){}pc=null;}
+  if(localStream){localStream.getTracks().forEach(t=>t.stop());localStream=null;}
+  const a=$id("weztyCallAudio");if(a)a.srcObject=null;
+  callState="idle";myIce=[];remoteIceSeen=0;speakerOn=false;
+  try{window.Capacitor?.Plugins?.WeztyWidgets?.setSpeaker?.({on:false});}catch(e){}
+  callUI("idle");
+ }
+ async function makePc(isCaller){
+  pc=new RTCPeerConnection({iceServers:STUN});
+  localStream=await navigator.mediaDevices.getUserMedia({audio:true,video:false});
+  localStream.getTracks().forEach(t=>pc.addTrack(t,localStream));
+  pc.ontrack=e=>{const a=$id("weztyCallAudio");if(a&&e.streams[0]){a.srcObject=e.streams[0];a.play().catch(()=>{});}};
+  pc.onicecandidate=async e=>{
+   if(!e.candidate)return;
+   myIce.push(e.candidate.toJSON());
+   try{await setDoc(callRef(),{[isCaller?"iceCaller":"iceCallee"]:myIce},{merge:true});}catch(err){}
+  };
+  pc.onconnectionstatechange=()=>{
+   if(!pc)return;
+   if(pc.connectionState==="connected"){callState="incall";callUI("incall","مكالمة مع "+otherName(),"متصلين 💗");}
+   if(["failed","disconnected","closed"].includes(pc.connectionState)&&callState==="incall"){
+    callUI("incall","مكالمة مع "+otherName(),"الاتصال وقع، بنحاول تاني...");
+   }
+  };
+  return pc;
+ }
+ async function applyRemoteIce(list){
+  if(!pc||!Array.isArray(list))return;
+  for(let i=remoteIceSeen;i<list.length;i++){
+   try{await pc.addIceCandidate(list[i]);}catch(e){}
+  }
+  remoteIceSeen=Math.max(remoteIceSeen,list.length);
+ }
+ async function startCall(){
+  if(!auth.currentUser||!currentWeztyRole||callState!=="idle")return;
+  callState="calling";callUI("calling","مكالمة مع "+otherName(),"بيرن عند "+otherName()+"...");
+  try{
+   await makePc(true);
+   const offer=await pc.createOffer();await pc.setLocalDescription(offer);
+   await setDoc(callRef(),{state:"ringing",caller:currentWeztyRole,offer:{type:offer.type,sdp:offer.sdp},answer:null,iceCaller:myIce,iceCallee:[],at:Date.now()});
+   try{weztyInstantPing();}catch(e){}
+   let waited=0;
+   callTimer=setInterval(async()=>{
+    waited+=5;
+    if(callState==="calling"&&waited>=45){teardownCall();await cleanupCallDoc();alert("محدش رد، حاول تاني بعد شوية 💗");}
+   },5000);
+  }catch(e){teardownCall();alert("المكالمة ما بدأتش — اسمح بإذن المايك وراجع النت 📞");}
+ }
+ async function answerCall(data){
+  callState="incall";callUI("incall","مكالمة مع "+otherName(),"جاري التوصيل...");
+  try{
+   await makePc(false);
+   await pc.setRemoteDescription(data.offer);
+   const answer=await pc.createAnswer();await pc.setLocalDescription(answer);
+   await setDoc(callRef(),{state:"incall",answer:{type:answer.type,sdp:answer.sdp},iceCallee:myIce,at:Date.now()},{merge:true});
+   remoteIceSeen=0;await applyRemoteIce(data.iceCaller);
+  }catch(e){teardownCall();await cleanupCallDoc();alert("المكالمة ما اتوصلتش، حاول تاني 📞");}
+ }
+ async function endCall(){
+  const wasActive=callState!=="idle";
+  teardownCall();
+  if(wasActive)await cleanupCallDoc();
+ }
+ $id("weztyCallBtn")?.addEventListener("click",startCall);
+ $id("weztyCallEnd")?.addEventListener("click",endCall);
+ $id("weztyCallMute")?.addEventListener("click",function(){
+  if(!localStream)return;
+  const track=localStream.getAudioTracks()[0];if(!track)return;
+  track.enabled=!track.enabled;
+  this.textContent=track.enabled?"🔇 كتم":"🎙️ افتح المايك";
+ });
+ $id("weztyCallSpeaker")?.addEventListener("click",function(){
+  speakerOn=!speakerOn;
+  this.textContent=speakerOn?"🔈 سماعة الأذن":"🔊 سبيكر";
+  try{window.Capacitor?.Plugins?.WeztyWidgets?.setSpeaker?.({on:speakerOn});}catch(e){}
+ });
+ let pendingOffer=null;
+ $id("weztyCallAnswer")?.addEventListener("click",()=>{if(pendingOffer)answerCall(pendingOffer);});
+ function listenCalls(){
+  if(callUnsub||!currentWeztyRole)return;
+  callUnsub=onSnapshot(callRef(),async snap=>{
+   const d=snap.exists()?snap.data():null;if(!d)return;
+   const fresh=Date.now()-(d.at||0)<90000;
+   if(d.state==="ringing"&&d.caller&&d.caller!==currentWeztyRole&&callState==="idle"&&fresh){
+    pendingOffer=d;callState="ringing";
+    callUI("ringing",otherName()+" بيتصل بيك 📞","رد ولا ارفض؟ 💗");
+    try{navigator.vibrate&&navigator.vibrate([300,150,300,150,500]);}catch(e){}
+   }else if(d.state==="incall"&&callState==="calling"&&d.answer&&pc&&!pc.currentRemoteDescription){
+    try{await pc.setRemoteDescription(d.answer);remoteIceSeen=0;await applyRemoteIce(d.iceCallee);}catch(e){}
+   }else if(d.state==="incall"&&pc){
+    await applyRemoteIce(d.caller===currentWeztyRole?d.iceCallee:d.iceCaller);
+   }else if(d.state==="idle"&&callState!=="idle"){
+    teardownCall();
+   }
+  },e=>console.warn("call listener:",e));
+ }
+ setInterval(()=>{if(currentWeztyRole&&auth.currentUser)listenCalls();},3000);
+
+ /* ---------- 33 listen together ---------- */
+ const listenRef=()=>doc(db,"shared_pets","listen_together");
+ const deviceId=Math.random().toString(36).slice(2);
+ let listenOn=false,listenUnsub=null,lastListenAt=0;
+ window.weztyListenPublish=async function(state){
+  if(!listenOn||!currentWeztyRole)return;
+  try{await setDoc(listenRef(),Object.assign({by:deviceId,role:currentWeztyRole,at:Date.now()},state),{merge:true});}catch(e){}
+ };
+ function listenBtnUI(){
+  const b=$id("weztyListenBtn");if(!b)return;
+  b.textContent=listenOn?"🎧 بنسمع سوا ✅ (دوس للإيقاف)":"🎧 نسمع سوا";
+ }
+ $id("weztyListenBtn")?.addEventListener("click",()=>{
+  if(!auth.currentUser||!currentWeztyRole)return;
+  listenOn=!listenOn;listenBtnUI();
+  if(listenOn&&!listenUnsub){
+   listenUnsub=onSnapshot(listenRef(),snap=>{
+    const d=snap.exists()?snap.data():null;
+    if(!d||!listenOn||d.by===deviceId||!d.at||d.at<=lastListenAt)return;
+    lastListenAt=d.at;
+    if(typeof window.weztyListenApply==="function")window.weztyListenApply(d);
+   },e=>console.warn("listen listener:",e));
+  }
+  if(listenOn&&typeof window.weztyListenCurrent==="function"){
+   const cur=window.weztyListenCurrent();
+   if(cur)window.weztyListenPublish(cur);
+  }
+ });
+})();
+
 function listenToMissHearts(){
  if(missHeartsUnsub){missHeartsUnsub();missHeartsUnsub=null;}
  missHeartsUnsub=onSnapshot(missHeartsRef(),snap=>{missHeartsState=snap.exists()?snap.data():null;renderMissHearts();},error=>console.warn("miss hearts listener:",error));
@@ -4145,6 +4379,33 @@ window.weztyAddSharedSongs=function(list){
   return {title:x.title,duration:"",src:"shared:"+x.id,sharedId:x.id,mime:x.mime};});
  if(fresh.length){WEZTY_SONGS.wezty=fresh.concat(WEZTY_SONGS.wezty);renderList();}
 };
+window.weztyListenCurrent=function(){
+ if(!currentSection||currentIndex<0)return null;
+ return {section:currentSection,index:currentIndex,playing:!isPaused(),positionSec:Math.round(curPos())};
+};
+window.weztyListenApply=function(d){
+ if(!d||!WEZTY_SONGS[d.section]||!WEZTY_SONGS[d.section][d.index])return;
+ var targetPos=(d.positionSec||0)+(d.playing?Math.max(0,(Date.now()-d.at)/1000):0);
+ var same=currentSection===d.section&&currentIndex===d.index;
+ if(!same||(d.playing&&isPaused())){
+  playSong(d.section,d.index,true);
+  setTimeout(function(){
+   if(useNative&&nativePlugin.seekTo)nativePlugin.seekTo({positionMs:Math.round(targetPos*1000)});
+   else{try{audio.currentTime=targetPos}catch(e){}}
+  },900);
+ }else if(!d.playing&&!isPaused()){
+  if(useNative)nativePlugin.pause();else audio.pause();
+  updateDock();renderList();
+ }else if(d.playing&&Math.abs(curPos()-targetPos)>2.5){
+  if(useNative&&nativePlugin.seekTo)nativePlugin.seekTo({positionMs:Math.round(targetPos*1000)});
+  else{try{audio.currentTime=targetPos}catch(e){}}
+ }
+};
+function publishListen(){
+ if(window.weztyListenPublish&&currentSection&&currentIndex>=0){
+  window.weztyListenPublish({section:currentSection,index:currentIndex,playing:!isPaused(),positionSec:Math.round(curPos())});
+ }
+}
 function playSong(section,index,userTap){
  var songs=WEZTY_SONGS[section]||[];var song=songs[index];if(!song)return;
  if(song.sharedId){
@@ -4422,6 +4683,12 @@ if(useNative){
 }
 setupMediaSession();
 renderList();
+var lastPublishedKey="";
+setInterval(function(){
+ if(!currentSection||currentIndex<0)return;
+ var key=currentSection+":"+currentIndex+":"+(isPaused()?"p":"▶");
+ if(key!==lastPublishedKey){lastPublishedKey=key;publishListen();}
+},1200);
 })();
 </script>
 <script>

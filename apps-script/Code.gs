@@ -865,6 +865,7 @@ function doPost(e) {
   var last = Number(props.getProperty('instant_ping_last_ms') || 0);
   if (now - last < 20000) return ContentService.createTextOutput('rate-limited');
   props.setProperty('instant_ping_last_ms', String(now));
+  try { checkCallSignal(); } catch (err) {}
   try { checkPrivateMessages(); } catch (err) {}
   try { checkChatReactions(); } catch (err) {}
   try { checkReadReceipts(); } catch (err) {}
@@ -876,6 +877,7 @@ function checkWeztyNotifications() {
   // Quota tiers (Spark 50k reads/day): fast checks every minute,
   // slow checks every 5 minutes. Private list 25->10.
   var slow = (new Date().getMinutes() % 5 === 0);
+  try { checkCallSignal(); } catch (e) { Logger.log('checkCallSignal error: ' + e); }
   try { checkPrivateMessages(); } catch (e) { Logger.log('checkPrivateMessages error: ' + e); }
   try { checkChatReactions(); } catch (e) { Logger.log('checkChatReactions error: ' + e); }
   try { checkReadReceipts(); } catch (e) { Logger.log('checkReadReceipts error: ' + e); }
@@ -926,4 +928,23 @@ function resetWeztyState() {
   ['wezty_last_private_created_at', 'wezty_notified_private_ids', 'wezty_daily_hash', 'wezty_daily_date', 'wezty_daily_index', 'wezty_daily_notified_admin', 'wezty_daily_notified_viewer', 'wezty_game_state', 'wezty_read_notified', 'study_race_seen', 'study_race_section_seen', 'study_race_leader', 'study_race_won_uid', 'miss_hearts_notified_admin', 'miss_hearts_notified_viewer', 'open_when_notified_ids', 'app_opens_notified_last_ms', 'timeline_notified_keys', 'chat_reaction_notified_keys']
     .forEach(function (k) { props().deleteProperty(k); });
   Logger.log('WEZTY dedupe state cleared.');
+}
+
+/** إشعار مكالمة واردة: لما حالة المكالمة ringing نبعت للطرف التاني. */
+function checkCallSignal() {
+  var doc = getDocument('shared_pets/call_signal');
+  if (!doc || doc.state !== 'ringing' || !doc.caller) return;
+  var at = Number(doc.at || 0);
+  if (!at || Date.now() - at > 60000) return;
+  var seenKey = 'wezty_call_notified_at';
+  if (String(getProp(seenKey, '')) === String(at)) return;
+  var recipient = doc.caller === 'admin' ? VIEWER_UID : ADMIN_UID;
+  var token = getToken(recipient);
+  if (!token) return;
+  var callerName = doc.caller === 'admin' ? ADMIN_NAME : VIEWER_NAME;
+  var ok = sendFcm(token, '📞 ' + callerName + ' بيتصل بيك في WEZTY',
+    'افتح الأبلكيشن ورد على المكالمة 💗',
+    { type: 'voice_call', caller: String(doc.caller) },
+    recipient === ADMIN_UID ? HER_CHAT_CHANNEL_ID : CHANNEL_ID);
+  if (ok) setProp(seenKey, String(at));
 }
