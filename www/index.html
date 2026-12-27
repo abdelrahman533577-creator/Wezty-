@@ -4492,4 +4492,80 @@ html.wezty-doc-hidden #weztyCandleGlow{animation-play-state:paused}
 @keyframes weztyFoodShine{to{transform:translateX(70%)}}
 @media (prefers-reduced-motion:reduce){#weztyCandleGlow,.wezty-burst-heart,.wezty-gold-confetti,.food-cell.wezty-flip,.food-cell.wezty-shine::after{animation:none!important}}
 </style>
+
+<script>
+/* Swipe navigation (2026-12-27): swipe LEFT = next section, RIGHT = previous.
+   Clear long horizontal swipe only; never fights scroll/chat/games/modals. */
+(function(){
+ var startX=0,startY=0,startT=0,tracking=false;
+ function blocked(t){
+  if(!t||!t.closest)return true;
+  if(t.closest('input,textarea,select,[contenteditable="true"]'))return true;
+  if(t.closest('#weztyScrollHandle,#weztyScrollString,.bottom-nav,#weztyAdminPanel,#photosLightbox,#openWhenModal,#weztyAuthGate,#introScreen'))return true;
+  if(t.closest('.food-board,.food-cell,#heartCatchCanvas,canvas'))return true;
+  var el=t;
+  while(el&&el!==document.body){
+   if(el.scrollWidth>el.clientWidth+8){var cs=getComputedStyle(el);if(cs.overflowX==='auto'||cs.overflowX==='scroll')return true;}
+   el=el.parentElement;
+  }
+  return false;
+ }
+ function visibleNav(){return [...document.querySelectorAll('.bottom-nav .nav-btn[data-page]')].filter(b=>getComputedStyle(b).display!=='none');}
+ function go(dir){
+  var btns=visibleNav();if(btns.length<2)return;
+  var cur=document.querySelector('.page-section.active')?.id;
+  var i=btns.findIndex(b=>b.dataset.page===cur);if(i<0)return;
+  var n=i+dir;if(n<0||n>=btns.length)return; /* stop at ends */
+  btns[n].click();
+ }
+ document.addEventListener('touchstart',function(e){
+  if(e.touches.length!==1||blocked(e.target)){tracking=false;return;}
+  var t=e.touches[0];startX=t.clientX;startY=t.clientY;startT=Date.now();tracking=true;
+ },{passive:true});
+ document.addEventListener('touchend',function(e){
+  if(!tracking)return;tracking=false;
+  if(Date.now()-startT>600)return;
+  var t=e.changedTouches[0];var dx=t.clientX-startX,dy=t.clientY-startY;
+  if(Math.abs(dx)<70||Math.abs(dx)<Math.abs(dy)*2)return;
+  go(dx<0?1:-1);
+ },{passive:true});
+ document.addEventListener('touchcancel',function(){tracking=false;},{passive:true});
+ /* Offline notice: small pill while offline, hides when back online. */
+ function offlinePill(){
+  var el=document.getElementById('weztyOfflinePill');
+  if(!navigator.onLine){
+   if(!el){el=document.createElement('div');el.id='weztyOfflinePill';el.textContent='من غير نت دلوقتي — دي آخر حاجة محفوظة 📴';el.style.cssText='position:fixed;z-index:39001;top:calc(max(env(safe-area-inset-top),38px) + 6px);left:50%;transform:translateX(-50%);background:rgba(42,20,15,.94);color:#fff6ec;border:1px solid #e0a45888;border-radius:999px;padding:7px 14px;font-size:12.5px;font-weight:800;pointer-events:none;white-space:nowrap';document.body.appendChild(el);}
+   el.style.display='block';
+  }else if(el){el.style.display='none';}
+ }
+ window.addEventListener('offline',offlinePill);
+ window.addEventListener('online',offlinePill);
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',offlinePill);else offlinePill();
+})();
+</script>
+
+<script>
+/* Offline/widget snapshot (2026-12-27): piggybacks already-loaded DOM,
+   no extra Firestore reads. Native plugin stores it for offline page/widgets.
+   Guest preview never writes; future Timeline entries never included. */
+(function(){
+ function plugin(){try{return window.Capacitor?.Plugins?.WeztyWidgets||null}catch(e){return null}}
+ var last='';
+ function write(){
+  var p=plugin();if(!p||!p.setSnapshot)return;
+  if(document.getElementById('weztyViewAsHerBar')?.style.display==='flex')return;
+  var msg=document.getElementById('message')?.textContent?.trim()||'';
+  if(!msg||msg.includes('جاري تحميل'))return;
+  var nums=[...document.querySelectorAll('#missHeartsPage b, #missHeartsPage .miss-count')].map(e=>e.textContent.trim());
+  var days=(document.getElementById('memoryYouDays')?.textContent||'').replace(/[^0-9]/g,'');
+  var snap={dailyMessage:msg.slice(0,600),daysTogether:days,at:Date.now()};
+  var json=JSON.stringify(snap);
+  if(json===last)return;last=json;
+  try{p.setSnapshot({json:json}).catch(function(){})}catch(e){}
+ }
+ setInterval(write,60000);
+ document.addEventListener('visibilitychange',function(){if(document.hidden)write();});
+ setTimeout(write,8000);
+})();
+</script>
 </body></html>

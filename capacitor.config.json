@@ -7,6 +7,7 @@
     "cleartext": false,
     "allowNavigation": [
       "abdelrahman533577-creator.github.io"
-    ]
+    ],
+    "errorPath": "offline.html"
   }
 }
