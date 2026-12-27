@@ -10,6 +10,7 @@ import android.database.Cursor;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.media.AudioAttributes;
+import android.media.AudioManager;
 import android.media.RingtoneManager;
 import android.net.Uri;
 import android.os.Build;
@@ -212,6 +213,23 @@ public class WeztyWidgetsPlugin extends Plugin {
             intent.putExtra("android.intent.extra.update_application_message_text",
                 count > 0 ? String.valueOf(count) : "");
             getContext().sendBroadcast(intent);
+        } catch (Exception ignored) {
+        }
+        call.resolve();
+    }
+
+    /** Speaker toggle for voice calls. */
+    @PluginMethod
+    public void setSpeaker(PluginCall call) {
+        boolean on = Boolean.TRUE.equals(call.getBoolean("on", false));
+        try {
+            AudioManager am = (AudioManager) getContext()
+                .getSystemService(Context.AUDIO_SERVICE);
+            if (am != null) {
+                am.setMode(on ? AudioManager.MODE_IN_COMMUNICATION
+                              : AudioManager.MODE_NORMAL);
+                am.setSpeakerphoneOn(on);
+            }
         } catch (Exception ignored) {
         }
         call.resolve();
