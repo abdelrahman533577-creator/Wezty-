@@ -6,5 +6,7 @@
     android:initialLayout="@layout/widget_heart"
     android:previewLayout="@layout/widget_heart"
     android:description="@string/widget_heart_desc"
+    android:minResizeWidth="110dp" android:minResizeHeight="110dp"
+    android:maxResizeWidth="110dp" android:maxResizeHeight="110dp"
     android:resizeMode="horizontal|vertical"
     android:widgetCategory="home_screen" />
