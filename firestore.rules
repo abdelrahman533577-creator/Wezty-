@@ -280,5 +280,52 @@ service cloud.firestore {
                 && request.resource.data.pinnedPhotoId.size() <= 128));
       allow delete: if false;
     }
+    // Music — أغاني مشتركة بالمشاركة من التليفون (بيانات وصفية فقط).
+    match /wezty_shared_songs/{songId} {
+      allow read: if isAllowedUser();
+      allow create: if isAllowedUser()
+        && request.resource.data.keys().hasOnly(['title', 'section', 'addedBy', 'role', 'mime', 'size', 'chunkCount', 'createdAtMs', 'createdAt'])
+        && request.resource.data.title is string
+        && request.resource.data.title.size() > 0
+        && request.resource.data.title.size() <= 120
+        && request.resource.data.section == 'wezty'
+        && request.resource.data.addedBy == request.auth.uid
+        && ((isAdmin() && request.resource.data.role == 'admin')
+            || (!isAdmin() && request.resource.data.role == 'viewer'))
+        && request.resource.data.mime is string
+        && request.resource.data.mime.size() <= 64
+        && request.resource.data.size is int
+        && request.resource.data.size > 0
+        && request.resource.data.size <= 9437184
+        && request.resource.data.chunkCount is int
+        && request.resource.data.chunkCount > 0
+        && request.resource.data.chunkCount <= 20
+        && request.resource.data.createdAtMs is int
+        && request.resource.data.createdAt == request.time;
+      allow update: if false;
+      allow delete: if isAdmin();
+    }
+
+    // Music — أجزاء الأغاني المشتركة (base64 مقسمة زي أجزاء الفيديو).
+    match /wezty_shared_song_chunks/{chunkId} {
+      allow read: if isAllowedUser();
+      allow create: if isAllowedUser()
+        && request.resource.data.keys().hasOnly(['songId', 'index', 'data', 'addedBy', 'createdAtMs'])
+        && request.resource.data.addedBy == request.auth.uid
+        && request.resource.data.songId is string
+        && request.resource.data.songId.size() > 0
+        && request.resource.data.songId.size() <= 128
+        && chunkId == request.resource.data.songId + '_' + string(request.resource.data.index)
+        && request.resource.data.index is int
+        && request.resource.data.index >= 0
+        && request.resource.data.index < 20
+        && request.resource.data.data is string
+        && request.resource.data.data.size() > 0
+        && request.resource.data.data.size() <= 700000
+        && request.resource.data.createdAtMs is int;
+      allow update: if false;
+      allow delete: if isAdmin();
+    }
+
   }
 }
