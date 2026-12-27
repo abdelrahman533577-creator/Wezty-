@@ -6,6 +6,10 @@ import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.Manifest;
+import android.content.pm.PackageManager;
+import androidx.core.app.ActivityCompat;
+import androidx.core.content.ContextCompat;
 import android.database.Cursor;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
@@ -222,6 +226,17 @@ public class WeztyWidgetsPlugin extends Plugin {
     @PluginMethod
     public void setSpeaker(PluginCall call) {
         boolean on = Boolean.TRUE.equals(call.getBoolean("on", false));
+        // WebRTC getUserMedia in the WebView needs the runtime mic
+        // permission actually granted, not just declared.
+        try {
+            if (on && getActivity() != null && ContextCompat.checkSelfPermission(
+                    getContext(), Manifest.permission.RECORD_AUDIO)
+                    != PackageManager.PERMISSION_GRANTED) {
+                ActivityCompat.requestPermissions(getActivity(),
+                    new String[]{Manifest.permission.RECORD_AUDIO}, 7701);
+            }
+        } catch (Exception ignored) {
+        }
         try {
             AudioManager am = (AudioManager) getContext()
                 .getSystemService(Context.AUDIO_SERVICE);
