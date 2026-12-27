@@ -1061,10 +1061,11 @@ h3{font-size:16px!important;margin:2px 0 4px!important}
  <button id="photosLightboxDelete" type="button" style="display:none">امسح الصورة 🗑️</button>
 </div>
 <section class="page-section" id="comingPage"><main class="private-chat"><h2 class="coming-title">Chat</h2><button id="weztyCallBtn" type="button" style="border:0;border-radius:999px;padding:9px 20px;background:linear-gradient(135deg,#d88aa5,#c0698c);color:#fff;font-weight:800;font-family:inherit;cursor:pointer;margin:4px auto 8px;display:block">📞 مكالمة صوتية</button>
-<div id="weztyCallOverlay" style="display:none;position:fixed;inset:0;z-index:39006;background:radial-gradient(circle at 50% 30%,#3a1c12,#160b12 70%);flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:22px;box-sizing:border-box;text-align:center">
+<div id="weztyCallOverlay" style="display:none;position:fixed;inset:0;z-index:99999;background:radial-gradient(circle at 50% 30%,#3a1c12,#160b12 70%);flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:22px;box-sizing:border-box;text-align:center">
  <div style="font-size:64px">🪿💗</div>
  <div id="weztyCallTitle" style="color:#fff6ec;font-size:24px;font-weight:800">مكالمة WEZTY</div>
  <div id="weztyCallStatus" style="color:#e8cdb2;font-size:15px;font-weight:700">جاري الاتصال...</div>
+ <div id="weztyCallTimer" dir="ltr" style="color:#e0a458;font-size:20px;font-weight:800;display:none">00:00</div>
  <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center">
   <button id="weztyCallAnswer" type="button" style="display:none;border:0;border-radius:999px;padding:14px 28px;background:linear-gradient(135deg,#7bc47f,#3f9e57);color:#fff;font-weight:800;font-family:inherit;cursor:pointer">✅ رد</button>
   <button id="weztyCallMute" type="button" style="display:none;border:1px solid #e0a45888;border-radius:999px;padding:14px 24px;background:rgba(42,20,15,.95);color:#fff6ec;font-weight:800;font-family:inherit;cursor:pointer">🔇 كتم</button>
@@ -1810,7 +1811,13 @@ window.weztyNativeHandlers={
  /* ---------- 31 voice call (WebRTC, Firestore signaling) ---------- */
  const callRef=()=>doc(db,"shared_pets","call_signal");
  const STUN=[{urls:"stun:stun.l.google.com:19302"},{urls:"stun:stun1.l.google.com:19302"}];
- let pc=null,localStream=null,callUnsub=null,callState="idle",myIce=[],remoteIceSeen=0,callTimer=null,speakerOn=false;
+ let pc=null,localStream=null,callUnsub=null,callState="idle",myIce=[],remoteIceSeen=0,callTimer=null,speakerOn=true,ringVib=null,durTimer=null,callStartAt=0,iceRestarted=false;
+ const _ov=$id("weztyCallOverlay");if(_ov&&_ov.parentElement!==document.body)document.body.appendChild(_ov);
+ function fmtDur(ms){const t=Math.floor(ms/1000);return String(Math.floor(t/60)).padStart(2,"0")+":"+String(t%60).padStart(2,"0");}
+ function startDurTimer(){if(durTimer||!callStartAt)return;const el=$id("weztyCallTimer");if(el)el.style.display="";durTimer=setInterval(()=>{const e=$id("weztyCallTimer");if(e&&callStartAt)e.textContent=fmtDur(Date.now()-callStartAt);},500);}
+ function startRingVib(){stopRingVib();const buzz=()=>{try{navigator.vibrate&&navigator.vibrate([500,250,500,250,500]);}catch(e){}};buzz();ringVib=setInterval(buzz,2200);}
+ function stopRingVib(){if(ringVib)clearInterval(ringVib);ringVib=null;try{navigator.vibrate&&navigator.vibrate(0);}catch(e){}}
+ function setSpeakerNative(on){speakerOn=on;const b=$id("weztyCallSpeaker");if(b)b.textContent=on?"🔈 سماعة الأذن":"🔊 سبيكر";try{window.Capacitor?.Plugins?.WeztyWidgets?.setSpeaker?.({on:on});}catch(e){}}
  function callUI(state,title,status){
   const ov=$id("weztyCallOverlay");if(!ov)return;
   ov.style.display=state==="idle"?"none":"flex";
@@ -1826,19 +1833,22 @@ window.weztyNativeHandlers={
   try{await setDoc(callRef(),{state:"idle",caller:"",offer:null,answer:null,iceCaller:[],iceCallee:[],at:Date.now()},{merge:true});}catch(e){}
  }
  function teardownCall(){
+  stopRingVib();
+  if(durTimer)clearInterval(durTimer);durTimer=null;callStartAt=0;iceRestarted=false;
+  const _t=$id("weztyCallTimer");if(_t){_t.style.display="none";_t.textContent="00:00";}
   if(callTimer)clearInterval(callTimer);callTimer=null;
   if(pc){try{pc.close()}catch(e){}pc=null;}
   if(localStream){localStream.getTracks().forEach(t=>t.stop());localStream=null;}
   const a=$id("weztyCallAudio");if(a)a.srcObject=null;
-  callState="idle";myIce=[];remoteIceSeen=0;speakerOn=false;
+  callState="idle";myIce=[];remoteIceSeen=0;speakerOn=true;pendingOffer=null;
   try{window.Capacitor?.Plugins?.WeztyWidgets?.setSpeaker?.({on:false});}catch(e){}
   callUI("idle");
  }
  async function makePc(isCaller){
   pc=new RTCPeerConnection({iceServers:STUN});
-  localStream=await navigator.mediaDevices.getUserMedia({audio:true,video:false});
+  localStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:false});
   localStream.getTracks().forEach(t=>pc.addTrack(t,localStream));
-  pc.ontrack=e=>{const a=$id("weztyCallAudio");if(a&&e.streams[0]){a.srcObject=e.streams[0];a.play().catch(()=>{});}};
+  pc.ontrack=e=>{const a=$id("weztyCallAudio");if(!a)return;const stream=(e.streams&&e.streams[0])||new MediaStream([e.track]);a.srcObject=stream;a.muted=false;a.volume=1;let tries=0;const tryPlay=()=>{a.play().then(()=>{if(callState==="incall")callUI("incall","مكالمة مع "+otherName(),"متصلين 💗");}).catch(()=>{if(++tries<10)setTimeout(tryPlay,700);});};tryPlay();};
   pc.onicecandidate=async e=>{
    if(!e.candidate)return;
    myIce.push(e.candidate.toJSON());
@@ -1846,10 +1856,18 @@ window.weztyNativeHandlers={
   };
   pc.onconnectionstatechange=()=>{
    if(!pc)return;
-   if(pc.connectionState==="connected"){callState="incall";callUI("incall","مكالمة مع "+otherName(),"متصلين 💗");}
-   if(["failed","disconnected","closed"].includes(pc.connectionState)&&callState==="incall"){
-    callUI("incall","مكالمة مع "+otherName(),"الاتصال وقع، بنحاول تاني...");
+   const st=pc.connectionState;
+   if(st==="connected"){stopRingVib();callState="incall";if(!callStartAt)callStartAt=Date.now();startDurTimer();callUI("incall","مكالمة مع "+otherName(),"متصلين 💗");}
+   else if(st==="connecting"||st==="checking"){callUI(callState==="ringing"?"ringing":"incall","مكالمة مع "+otherName(),"بيتصل... 📞");}
+   else if(st==="failed"){
+    callUI("incall","مكالمة مع "+otherName(),"الاتصال ما كملش — راجع النت واقفل واتصل تاني 📞");
+    if(!iceRestarted&&pc.restartIce){iceRestarted=true;try{pc.restartIce();}catch(e){}}
    }
+   else if(st==="disconnected"&&callState==="incall"){callUI("incall","مكالمة مع "+otherName(),"الاتصال بيقطع، بنحاول تاني...");}
+  };
+  pc.oniceconnectionstatechange=()=>{
+   if(!pc)return;
+   if(pc.iceConnectionState==="failed")callUI("incall","مكالمة مع "+otherName(),"الاتصال ما كملش — راجع النت واقفل واتصل تاني 📞");
   };
   return pc;
  }
@@ -1862,6 +1880,7 @@ window.weztyNativeHandlers={
  }
  async function startCall(){
   if(!auth.currentUser||!currentWeztyRole||callState!=="idle")return;
+  setSpeakerNative(true);
   callState="calling";callUI("calling","مكالمة مع "+otherName(),"بيرن عند "+otherName()+"...");
   try{
    await makePc(true);
@@ -1876,6 +1895,7 @@ window.weztyNativeHandlers={
   }catch(e){teardownCall();alert("المكالمة ما بدأتش — اسمح بإذن المايك وراجع النت 📞");}
  }
  async function answerCall(data){
+  stopRingVib();setSpeakerNative(true);
   callState="incall";callUI("incall","مكالمة مع "+otherName(),"جاري التوصيل...");
   try{
    await makePc(false);
@@ -1899,9 +1919,7 @@ window.weztyNativeHandlers={
   this.textContent=track.enabled?"🔇 كتم":"🎙️ افتح المايك";
  });
  $id("weztyCallSpeaker")?.addEventListener("click",function(){
-  speakerOn=!speakerOn;
-  this.textContent=speakerOn?"🔈 سماعة الأذن":"🔊 سبيكر";
-  try{window.Capacitor?.Plugins?.WeztyWidgets?.setSpeaker?.({on:speakerOn});}catch(e){}
+  setSpeakerNative(!speakerOn);
  });
  let pendingOffer=null;
  $id("weztyCallAnswer")?.addEventListener("click",()=>{if(pendingOffer)answerCall(pendingOffer);});
@@ -1913,11 +1931,13 @@ window.weztyNativeHandlers={
    if(d.state==="ringing"&&d.caller&&d.caller!==currentWeztyRole&&callState==="idle"&&fresh){
     pendingOffer=d;callState="ringing";
     callUI("ringing",otherName()+" بيتصل بيك 📞","رد ولا ارفض؟ 💗");
-    try{navigator.vibrate&&navigator.vibrate([300,150,300,150,500]);}catch(e){}
+    startRingVib();
    }else if(d.state==="incall"&&callState==="calling"&&d.answer&&pc&&!pc.currentRemoteDescription){
     try{await pc.setRemoteDescription(d.answer);remoteIceSeen=0;await applyRemoteIce(d.iceCallee);}catch(e){}
    }else if(d.state==="incall"&&pc){
     await applyRemoteIce(d.caller===currentWeztyRole?d.iceCallee:d.iceCaller);
+   }else if(d.state==="ringing"&&callState==="ringing"&&!fresh){
+    teardownCall();
    }else if(d.state==="idle"&&callState!=="idle"){
     teardownCall();
    }

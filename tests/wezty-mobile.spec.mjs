@@ -347,7 +347,7 @@ test('shipped copies stay identical and removed features stay removed', async ()
     expect(rootIndex).not.toContain(removed);
   }
 
-  for (const marker of ['weztyScrollHandle', 'chatReactionPicker', 'openFoodMemory', 'timelinePage']) {
+  for (const marker of ['weztyScrollHandle', 'chatReactionPicker', 'openFoodMemory', 'timelinePage', 'weztyCallTimer', 'startRingVib', 'setSpeakerNative(true)']) {
     expect(rootIndex).toContain(marker);
   }
 });
