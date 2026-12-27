@@ -4518,15 +4518,18 @@ html.wezty-doc-hidden #weztyCandleGlow{animation-play-state:paused}
   var n=i+dir;if(n<0||n>=btns.length)return; /* stop at ends */
   btns[n].click();
  }
+ function suppressClick(){var h=function(ev){ev.preventDefault();ev.stopImmediatePropagation();document.removeEventListener('click',h,true)};document.addEventListener('click',h,true);setTimeout(function(){document.removeEventListener('click',h,true)},400);}
  document.addEventListener('touchstart',function(e){
   if(e.touches.length!==1||blocked(e.target)){tracking=false;return;}
+  if(e.touches[0].clientX<28||e.touches[0].clientX>innerWidth-28){tracking=false;return;} /* Android edge back gesture strip */
   var t=e.touches[0];startX=t.clientX;startY=t.clientY;startT=Date.now();tracking=true;
  },{passive:true});
  document.addEventListener('touchend',function(e){
   if(!tracking)return;tracking=false;
   if(Date.now()-startT>600)return;
   var t=e.changedTouches[0];var dx=t.clientX-startX,dy=t.clientY-startY;
-  if(Math.abs(dx)<70||Math.abs(dx)<Math.abs(dy)*2)return;
+  if(Math.abs(dx)<70||Math.abs(dy)>40||Math.abs(dx)<Math.abs(dy)*2)return;
+  suppressClick();
   go(dx<0?1:-1);
  },{passive:true});
  document.addEventListener('touchcancel',function(){tracking=false;},{passive:true});
