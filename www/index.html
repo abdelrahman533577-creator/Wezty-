@@ -1647,9 +1647,33 @@ function renderMissHearts(){
  if(v)v.textContent=s.viewerCount||0;
  if(t)t.textContent=currentWeztyRole==="viewer"?"وحشتني 💗":"وحشتيني 💗";
 }
+let weztyWidgetHeartsFlushed=false;
+async function flushWidgetHearts(){
+ if(weztyWidgetHeartsFlushed||!currentWeztyRole)return;
+ const p=window.Capacitor?.Plugins?.WeztyWidgets;
+ if(!p||!p.claimPendingHearts)return;
+ weztyWidgetHeartsFlushed=true;
+ let claimedCount=0,claimedRole="";
+ try{
+  const claimed=await p.claimPendingHearts();
+  const count=Number(claimed?.pendingHearts)||0;
+  claimedCount=count;claimedRole=claimed?.pendingRole||currentWeztyRole;
+  if(count<=0)return;
+  if(claimed.pendingRole&&claimed.pendingRole!==currentWeztyRole){
+   await p.addPendingHearts({count,role:claimed.pendingRole});return;
+  }
+  const isAdmin=currentWeztyRole==="admin";
+  await setDoc(missHeartsRef(),{[isAdmin?"adminCount":"viewerCount"]:increment(count),[isAdmin?"adminLastAt":"viewerLastAt"]:serverTimestamp(),updatedAt:serverTimestamp()},{merge:true});
+ }catch(e){
+  console.warn("widget hearts flush:",e);
+  if(claimedCount>0){try{await p.addPendingHearts({count:claimedCount,role:claimedRole});}catch(_){}}
+  weztyWidgetHeartsFlushed=false;
+ }
+}
 function listenToMissHearts(){
  if(missHeartsUnsub){missHeartsUnsub();missHeartsUnsub=null;}
  missHeartsUnsub=onSnapshot(missHeartsRef(),snap=>{missHeartsState=snap.exists()?snap.data():null;renderMissHearts();},error=>console.warn("miss hearts listener:",error));
+ flushWidgetHearts();
 }
 function stopMissHeartsListener(){if(missHeartsUnsub){missHeartsUnsub();missHeartsUnsub=null;}}
 function missHeartsFloat(){
@@ -3672,6 +3696,7 @@ function listenToTimeline(){
  timelineUnsub=onSnapshot(timelineRef,snap=>{
   const data=snap.exists()?snap.data():{};
   timelineEntries=Array.isArray(data.entries)?data.entries.filter(e=>e&&e.id&&/^\d{4}-\d{2}-\d{2}$/.test(e.date)&&typeof e.message==="string"):[];
+  window.weztyTimelineEntries=timelineEntries;
   renderTimeline();
  },e=>{console.warn("Timeline:",e);const l=document.getElementById("timelineList");if(l)l.textContent="مش قادر أجيب الخط الزمني دلوقتي، جرب تاني.";});
 }
@@ -4559,9 +4584,21 @@ html.wezty-doc-hidden #weztyCandleGlow{animation-play-state:paused}
   if(document.getElementById('weztyViewAsHerBar')?.style.display==='flex')return;
   var msg=document.getElementById('message')?.textContent?.trim()||'';
   if(!msg||msg.includes('جاري تحميل'))return;
-  var nums=[...document.querySelectorAll('#missHeartsPage b, #missHeartsPage .miss-count')].map(e=>e.textContent.trim());
   var days=(document.getElementById('memoryYouDays')?.textContent||'').replace(/[^0-9]/g,'');
-  var snap={dailyMessage:msg.slice(0,600),daysTogether:days,at:Date.now()};
+  var role=window.weztyCurrentRole||'';
+  var today=new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Cairo',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+  var teaser=msg.replace(/\s+/g,' ').slice(0,90);
+  var nextDate='';
+  var entries=Array.isArray(window.weztyTimelineEntries)?window.weztyTimelineEntries:[];
+  var upcoming=entries.map(function(e){return e.date}).filter(function(d){return d>=today}).sort();
+  // Privacy: viewer never receives a future Timeline date in the snapshot.
+  if(role==='admin'&&upcoming.length)nextDate=upcoming[0];
+  else if(upcoming.length&&upcoming[0]===today)nextDate=today;
+  var snap={dailyMessage:msg.slice(0,600),dailyTeaser:teaser,dailyDate:today,
+   role:role,daysTogether:days,daysStartMs:Date.parse('2026-06-23T14:14:00+02:00'),
+   heartsAdmin:parseInt(document.getElementById('missAdminCount')?.textContent,10)||0,
+   heartsViewer:parseInt(document.getElementById('missViewerCount')?.textContent,10)||0,
+   nextTimelineDate:nextDate,at:Date.now()};
   var json=JSON.stringify(snap);
   if(json===last)return;last=json;
   try{p.setSnapshot({json:json}).catch(function(){})}catch(e){}
