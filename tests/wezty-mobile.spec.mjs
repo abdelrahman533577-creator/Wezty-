@@ -385,6 +385,8 @@ async function swipe(page, fromX, fromY, toX, toY) {
       changedTouches: [new Touch({ identifier: 1, target, clientX: x, clientY: y })],
     });
     target.dispatchEvent(mk('touchstart', fx, fy));
+    target.dispatchEvent(mk('touchmove', fx + (tx - fx) / 2, fy + (ty - fy) / 2));
+    target.dispatchEvent(mk('touchmove', tx, ty));
     target.dispatchEvent(mk('touchend', tx, ty));
   }, [fromX, fromY, toX, toY]);
 }

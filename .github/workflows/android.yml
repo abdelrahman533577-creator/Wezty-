@@ -99,6 +99,22 @@ jobs:
               (adaptive / name).unlink(missing_ok=True)
           PYCODE
 
+
+      - name: Dark window background (no white flash)
+        run: |
+          python3 - <<'PYCODE'
+          from pathlib import Path
+          for p in Path('android/app/src/main/res').glob('values*/styles.xml'):
+              t=p.read_text()
+              if 'android:windowBackground' not in t:
+                  t=t.replace('</style>','<item name="android:windowBackground">#160B12</item></style>',1)
+                  p.write_text(t)
+          for p in Path('android/app/src/main/res').glob('values*/colors.xml'):
+              t=p.read_text()
+              t=t.replace('#FFFFFF','#160B12').replace('#ffffff','#160B12')
+              p.write_text(t)
+          PYCODE
+
       - name: Configure pinned signing and version
         env:
           WEZTY_KEYSTORE_BASE64: ${{ secrets.WEZTY_KEYSTORE_BASE64 }}
