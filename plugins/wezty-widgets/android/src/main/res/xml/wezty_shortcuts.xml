@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="daily"
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_daily"
+        android:shortcutShortLabel="رسالة اليوم 💌"
+        android:shortcutLongLabel="رسالة اليوم 💌">
+        <intent android:action="com.wezty.action.SHORTCUT"
+            android:targetPackage="com.wezty.app"
+            android:targetClass="com.wezty.app.MainActivity">
+            <extra android:name="target" android:value="daily" />
+        </intent>
+    </shortcut>
+    <shortcut
+        android:shortcutId="chat"
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_chat"
+        android:shortcutShortLabel="الشات 💬"
+        android:shortcutLongLabel="الشات 💬">
+        <intent android:action="com.wezty.action.SHORTCUT"
+            android:targetPackage="com.wezty.app"
+            android:targetClass="com.wezty.app.MainActivity">
+            <extra android:name="target" android:value="chat" />
+        </intent>
+    </shortcut>
+    <shortcut
+        android:shortcutId="music"
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_music"
+        android:shortcutShortLabel="المزيكا 🎵"
+        android:shortcutLongLabel="المزيكا 🎵">
+        <intent android:action="com.wezty.action.SHORTCUT"
+            android:targetPackage="com.wezty.app"
+            android:targetClass="com.wezty.app.MainActivity">
+            <extra android:name="target" android:value="music" />
+        </intent>
+    </shortcut>
+    <shortcut
+        android:shortcutId="heart"
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_heart"
+        android:shortcutShortLabel="قلب وحشتيني ❤️"
+        android:shortcutLongLabel="قلب وحشتيني ❤️">
+        <intent android:action="com.wezty.action.SHORTCUT"
+            android:targetPackage="com.wezty.app"
+            android:targetClass="com.wezty.app.MainActivity">
+            <extra android:name="target" android:value="heart" />
+        </intent>
+    </shortcut>
+</shortcuts>

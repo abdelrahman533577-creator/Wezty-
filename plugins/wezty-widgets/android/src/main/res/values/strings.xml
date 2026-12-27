@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string name="widget_daily_desc">رسالة اليوم من WEZTY</string>
-    <string name="widget_heart_desc">قلب وحشتيني — دوسة تبعت قلب</string>
-    <string name="widget_days_desc">أيامنا مع بعض والميعاد الجاي</string>
-    <string name="widget_music_desc">تحكم في مزيكا WEZTY</string>
-    <string name="widget_counter_desc">عداد أيامنا من يوم الاعتراف</string>
-</resources>

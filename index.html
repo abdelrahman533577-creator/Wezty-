@@ -1428,6 +1428,7 @@ let readStatusUnsubs=[],readStatusDateKey=null,readStatusState={her:null,my:null
 function renderReadStatusState(dateKey){
  const status=document.getElementById("readStatus"),herButton=document.getElementById("herRead"),myButton=document.getElementById("myRead");
  const herRead=readStatusState.her===true,myRead=readStatusState.my===true;
+ window.weztyDailyUnread=(currentWeztyRole==="viewer"&&readStatusState.her===false)||(currentWeztyRole==="admin"&&readStatusState.my===false)?1:0;
  herButton.textContent=herRead?"❤️ وزتي سجّلت قراءة رسالة النهارده ✅":"أنا وزتي ❤️ قريت الرسالة";
  myButton.textContent=myRead?"💙 عبدالرحمن سجّل قراءة رسالة النهارده ✅":"أنا عبدالرحمن 💙 قريت الرسالة";
  herButton.disabled=herRead||currentWeztyRole!=="viewer";
@@ -1516,6 +1517,16 @@ function renderPrivateChat(snapshot){
  const animateDelay={};animateIds.forEach((id,i)=>{animateDelay[id]=i*70});
  items.forEach(item=>weztyChatSeenIds.add(item.id));
  weztyChatHistoryLoaded=true;
+ try{
+  const seenKey="weztyChatSeenAt:"+(currentWeztyRole||"guest");
+  let seenAt=Number(localStorage.getItem(seenKey)||0),maxAt=seenAt,unread=0;
+  items.forEach(item=>{const d=item.data();const ms=d.createdAt&&typeof d.createdAt.toMillis==="function"?d.createdAt.toMillis():(d.createdAtMs||0);
+   if(ms>maxAt)maxAt=ms;
+   if(d.senderUid!==auth.currentUser?.uid&&ms>seenAt)unread++;});
+  if(document.getElementById("comingPage")?.classList.contains("active")&&!document.hidden){
+   localStorage.setItem(seenKey,String(maxAt));unread=0;}
+  window.weztyUnreadChat=unread;
+ }catch(e){}
  privateChatMessages.innerHTML=items.map(item=>{
   const data=item.data(),mine=data.senderUid===auth.currentUser?.uid;
   const sender=mine?(currentWeztyRole==="admin"?"عبدالرحمن":"وزتي"):(currentWeztyRole==="admin"?"وزتي":"عبدالرحمن");
@@ -1670,6 +1681,46 @@ async function flushWidgetHearts(){
   weztyWidgetHeartsFlushed=false;
  }
 }
+
+/* Share target + shared songs (2026-12-27): photo -> Photos, audio -> her
+   Music section (standing default), chunked base64 like video uploads. */
+window.weztyNativeHandlers={
+ async addSharedPhoto(dataBase64){
+  const user=auth.currentUser;if(!user||!currentWeztyRole)throw new Error("not_logged_in");
+  const dataUrl="data:image/jpeg;base64,"+dataBase64;
+  if(dataUrl.length>400000)throw new Error("photo_too_big");
+  await addDoc(collection(db,"wezty_photos"),{dataUrl:dataUrl,addedBy:user.uid,role:currentWeztyRole,createdAtMs:Date.now(),createdAt:serverTimestamp()});
+ },
+ async addSharedSong(title,mime,dataBase64){
+  const user=auth.currentUser;if(!user||!currentWeztyRole)throw new Error("not_logged_in");
+  const cleanTitle=String(title||"أغنية جديدة 🎵").replace(/\.[a-z0-9]+$/i,"").slice(0,120)||"أغنية جديدة 🎵";
+  const count=Math.ceil(dataBase64.length/700000);
+  if(count<1||count>20)throw new Error("song_too_big");
+  const ref=await addDoc(collection(db,"wezty_shared_songs"),{title:cleanTitle,section:"wezty",addedBy:user.uid,role:currentWeztyRole,mime:String(mime||"audio/mpeg").slice(0,64),size:Math.floor(dataBase64.length*3/4),chunkCount:count,createdAtMs:Date.now(),createdAt:serverTimestamp()});
+  for(let i=0;i<count;i++){
+   await setDoc(doc(db,"wezty_shared_song_chunks",ref.id+"_"+i),{songId:ref.id,index:i,data:dataBase64.slice(i*700000,(i+1)*700000),addedBy:user.uid,createdAtMs:Date.now()});
+  }
+  await window.weztyNativeHandlers.loadSharedSongs();
+ },
+ async loadSharedSongs(){
+  if(!auth.currentUser||!currentWeztyRole)return;
+  try{
+   const snap=await getDocs(collection(db,"wezty_shared_songs"));
+   const list=[];snap.forEach(d=>{const v=d.data();list.push({id:d.id,title:v.title||"أغنية 🎵",mime:v.mime||"audio/mpeg",at:v.createdAtMs||0});});
+   list.sort((a,b)=>b.at-a.at);
+   if(typeof window.weztyAddSharedSongs==="function")window.weztyAddSharedSongs(list);
+  }catch(e){console.warn("shared songs load:",e);}
+ },
+ async fetchSharedSongBlob(id,mime){
+  const snap=await getDocs(query(collection(db,"wezty_shared_song_chunks"),where("songId","==",id)));
+  const parts=[];snap.forEach(d=>parts.push(d.data()));
+  parts.sort((a,b)=>a.index-b.index);
+  const b64=parts.map(x=>x.data).join("");
+  const bin=atob(b64);const bytes=new Uint8Array(bin.length);
+  for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+  return new Blob([bytes],{type:mime||"audio/mpeg"});
+ }
+};
 function listenToMissHearts(){
  if(missHeartsUnsub){missHeartsUnsub();missHeartsUnsub=null;}
  missHeartsUnsub=onSnapshot(missHeartsRef(),snap=>{missHeartsState=snap.exists()?snap.data():null;renderMissHearts();},error=>console.warn("miss hearts listener:",error));
@@ -4087,15 +4138,42 @@ function cacheInBackground(url){
   }).catch(function(){});
  }catch(e){return Promise.resolve()}
 }
+var nativeQueueMap=null;
+window.weztyAddSharedSongs=function(list){
+ var existing={};WEZTY_SONGS.wezty.forEach(function(s){if(s.sharedId)existing[s.sharedId]=1});
+ var fresh=(list||[]).filter(function(x){return !existing[x.id]}).map(function(x){
+  return {title:x.title,duration:"",src:"shared:"+x.id,sharedId:x.id,mime:x.mime};});
+ if(fresh.length){WEZTY_SONGS.wezty=fresh.concat(WEZTY_SONGS.wezty);renderList();}
+};
 function playSong(section,index,userTap){
  var songs=WEZTY_SONGS[section]||[];var song=songs[index];if(!song)return;
+ if(song.sharedId){
+  if(currentSection===section&&currentIndex===index&&audio.src){
+   if(audio.paused){audio.play().catch(function(){})}else{audio.pause()}
+   updateDock();renderList();return;
+  }
+  if(useNative){try{nativePlugin.pause()}catch(e){}}
+  currentSection=section;currentIndex=index;
+  setStatus("جاري تحميل الأغنية... 🎵");updateDock();renderList();
+  var sharedToken=++playToken;
+  window.weztyNativeHandlers.fetchSharedSongBlob(song.sharedId,song.mime).then(function(blob){
+   if(sharedToken!==playToken)return;
+   if(blobUrl){try{URL.revokeObjectURL(blobUrl)}catch(e){}}
+   blobUrl=URL.createObjectURL(blob);audio.src=blobUrl;
+   var pp=audio.play();if(pp&&pp.catch)pp.catch(function(){});
+   setStatus("");updateDock();renderList();updateMediaSession();
+  }).catch(function(){setStatus("الأغنية ما اتحملتش، راجع النت وحاول تاني 🎵");});
+  return;
+ }
  if(useNative){
   if(currentSection===section&&currentIndex===index){nativeToggle();updateDock();renderList();return}
   currentSection=section;currentIndex=index;
   nativeState.index=index;nativeState.playing=true;nativeState.position=0;nativeState.duration=0;
+  var queueSongs=songs.map(function(s,i){return{s:s,i:i}}).filter(function(x){return !x.s.sharedId});
+  nativeQueueMap=queueSongs.map(function(x){return x.i});
   nativePlugin.playQueue({
-   tracks:songs.map(function(s){return{url:absSrc(s),title:s.title,artist:s.artist||(section==="wezty"?"Wezty":"Abdelrhman"),album:(section==="wezty"?"Wezty":"Abdelrhman")+" \u2022 WEZTY Music"}}),
-   startIndex:index,repeatMode:repeatMode,shuffle:shuffle
+   tracks:queueSongs.map(function(x){var s=x.s;return{url:absSrc(s),title:s.title,artist:s.artist||(section==="wezty"?"Wezty":"Abdelrhman"),album:(section==="wezty"?"Wezty":"Abdelrhman")+" \u2022 WEZTY Music"}}),
+   startIndex:Math.max(0,nativeQueueMap.indexOf(index)),repeatMode:repeatMode,shuffle:shuffle
   }).catch(function(){
    /* Native playback failed: fall back to HTML audio for this session
       instead of leaving the song dead (or worse). */
@@ -4312,8 +4390,9 @@ if(useNative){
   nativeState.playing=!!st.playing;
   nativeState.position=(st.positionMs||0)/1000;
   nativeState.duration=(st.durationMs||0)/1000;
-  if(currentSection&&typeof st.index==="number"&&st.index>=0&&st.index!==currentIndex){
-   currentIndex=st.index;renderList();
+  if(currentSection&&typeof st.index==="number"&&st.index>=0){
+   var mapped=(nativeQueueMap&&nativeQueueMap[st.index]!=null)?nativeQueueMap[st.index]:st.index;
+   if(mapped!==currentIndex){currentIndex=mapped;renderList();}
   }
   nativeState.index=st.index;
   if(st.playing&&!st.ended)lastEndedRestartAt=0;
@@ -4579,47 +4658,96 @@ html.wezty-doc-hidden #weztyCandleGlow{animation-play-state:paused}
 </script>
 
 <script>
-/* Offline/widget snapshot (2026-12-27): piggybacks already-loaded DOM,
-   no extra Firestore reads. Native plugin stores it for offline page/widgets.
-   Guest preview never writes; future Timeline entries never included. */
+/* Offline snapshot + launcher badge + shortcut/share launch (2026-12-27).
+   Widgets removed at the owner's order; snapshot stays for offline page. */
 (function(){
  function plugin(){try{return window.Capacitor?.Plugins?.WeztyWidgets||null}catch(e){return null}}
- var last='';
+ var last='',lastBadge=-1;
  function write(){
-  var p=plugin();if(!p||!p.setSnapshot)return;
-  if(document.getElementById('weztyViewAsHerBar')?.style.display==='flex')return;
+  var p=plugin();if(!p)return;
+  var guest=document.getElementById('weztyViewAsHerBar')?.style.display==='flex';
+  if(!guest&&p.setBadge){
+   var badge=(window.weztyUnreadChat||0)+(window.weztyDailyUnread||0);
+   if(badge!==lastBadge){lastBadge=badge;try{p.setBadge({count:badge}).catch(function(){})}catch(e){}}
+  }
+  if(guest||!p.setSnapshot)return;
   var msg=document.getElementById('message')?.textContent?.trim()||'';
   if(!msg||msg.includes('جاري تحميل')){var sb=document.getElementById('weztyScrollBody')?.textContent?.trim()||'';if(sb)msg=sb;}
   if(!msg||msg.includes('جاري تحميل'))return;
   var days=(document.getElementById('memoryYouDays')?.textContent||'').replace(/[^0-9]/g,'');
-  var role=window.weztyCurrentRole||'';
-  var today=new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Cairo',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
-  var teaser=msg.replace(/\s+/g,' ').slice(0,90);
-  var nextDate='';
-  var entries=Array.isArray(window.weztyTimelineEntries)?window.weztyTimelineEntries:[];
-  var upcoming=entries.map(function(e){return e.date}).filter(function(d){return d>=today}).sort();
-  // Privacy: viewer never receives a future Timeline date in the snapshot.
-  if(role==='admin'&&upcoming.length)nextDate=upcoming[0];
-  else if(upcoming.length&&upcoming[0]===today)nextDate=today;
-  var snap={dailyMessage:msg.slice(0,600),dailyTeaser:teaser,dailyDate:today,
-   role:role,daysTogether:days,daysStartMs:Date.parse('2026-06-23T14:14:00+02:00'),
-   heartsAdmin:parseInt(document.getElementById('missAdminCount')?.textContent,10)||0,
-   heartsViewer:parseInt(document.getElementById('missViewerCount')?.textContent,10)||0,
-   nextTimelineDate:nextDate,
-   counterYouStartMs:Date.parse('2026-06-23T14:14:00+02:00'),
-   counterIStartMs:Date.parse('2026-05-19T01:14:00+02:00'),
-   themeBg:(getComputedStyle(document.body).backgroundColor||''),
-   at:Date.now()};
+  var snap={dailyMessage:msg.slice(0,600),daysTogether:days,
+   missHearts:{admin:parseInt(document.getElementById('missAdminCount')?.textContent,10)||0,
+               viewer:parseInt(document.getElementById('missViewerCount')?.textContent,10)||0},
+   themeBg:(getComputedStyle(document.body).backgroundColor||''),at:Date.now()};
   try{if(snap.themeBg)localStorage.setItem('weztyThemeBg',snap.themeBg);}catch(e){}
   var json=JSON.stringify(snap);
   if(json===last)return;last=json;
   try{p.setSnapshot({json:json}).catch(function(){})}catch(e){}
  }
  [1500,4000,8000,15000,30000].forEach(function(ms){setTimeout(write,ms)});
- setInterval(write,30000);
+ setInterval(write,15000);
  window.addEventListener('pagehide',write);
- document.addEventListener('visibilitychange',function(){if(document.hidden)write();});
- setTimeout(write,8000);
+ document.addEventListener('visibilitychange',function(){write();});
+
+ function goPage(page){
+  var btn=document.querySelector('.nav-btn[data-page="'+page+'"]');
+  if(btn)btn.click();
+ }
+ function toast(text){
+  var el=document.createElement('div');el.textContent=text;
+  el.style.cssText='position:fixed;z-index:39002;bottom:calc(max(env(safe-area-inset-bottom),16px) + 76px);left:50%;transform:translateX(-50%);background:rgba(42,20,15,.96);color:#fff6ec;border:1px solid #e0a45888;border-radius:999px;padding:10px 18px;font-size:13.5px;font-weight:800;max-width:88vw;text-align:center';
+  document.body.appendChild(el);setTimeout(function(){el.remove()},4200);
+ }
+ var launchBusy=false;
+ async function handleLaunch(){
+  var p=plugin();
+  if(!p||!p.getPendingLaunch||launchBusy)return;
+  if(!window.weztyCurrentRole)return; /* wait for login; pending stays stored */
+  if(document.getElementById('weztyViewAsHerBar')?.style.display==='flex')return;
+  launchBusy=true;
+  try{
+   var r=await p.getPendingLaunch();
+   if(!r||!r.kind)return;
+   if(r.kind==='shortcut'){
+    if(r.target==='daily')goPage('messagesPage');
+    else if(r.target==='chat')goPage('comingPage');
+    else if(r.target==='music')goPage('musicPage');
+    else if(r.target==='heart'){goPage('gamesPage');
+     setTimeout(function(){document.getElementById('missHearts')?.scrollIntoView({behavior:'smooth',block:'center'})},450);}
+   }else if(r.kind==='share'){
+    var mime=r.mime||'';
+    if(mime.indexOf('image/')===0&&r.dataBase64){
+     goPage('photosPage');toast('جاري إضافة الصورة لذكرياتكم... 📸');
+     await window.weztyNativeHandlers.addSharedPhoto(r.dataBase64);
+     toast('اتضافت الصورة وبقت منورة في ذكرياتكم 💗📸');
+    }else if(mime.indexOf('audio/')===0&&r.dataBase64){
+     goPage('musicPage');toast('جاري إضافة الأغنية لقسم وزتي... 🎵');
+     await window.weztyNativeHandlers.addSharedSong(r.name,mime,r.dataBase64);
+     toast('اتضافت الأغنية في قسم وزتي 🎵💗');
+    }else if(r.text){
+     goPage('comingPage');
+     var input=document.getElementById('privateChatInput');
+     if(input){input.value=String(r.text).slice(0,2000);
+      input.dispatchEvent(new Event('input',{bubbles:true}));input.focus();}
+    }else if(r.error==='audio_too_big_or_unreadable'){
+     toast('الأغنية كبيرة أوي (أكتر من ٩ ميجا) أو ما اتقرتش 🎵');
+    }else if(r.error){
+     toast('الحاجة دي ما اتضافتش، حاول تاني 💗');
+    }
+   }
+  }catch(e){console.warn('WEZTY launch:',e);toast('ما اتضافتش، اتأكد من النت وحاول تاني 💗');}
+  finally{launchBusy=false;}
+ }
+ var launchPoll=setInterval(function(){
+  if(window.weztyCurrentRole){handleLaunch();
+   if(window.weztyNativeHandlers&&!window.weztySharedSongsLoaded){
+    window.weztySharedSongsLoaded=true;
+    window.weztyNativeHandlers.loadSharedSongs();}
+  }
+ },1500);
+ setTimeout(function(){clearInterval(launchPoll)},120000);
+ try{var pp=plugin();if(pp&&pp.addListener)pp.addListener('launchIntent',function(){setTimeout(handleLaunch,300)});}catch(e){}
+ document.addEventListener('visibilitychange',function(){if(!document.hidden)handleLaunch();});
 })();
 </script>
 </body></html>
