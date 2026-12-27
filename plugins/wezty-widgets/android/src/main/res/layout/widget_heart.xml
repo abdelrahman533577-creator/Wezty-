@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_heart_root"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:gravity="center"
+    android:padding="10dp" android:background="@drawable/widget_bg">
+    <ImageView android:layout_width="64dp" android:layout_height="64dp"
+        android:src="@drawable/ic_widget_heart" android:contentDescription="قلب وحشتيني" />
+    <TextView android:id="@+id/widget_heart_label"
+        android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:text="وحشتيني" android:textColor="#FFF6EC"
+        android:textSize="15sp" android:textStyle="bold" />
+    <TextView android:id="@+id/widget_heart_count"
+        android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:textColor="#E0A458" android:textSize="14sp" android:textStyle="bold" />
+</LinearLayout>

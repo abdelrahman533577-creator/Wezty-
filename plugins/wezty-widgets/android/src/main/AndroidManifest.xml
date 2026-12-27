@@ -1,4 +1,45 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    <application android:dataExtractionRules="@xml/wezty_data_extraction_rules" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <application android:dataExtractionRules="@xml/wezty_data_extraction_rules">
+        <receiver android:name="com.wezty.widgets.DailyMessageWidget" android:exported="true"
+            android:label="WEZTY — رسالة اليوم">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider"
+                android:resource="@xml/widget_daily_info" />
+        </receiver>
+        <receiver android:name="com.wezty.widgets.MissHeartWidget" android:exported="true"
+            android:label="WEZTY — وحشتيني">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="com.wezty.widgets.HEART_TAP" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider"
+                android:resource="@xml/widget_heart_info" />
+        </receiver>
+        <receiver android:name="com.wezty.widgets.DaysWidget" android:exported="true"
+            android:label="WEZTY — أيامنا">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider"
+                android:resource="@xml/widget_days_info" />
+        </receiver>
+        <receiver android:name="com.wezty.widgets.MusicWidget" android:exported="true"
+            android:label="WEZTY — المزيكا">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider"
+                android:resource="@xml/widget_music_info" />
+        </receiver>
+        <receiver android:name="com.wezty.widgets.MidnightReceiver" android:exported="false">
+            <intent-filter>
+                <action android:name="com.wezty.widgets.MIDNIGHT_REFRESH" />
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+            </intent-filter>
+        </receiver>
+    </application>
 </manifest>

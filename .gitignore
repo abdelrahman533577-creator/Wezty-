@@ -1,5 +1,5 @@
 node_modules/
-android/
+/android/
 .DS_Store
 test-results/
 playwright-report/

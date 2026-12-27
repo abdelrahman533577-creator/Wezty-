@@ -609,6 +609,39 @@ public class PlaybackService extends MediaSessionService {
         }
     }
 
+    private String lastWidgetTitle = null;
+    private Boolean lastWidgetPlaying = null;
+
+    /** Mirror title/playing into the widget snapshot prefs and refresh the
+        music widget, only when something actually changed. */
+    private void syncMusicWidget() {
+        try {
+            String title = "";
+            boolean playing = false;
+            if (player != null) {
+                playing = player.isPlaying();
+                if (player.getCurrentMediaItem() != null
+                        && player.getCurrentMediaItem().mediaMetadata.title != null) {
+                    title = String.valueOf(player.getCurrentMediaItem().mediaMetadata.title);
+                }
+            }
+            if (title.equals(lastWidgetTitle)
+                    && lastWidgetPlaying != null && playing == lastWidgetPlaying) return;
+            lastWidgetTitle = title;
+            lastWidgetPlaying = playing;
+            getSharedPreferences("wezty_snapshot", MODE_PRIVATE).edit()
+                    .putString("musicTitle", title)
+                    .putBoolean("musicPlaying", playing)
+                    .apply();
+            Intent update = new Intent();
+            update.setClassName(getPackageName(), "com.wezty.widgets.MusicWidget");
+            update.setAction("android.appwidget.action.APPWIDGET_UPDATE");
+            sendBroadcast(update);
+        } catch (Throwable t) {
+            Log.e(TAG, "music widget sync failed", t);
+        }
+    }
+
     private void emitState() {
         try {
             JSObject state = currentState();
@@ -616,6 +649,7 @@ public class PlaybackService extends MediaSessionService {
             if (listener != null) {
                 listener.onState(state);
             }
+            syncMusicWidget();
         } catch (Throwable t) {
             Log.e(TAG, "emitState failed", t);
         }
