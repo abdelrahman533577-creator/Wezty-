@@ -1,0 +1,30 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WEZTY — من غير نت</title>
+<style>body{margin:0;font-family:sans-serif;background:#2a140f;color:#fff6ec;padding:70px 22px 40px;text-align:center}
+.pill{display:inline-block;border:1px solid #e0a45888;border-radius:999px;padding:7px 14px;font-size:13px;font-weight:700}
+h1{color:#e0a458;font-size:26px}.msg{white-space:pre-wrap;line-height:2;font-size:17px;background:rgba(255,246,236,.06);border-radius:18px;padding:20px;margin:18px 0;text-align:right}
+button{border:0;border-radius:999px;padding:13px 30px;background:linear-gradient(135deg,#d88aa5,#c0698c);color:#fff;font-size:16px;font-weight:800}
+small{opacity:.75}</style></head><body>
+<div class="pill">من غير نت دلوقتي 📴</div>
+<h1>WEZTY 💗</h1>
+<div id="snap"><p>دي آخر حاجة كانت محفوظة على التليفون.</p></div>
+<button onclick="location.href='https://abdelrahman533577-creator.github.io/Wezty-/'">حاول تاني لما النت يرجع</button>
+<p><small id="at"></small></p>
+<script>
+function esc(s){return String(s||'').replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function show(json){
+ try{var s=JSON.parse(json||'{}');var h='';
+  if(s.dailyMessage)h+='<div class="msg">'+esc(s.dailyMessage)+'</div>';
+  if(s.missHearts)h+='<p>قلوب وحشتيني: عبدالرحمن 💙 '+esc(s.missHearts.admin)+' · وزه 💗 '+esc(s.missHearts.viewer)+'</p>';
+  if(s.daysTogether)h+='<p>'+esc(s.daysTogether)+' يوم مع بعض 💗</p>';
+  if(s.nextTimeline)h+='<p>الجاي: '+esc(s.nextTimeline)+'</p>';
+  if(h)document.getElementById('snap').innerHTML=h;
+  if(s.at)document.getElementById('at').textContent='آخر تحديث: '+new Date(s.at).toLocaleString('ar-EG');
+ }catch(e){}
+}
+try{
+ var p=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.WeztyWidgets;
+ if(p&&p.getSnapshot)p.getSnapshot().then(function(r){show(r.json)}).catch(function(){});
+}catch(e){}
+window.addEventListener('online',function(){location.href='https://abdelrahman533577-creator.github.io/Wezty-/';});
+</script></body></html>

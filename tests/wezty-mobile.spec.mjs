@@ -375,3 +375,50 @@ test('section switch is instant: new section visible well under the old fade del
     expect(ms, `${target} switch`).toBeLessThan(600);
   }
 });
+
+async function swipe(page, fromX, fromY, toX, toY) {
+  await page.evaluate(([fx, fy, tx, ty]) => {
+    const target = document.elementFromPoint(fx, fy) || document.body;
+    const mk = (type, x, y) => new TouchEvent(type, {
+      bubbles: true, cancelable: true,
+      touches: type === 'touchend' ? [] : [new Touch({ identifier: 1, target, clientX: x, clientY: y })],
+      changedTouches: [new Touch({ identifier: 1, target, clientX: x, clientY: y })],
+    });
+    target.dispatchEvent(mk('touchstart', fx, fy));
+    target.dispatchEvent(mk('touchend', tx, ty));
+  }, [fromX, fromY, toX, toY]);
+}
+
+test('swipe left goes to next section, swipe right to previous, stops at ends', async ({ page }) => {
+  await openWezty(page);
+  await expect(page.locator('#messagesPage')).toHaveClass(/active/);
+  await swipe(page, 320, 400, 120, 405); // left = next
+  await expect(page.locator('#gamePage')).toHaveClass(/active/);
+  await swipe(page, 70, 400, 270, 395); // right = previous
+  await expect(page.locator('#messagesPage')).toHaveClass(/active/);
+  await swipe(page, 70, 400, 270, 395); // right at first section: stays
+  await expect(page.locator('#messagesPage')).toHaveClass(/active/);
+});
+
+test('vertical swipe and swipe starting on chat composer do not change section', async ({ page }) => {
+  await openWezty(page);
+  await swipe(page, 200, 600, 210, 300); // vertical scroll gesture
+  await expect(page.locator('#messagesPage')).toHaveClass(/active/);
+  await page.locator('.nav-btn[data-page="comingPage"]').click();
+  await expect(page.locator('#comingPage')).toHaveClass(/active/);
+  const box = await page.locator('#comingPage textarea, #comingPage input').first().boundingBox();
+  if (box) {
+    await swipe(page, box.x + box.width - 20, box.y + box.height / 2, box.x + 20, box.y + box.height / 2);
+    await expect(page.locator('#comingPage')).toHaveClass(/active/);
+  }
+});
+
+test('offline notice shows when network drops and hides when back', async ({ page, context }) => {
+  await openWezty(page);
+  await context.setOffline(true);
+  await page.evaluate(() => window.dispatchEvent(new Event('offline')));
+  await expect(page.locator('#weztyOfflinePill')).toBeVisible();
+  await context.setOffline(false);
+  await page.evaluate(() => window.dispatchEvent(new Event('online')));
+  await expect(page.locator('#weztyOfflinePill')).toBeHidden();
+});

@@ -1,6 +1,6 @@
 {
   "name": "wezty-android",
-  "version": "1.2.0",
+  "version": "2.0.0",
   "private": true,
   "description": "WEZTY Android wrapper with remote web updates",
   "scripts": {
@@ -15,7 +15,8 @@
     "@capacitor/core": "^7.4.3",
     "@capacitor/push-notifications": "^7.0.2",
     "@capacitor/app": "^7.0.0",
-    "wezty-media": "file:plugins/wezty-media"
+    "wezty-media": "file:plugins/wezty-media",
+    "wezty-widgets": "file:plugins/wezty-widgets"
   },
   "devDependencies": {
     "@capacitor/cli": "^7.4.3",
