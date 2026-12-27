@@ -391,14 +391,14 @@ async function swipe(page, fromX, fromY, toX, toY) {
   }, [fromX, fromY, toX, toY]);
 }
 
-test('swipe left goes to next section, swipe right to previous, stops at ends', async ({ page }) => {
+test('swipe right goes to next section, swipe left to previous, stops at ends', async ({ page }) => {
   await openWezty(page);
   await expect(page.locator('#messagesPage')).toHaveClass(/active/);
-  await swipe(page, 320, 400, 120, 405); // left = next
+  await swipe(page, 70, 400, 270, 395); // right = next
   await expect(page.locator('#gamePage')).toHaveClass(/active/);
-  await swipe(page, 70, 400, 270, 395); // right = previous
+  await swipe(page, 320, 400, 120, 405); // left = previous
   await expect(page.locator('#messagesPage')).toHaveClass(/active/);
-  await swipe(page, 70, 400, 270, 395); // right at first section: stays
+  await swipe(page, 320, 400, 120, 405); // left at first section: stays
   await expect(page.locator('#messagesPage')).toHaveClass(/active/);
 });
 

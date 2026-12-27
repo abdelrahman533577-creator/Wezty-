@@ -4519,7 +4519,7 @@ html.wezty-doc-hidden #weztyCandleGlow{animation-play-state:paused}
 </style>
 
 <script>
-/* Swipe navigation (2026-12-27): swipe LEFT = next section, RIGHT = previous.
+/* Swipe navigation (2026-12-27): swipe LEFT = previous section, RIGHT = next (reversed 2026-12-27).
    Clear long horizontal swipe only; never fights scroll/chat/games/modals. */
 (function(){
  var startX=0,startY=0,startT=0,tracking=false;
@@ -4554,13 +4554,13 @@ html.wezty-doc-hidden #weztyCandleGlow{animation-play-state:paused}
   if(Date.now()-startT>900)return;
   var t=e.changedTouches[0];var dx=t.clientX-startX,dy=t.clientY-startY;
   if(Math.abs(dx)<55||Math.abs(dy)>70||Math.abs(dx)<Math.abs(dy)*1.4)return;
-  go(dx<0?1:-1);suppressClick();
+  go(dx<0?-1:1);suppressClick();
  },{passive:true});
  document.addEventListener('touchmove',function(e){
   if(!tracking||e.touches.length!==1)return;
   var t=e.touches[0];var dx=t.clientX-startX,dy=t.clientY-startY;
   if(Math.abs(dx)>=55&&Math.abs(dy)<=70&&Math.abs(dx)>=Math.abs(dy)*1.4&&Date.now()-startT<=900){
-   tracking=false;go(dx<0?1:-1);suppressClick();
+   tracking=false;go(dx<0?-1:1);suppressClick();
   }
  },{passive:true});
  document.addEventListener('touchcancel',function(){tracking=false;},{passive:true});
