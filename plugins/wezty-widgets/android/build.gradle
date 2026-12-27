@@ -38,4 +38,5 @@ repositories {
 dependencies {
     implementation project(':capacitor-android')
     implementation 'androidx.annotation:annotation:1.9.1'
+    implementation 'androidx.appcompat:appcompat:1.7.0'
 }
