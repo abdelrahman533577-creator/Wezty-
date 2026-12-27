@@ -129,7 +129,9 @@ jobs:
               }
           '''
           text = text.replace('buildTypes {', signing + '    buildTypes {', 1)
-          text = text.replace('release {', 'release {\n            signingConfig signingConfigs.release', 1)
+          import re
+          text, n = re.subn(r'(buildTypes \{\s*release \{)', r'\1\n            signingConfig signingConfigs.release', text, count=1)
+          assert n == 1, 'signingConfig wiring failed'
           app.write_text(text)
           PYCODE
 
