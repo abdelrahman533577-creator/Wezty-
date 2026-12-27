@@ -18,6 +18,8 @@ final class WidgetUpdater {
         update(ctx, MissHeartWidget.class);
         update(ctx, DaysWidget.class);
         update(ctx, MusicWidget.class);
+        update(ctx, CounterYouWidget.class);
+        update(ctx, CounterIWidget.class);
     }
     static void update(Context ctx, Class<?> provider) {
         AppWidgetManager mgr = AppWidgetManager.getInstance(ctx);
