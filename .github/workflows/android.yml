@@ -3,6 +3,9 @@ name: Build WEZTY APK
 on:
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -96,14 +99,60 @@ jobs:
               (adaptive / name).unlink(missing_ok=True)
           PYCODE
 
-      - name: Build debug APK
+      - name: Configure pinned signing and version
+        env:
+          WEZTY_KEYSTORE_BASE64: ${{ secrets.WEZTY_KEYSTORE_BASE64 }}
+          WEZTY_KEYSTORE_PASSWORD: ${{ secrets.WEZTY_KEYSTORE_PASSWORD }}
+          WEZTY_KEY_ALIAS: ${{ secrets.WEZTY_KEY_ALIAS }}
+          WEZTY_KEY_PASSWORD: ${{ secrets.WEZTY_KEY_PASSWORD }}
+          WEZTY_KEYSTORE_PATH: ${{ runner.temp }}/wezty-release.p12
+        run: |
+          for v in WEZTY_KEYSTORE_BASE64 WEZTY_KEYSTORE_PASSWORD WEZTY_KEY_ALIAS WEZTY_KEY_PASSWORD; do if [ -z "${!v}" ]; then echo "::error::$v secret missing"; exit 1; fi; done
+          echo "$WEZTY_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/wezty-release.p12"
+          python3 - <<'PYCODE'
+          import os
+          from pathlib import Path
+          app = Path('android/app/build.gradle')
+          text = app.read_text()
+          run = int(os.environ.get('GITHUB_RUN_NUMBER', '1'))
+          text = text.replace('versionCode 1', f'versionCode {1000 + run}')
+          text = text.replace('versionName "1.0"', f'versionName "2.{run}.0"')
+          signing = '''
+              signingConfigs {
+                  release {
+                      storeFile file(System.getenv("WEZTY_KEYSTORE_PATH"))
+                      storePassword System.getenv("WEZTY_KEYSTORE_PASSWORD")
+                      keyAlias System.getenv("WEZTY_KEY_ALIAS")
+                      keyPassword System.getenv("WEZTY_KEY_PASSWORD")
+                      storeType "PKCS12"
+                  }
+              }
+          '''
+          text = text.replace('buildTypes {', signing + '    buildTypes {', 1)
+          text = text.replace('release {', 'release {\n            signingConfig signingConfigs.release', 1)
+          app.write_text(text)
+          PYCODE
+
+      - name: Build signed release APK
+        env:
+          WEZTY_KEYSTORE_PATH: ${{ runner.temp }}/wezty-release.p12
+          WEZTY_KEYSTORE_PASSWORD: ${{ secrets.WEZTY_KEYSTORE_PASSWORD }}
+          WEZTY_KEY_ALIAS: ${{ secrets.WEZTY_KEY_ALIAS }}
+          WEZTY_KEY_PASSWORD: ${{ secrets.WEZTY_KEY_PASSWORD }}
         run: |
           cd android
           chmod +x gradlew
-          ./gradlew clean assembleDebug
+          ./gradlew clean assembleRelease
+
+      - name: Verify APK signing and contents
+        run: |
+          APK=android/app/build/outputs/apk/release/app-release.apk
+          ls -la "$APK"
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs "$APK" | head -5
+          if unzip -l "$APK" | grep -i '\.mp3'; then echo "::error::MP3 bundled in APK"; exit 1; fi
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: WEZTY-remote-updates-APK
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          name: WEZTY-signed-APK
+          path: android/app/build/outputs/apk/release/app-release.apk
