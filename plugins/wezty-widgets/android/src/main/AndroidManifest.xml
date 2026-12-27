@@ -1,55 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <application android:dataExtractionRules="@xml/wezty_data_extraction_rules">
-        <receiver android:name="com.wezty.widgets.DailyMessageWidget" android:exported="true"
-            android:label="WEZTY 💌 رسالة اليوم">
-            <intent-filter>
-                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+        <!-- Merged into the app's MainActivity: long-press shortcuts +
+             share target. No widgets (removed 2026-12-27). -->
+        <activity android:name="com.wezty.app.MainActivity" android:exported="true">
+            <meta-data android:name="android.app.shortcuts"
+                android:resource="@xml/wezty_shortcuts" />
+            <intent-filter android:label="WEZTY 💗">
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="image/*" />
+                <data android:mimeType="audio/*" />
+                <data android:mimeType="text/plain" />
             </intent-filter>
-            <meta-data android:name="android.appwidget.provider"
-                android:resource="@xml/widget_daily_info" />
-        </receiver>
-        <receiver android:name="com.wezty.widgets.MissHeartWidget" android:exported="true"
-            android:label="WEZTY ❤️ قلب وحشتيني">
-            <intent-filter>
-                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-                <action android:name="com.wezty.widgets.HEART_TAP" />
-            </intent-filter>
-            <meta-data android:name="android.appwidget.provider"
-                android:resource="@xml/widget_heart_info" />
-        </receiver>
-        <receiver android:name="com.wezty.widgets.DaysWidget" android:exported="true"
-            android:label="WEZTY 📅 أيامنا والميعاد الجاي">
-            <intent-filter>
-                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-            </intent-filter>
-            <meta-data android:name="android.appwidget.provider"
-                android:resource="@xml/widget_days_info" />
-        </receiver>
-        <receiver android:name="com.wezty.widgets.MusicWidget" android:exported="true"
-            android:label="WEZTY 🎵 المزيكا">
-            <intent-filter>
-                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-            </intent-filter>
-            <meta-data android:name="android.appwidget.provider"
-                android:resource="@xml/widget_music_info" />
-        </receiver>
-        <receiver android:name="com.wezty.widgets.CounterYouWidget" android:exported="true"
-            android:label="WEZTY 💗 عداد: من يوم ما قولتيلي بحبك">
-            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
-            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_counter_you_info" />
-        </receiver>
-        <receiver android:name="com.wezty.widgets.CounterIWidget" android:exported="true"
-            android:label="WEZTY 💙 عداد: من يوم ما قولتلك بحبك">
-            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
-            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_counter_i_info" />
-        </receiver>
-        <receiver android:name="com.wezty.widgets.MidnightReceiver" android:exported="false">
-            <intent-filter>
-                <action android:name="com.wezty.widgets.MIDNIGHT_REFRESH" />
-                <action android:name="android.intent.action.BOOT_COMPLETED" />
-            </intent-filter>
-        </receiver>
+        </activity>
     </application>
 </manifest>

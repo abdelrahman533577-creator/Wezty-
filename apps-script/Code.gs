@@ -44,6 +44,8 @@ var DAILY_START = new Date(2026, 11, 5);
 var FIRESTORE_BASE = 'https://firestore.googleapis.com/v1/projects/' + PROJECT_ID + '/databases/(default)/documents';
 var FCM_URL = 'https://fcm.googleapis.com/v1/projects/' + PROJECT_ID + '/messages:send';
 var CHANNEL_ID = 'wezty_updates';
+// قناة اهتزاز مميز لرسائل وزتي في الشات (تتنشأ في التطبيق نفسه).
+var HER_CHAT_CHANNEL_ID = 'wezty_her_chat';
 
 function otherUid(uid) {
   return uid === ADMIN_UID ? VIEWER_UID : ADMIN_UID;
@@ -133,7 +135,7 @@ function getToken(uid) {
 }
 
 /** إرسال إشعار FCM واحد. data بدون أي بيانات حساسة. */
-function sendFcm(token, title, body, data) {
+function sendFcm(token, title, body, data, channelId) {
   var payload = {
     message: {
       token: token,
@@ -141,7 +143,7 @@ function sendFcm(token, title, body, data) {
       data: data || {},
       android: {
         priority: 'high',
-        notification: { channelId: CHANNEL_ID, sound: 'default' }
+        notification: { channelId: channelId || CHANNEL_ID, sound: 'default' }
       }
     }
   };
@@ -231,7 +233,7 @@ function checkPrivateMessages() {
         type: 'private_message',
         messageId: m.id,
         senderUid: m.senderUid
-      });
+      }, recipient === ADMIN_UID ? HER_CHAT_CHANNEL_ID : CHANNEL_ID);
     }
     if (ok || !token) {
       // لو لا يوجد توكن لا نعلّم الرسالة كمُبلَّغ عنها، لنعيد المحاولة
