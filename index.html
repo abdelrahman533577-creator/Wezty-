@@ -791,6 +791,15 @@ button:focus,button:active,a:focus,a:active,.nav-btn:focus,.nav-btn:active,#wezt
 .cam-filter{flex:0 0 auto;width:54px;height:54px;border-radius:50%;border:2px solid rgba(224,164,88,.5);background:rgba(42,20,15,.9);color:#fff6ec;font-size:23px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
 .cam-filter.active{border-color:#e0a458;background:linear-gradient(135deg,#d88aa5,#c0698c);box-shadow:0 0 0 3px rgba(224,164,88,.35),0 8px 20px rgba(192,105,140,.45);transform:scale(1.08)}
 #weztyCamFilterName{color:#fff6ec;font-weight:800;font-size:14px;text-align:center;min-height:22px}
+.cam-stage{position:relative;max-width:100%;line-height:0}
+.cam-stage video{display:block}
+#weztyCamLens{position:absolute;inset:0;border-radius:20px;pointer-events:none;overflow:hidden;line-height:1.4}
+#weztyCamLens .lens-tint,#weztyCamLens .lens-grain,#weztyCamLens .lens-vig{position:absolute;inset:0}
+#weztyCamLens .lens-grain{opacity:0;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E");mix-blend-mode:overlay}
+#weztyCamLens .lens-vig{background:radial-gradient(ellipse at center,transparent 55%,rgba(20,8,4,.55) 100%);opacity:0}
+#weztyCamLens .lens-text{position:absolute;top:7%;left:0;right:0;text-align:center;color:#fff;font-family:Arial,Helvetica,sans-serif;font-weight:500;font-size:clamp(18px,5.5vw,30px);letter-spacing:.5px;text-shadow:0 1px 8px rgba(0,0,0,.45)}
+#weztyCamLens .lens-heart{position:absolute;color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.4);font-size:26px}
+
 #weztyCamera{overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y}
 </style>
 <style>/* perf: no visual change */.page-section:not(.active) *{animation-play-state:paused!important}body.wezty-hidden *{animation-play-state:paused!important}.photos-card,.music-row{content-visibility:auto;contain-intrinsic-size:auto 120px}/* chat bubbles: no content-visibility — estimated off-screen heights made scroll stop before the end */.private-chat-bubble{flex-shrink:0}.private-chat-messages{scroll-behavior:auto!important;touch-action:pan-y;overflow-anchor:none}img{decoding:async}</style><style id="weztyCleanup">.admin-collapse>summary{cursor:pointer;color:#f4b5e4;font-weight:800;font-size:17px;padding:6px 0;list-style:none}.admin-collapse>summary::-webkit-details-marker{display:none}.bottom-nav{gap:2px!important;padding:5px 4px!important}.bottom-nav .nav-btn{min-height:44px!important;font-size:clamp(7px,1.8vw,9px)!important;padding:4px 0!important;gap:2px!important}.bottom-nav .nav-btn .nav-icon{font-size:13px!important}.bottom-nav .nav-btn.active{min-height:52px!important;transform:translateY(-7px)!important}.bottom-nav .nav-btn.active .nav-icon{font-size:16px!important}#roleStatus,.coming-subtitle{display:none!important}</style><style id="weztyFontsNight">
@@ -1822,22 +1831,100 @@ window.weztyNativeHandlers={
  const $id=id=>document.getElementById(id);
  /* ---------- 15 camera ---------- */
  let camStream=null,camFacing="environment",camRec=null,camChunks=[],camRecTimer=null;
- /* Filters (2026-12-28): live CSS preview, baked into the captured photo via
+ /* Snapchat-style lenses (2026-12-28, own implementation): live CSS preview, baked into the captured photo via
     canvas ctx.filter, and into video via a filtered canvas captureStream
     (falls back to the raw stream where captureStream is unavailable).
     Camera lives only in the streak tab (2026-12-28); capture shows a
     preview first with send / retake / cancel, nothing sends on capture. */
  const CAM_FILTERS=[
   {id:"none",label:"من غير فلتر",icon:"🚫",css:"none"},
-  {id:"warm",label:"دافي",icon:"☀️",css:"sepia(.28) saturate(1.15) brightness(1.05) contrast(1.02)"},
-  {id:"rose",label:"وردي",icon:"🌸",css:"sepia(.18) hue-rotate(-12deg) saturate(1.25) brightness(1.06)"},
-  {id:"bw",label:"أبيض وأسود",icon:"🖤",css:"grayscale(1) contrast(1.08) brightness(1.02)"},
-  {id:"film",label:"فيلم قديم",icon:"🎞️",css:"sepia(.45) contrast(.94) brightness(1.02) saturate(.82)"},
-  {id:"clean",label:"نضيف ومضيء",icon:"✨",css:"brightness(1.14) contrast(1.04) saturate(1.08)"},
-  {id:"glow",label:"رومانسي",icon:"💗",css:"brightness(1.08) saturate(1.18) contrast(.96) sepia(.12)"}
+  {id:"goldenHour",label:"Golden Hour",icon:"🌇",css:"sepia(.38) saturate(1.4) brightness(1.09) contrast(1.06) hue-rotate(-9deg)",tint:"radial-gradient(ellipse at 50% 18%,rgba(255,190,90,.55),rgba(255,120,40,.18) 55%,transparent 78%)",tintCanvas:["rgba(255,190,90,.42)","rgba(255,120,40,.14)","rgba(120,50,10,.10)"],vig:.45},
+  {id:"time",label:"Time",icon:"🕐",css:"brightness(1.04) saturate(1.06) contrast(1.02)",overlay:"time"},
+  {id:"drainhok",label:"Drainhok",icon:"🎞️",css:"saturate(.52) contrast(.9) brightness(1.07) sepia(.2)",tint:"linear-gradient(180deg,rgba(235,230,220,.20),rgba(210,200,190,.10))",tintCanvas:["rgba(235,230,220,.20)","rgba(215,205,195,.12)","rgba(200,190,180,.10)"],grain:.34,vig:.5},
+  {id:"brownie",label:"Brownie",icon:"🧸",css:"sepia(.52) saturate(1.12) brightness(1.03) contrast(.97) hue-rotate(-6deg)",tint:"radial-gradient(ellipse at center,rgba(190,120,70,.20),rgba(90,50,25,.22) 90%)",tintCanvas:["rgba(190,120,70,.18)","rgba(140,85,45,.14)","rgba(90,50,25,.20)"],vig:.4},
+  {id:"hearttt",label:"Hearttt <3",icon:"🤍",css:"sepia(.16) saturate(1.18) brightness(1.08) contrast(.97) hue-rotate(-8deg)",tint:"radial-gradient(ellipse at center,rgba(255,190,205,.16),transparent 75%)",tintCanvas:["rgba(255,190,205,.16)","rgba(255,170,195,.08)","rgba(255,160,190,.05)"],overlay:"hearttt"},
+  {id:"heart",label:"Heart",icon:"♡",css:"brightness(1.06) saturate(1.03) contrast(1.0)",overlay:"heart"},
+  {id:"times",label:"Times",icon:"❤️",css:"brightness(.99) contrast(1.06) saturate(1.08) sepia(.1)",overlay:"times",vig:.25},
+  {id:"mood",label:"Mood",icon:"🌙",css:"brightness(.8) contrast(1.14) saturate(.72) sepia(.16)",tint:"linear-gradient(180deg,rgba(25,18,30,.22),rgba(10,6,14,.30))",tintCanvas:["rgba(25,18,30,.20)","rgba(18,12,24,.24)","rgba(10,6,14,.30)"],grain:.14,vig:.85}
  ];
- let camFilter=CAM_FILTERS[0],camDrawRaf=null,camPending=null,camPreviewUrl=null;
- function camApplyFilter(){const v=$id("weztyCameraVideo");if(v)v.style.filter=camFilter.css==="none"?"":camFilter.css;}
+ let camFilter=CAM_FILTERS[0],camDrawRaf=null,camPending=null,camPreviewUrl=null,camLensTimer=null;
+ /* Lens overlay (Snapchat-style, own implementation): tint + grain +
+    vignette + time/heart text, previewed live over the video and baked
+    into photo/video on canvas at capture. */
+ const _vid=$id("weztyCameraVideo");
+ if(_vid&&!_vid.parentElement.classList.contains("cam-stage")){
+  const stage=document.createElement("div");stage.className="cam-stage";
+  _vid.parentElement.insertBefore(stage,_vid);stage.appendChild(_vid);
+  const lens=document.createElement("div");lens.id="weztyCamLens";
+  lens.innerHTML='<div class="lens-tint"></div><div class="lens-grain"></div><div class="lens-vig"></div><div class="lens-text"></div><div class="lens-heart"></div>';
+  stage.appendChild(lens);
+ }
+ function camTimeText(){const d=new Date();let h=d.getHours();const ap=h>=12?"pm":"am";h=h%12||12;return h+":"+String(d.getMinutes()).padStart(2,"0")+" "+ap;}
+ function camLensText(){
+  const lens=$id("weztyCamLens");if(!lens)return;
+  const tx=lens.querySelector(".lens-text"),ht=lens.querySelector(".lens-heart");
+  tx.textContent="";ht.textContent="";ht.removeAttribute("style");
+  if(camFilter.overlay==="time")tx.textContent=camTimeText();
+  else if(camFilter.overlay==="times"){tx.innerHTML=camTimeText()+' <span style="color:#ff3b30">\u2764</span>';}
+  else if(camFilter.overlay==="hearttt"){ht.textContent="\u2661";ht.style.cssText="bottom:6%;right:7%;font-size:30px";}
+  else if(camFilter.overlay==="heart"){ht.textContent="\u2661";ht.style.cssText="top:6%;left:0;right:0;text-align:center;font-size:24px";}
+ }
+ function camApplyFilter(){
+  const v=$id("weztyCameraVideo");if(v)v.style.filter=camFilter.css==="none"?"":camFilter.css;
+  const lens=$id("weztyCamLens");
+  if(lens){
+   lens.querySelector(".lens-tint").style.background=camFilter.tint||"transparent";
+   lens.querySelector(".lens-grain").style.opacity=camFilter.grain||0;
+   lens.querySelector(".lens-vig").style.opacity=camFilter.vig||0;
+   camLensText();
+  }
+  clearInterval(camLensTimer);
+  if(camFilter.overlay==="time"||camFilter.overlay==="times")camLensTimer=setInterval(camLensText,10000);
+ }
+ let _grainTile=null;
+ function camGrainTile(){
+  if(_grainTile)return _grainTile;
+  const c=document.createElement("canvas");c.width=c.height=140;
+  const x=c.getContext("2d"),img=x.createImageData(140,140);
+  for(let i=0;i<img.data.length;i+=4){const v=Math.random()*255|0;img.data[i]=img.data[i+1]=img.data[i+2]=v;img.data[i+3]=255;}
+  x.putImageData(img,0,0);_grainTile=c;return c;
+ }
+ function camBakeLens(ctx,w,h){
+  const f=camFilter;ctx.save();try{ctx.filter="none";}catch(e){}
+  if(f.tintCanvas){
+   const g=ctx.createRadialGradient(w/2,h*.3,Math.min(w,h)*.1,w/2,h/2,Math.max(w,h)*.75);
+   g.addColorStop(0,f.tintCanvas[0]);g.addColorStop(.6,f.tintCanvas[1]);g.addColorStop(1,f.tintCanvas[2]);
+   ctx.globalCompositeOperation="soft-light";ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
+   ctx.globalCompositeOperation="source-over";ctx.globalAlpha=.5;ctx.fillStyle=g;ctx.fillRect(0,0,w,h);ctx.globalAlpha=1;
+  }
+  if(f.vig){
+   const g=ctx.createRadialGradient(w/2,h/2,Math.min(w,h)*.35,w/2,h/2,Math.max(w,h)*.72);
+   g.addColorStop(0,"rgba(15,6,3,0)");g.addColorStop(1,"rgba(15,6,3,"+(.62*f.vig)+")");
+   ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
+  }
+  if(f.grain){
+   ctx.globalAlpha=f.grain;ctx.globalCompositeOperation="overlay";
+   const pat=ctx.createPattern(camGrainTile(),"repeat");ctx.fillStyle=pat;ctx.fillRect(0,0,w,h);
+   ctx.globalCompositeOperation="source-over";ctx.globalAlpha=1;
+  }
+  const fs=Math.round(Math.min(w,h)*.075);
+  ctx.textAlign="center";ctx.textBaseline="middle";
+  ctx.shadowColor="rgba(0,0,0,.45)";ctx.shadowBlur=fs*.3;
+  if(f.overlay==="time"||f.overlay==="times"){
+   ctx.font="500 "+fs+"px Arial,Helvetica,sans-serif";ctx.fillStyle="#fff";
+   const label=camTimeText();
+   if(f.overlay==="times"){
+    const tw=ctx.measureText(label).width;
+    ctx.fillText(label,w/2-fs*.42,h*.1);
+    ctx.fillStyle="#ff3b30";ctx.fillText("\u2764",w/2+tw/2+fs*.18,h*.1);
+   }else ctx.fillText(label,w/2,h*.1);
+  }else if(f.overlay==="hearttt"){
+   ctx.font=fs*1.15+"px Arial";ctx.fillStyle="#fff";ctx.fillText("\u2661",w*.9,h*.92);
+  }else if(f.overlay==="heart"){
+   ctx.font=fs*.95+"px Arial";ctx.fillStyle="#fff";ctx.fillText("\u2661",w/2,h*.09);
+  }
+  ctx.restore();
+ }
  function camRenderFilters(){
   const row=$id("weztyCamFilters");if(!row)return;
   row.innerHTML=CAM_FILTERS.map(f=>'<button type="button" class="cam-filter'+(f.id===camFilter.id?" active":"")+'" data-cam-filter="'+f.id+'" aria-label="'+f.label+'" title="'+f.label+'">'+f.icon+'</button>').join("");
@@ -1857,6 +1944,7 @@ window.weztyNativeHandlers={
   img.style.display=kind==="photo"?"":"none";if(kind==="photo")img.src=url;
   vid.style.display=kind==="video"?"":"none";if(kind==="video"){vid.src=url;}
   $id("weztyCameraActions").style.display="none";
+  const _lens=$id("weztyCamLens");if(_lens)_lens.style.display="none";
   $id("weztyCamFilters").style.display="none";
   $id("weztyCamFilterName").style.display="none";
   $id("weztyCameraReview").style.display="flex";
@@ -1872,6 +1960,7 @@ window.weztyNativeHandlers={
  function camBackToLive(){
   camClearPending();
   $id("weztyCameraVideo").style.display="";
+  const _lens=$id("weztyCamLens");if(_lens)_lens.style.display="";
   $id("weztyCameraActions").style.display="flex";
   $id("weztyCamFilters").style.display="flex";
   $id("weztyCamFilterName").style.display="";
@@ -1890,6 +1979,7 @@ window.weztyNativeHandlers={
   }catch(e){photosSetStatus("الكاميرا ما فتحتش — اسمح بإذن الكاميرا والمايك من إعدادات التطبيق 📷");}
  }
  function camClose(){
+  clearInterval(camLensTimer);
   if(camDrawRaf)cancelAnimationFrame(camDrawRaf);camDrawRaf=null;
   if(camRec&&camRec.state!=="inactive")try{camRec.stop()}catch(e){}
   if(camStream)camStream.getTracks().forEach(t=>t.stop());
@@ -1917,7 +2007,7 @@ window.weztyNativeHandlers={
   const v=$id("weztyCameraVideo");if(!v||!v.videoWidth)return;
   const c=document.createElement("canvas");c.width=v.videoWidth;c.height=v.videoHeight;
   const ctx=c.getContext("2d");try{ctx.filter=camFilter.css;}catch(e){}
-  ctx.drawImage(v,0,0);
+  ctx.drawImage(v,0,0);camBakeLens(ctx,c.width,c.height);
   camStatus("جاري تجهيز الصورة... 📸");
   try{
    const blob=await new Promise(r=>c.toBlob(r,"image/jpeg",0.92));
@@ -1945,7 +2035,7 @@ window.weztyNativeHandlers={
     const c=document.createElement("canvas");
     c.width=Math.max(2,Math.round(v.videoWidth*scale/2)*2);c.height=Math.max(2,Math.round(v.videoHeight*scale/2)*2);
     const ctx=c.getContext("2d");
-    const draw=()=>{try{ctx.filter=camFilter.css;}catch(e){}ctx.drawImage(v,0,0,c.width,c.height);camDrawRaf=requestAnimationFrame(draw);};
+    const draw=()=>{try{ctx.filter=camFilter.css;}catch(e){}ctx.drawImage(v,0,0,c.width,c.height);camBakeLens(ctx,c.width,c.height);camDrawRaf=requestAnimationFrame(draw);};
     draw();
     recStream=c.captureStream(24);
     camStream.getAudioTracks().forEach(t=>recStream.addTrack(t));
