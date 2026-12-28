@@ -470,162 +470,26 @@ test('offline notice shows when network drops and hides when back', async ({ pag
   await expect(page.locator('#weztyOfflinePill')).toBeHidden();
 });
 
-/* Streak 🔥 (2026-12-28): one shared page inside Photos, view once + one
-   replay, save into صورنا, daily counter, guest never consumes, filters. */
-const FAKE_JPEG = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEASABIAAD/2wBDAP//////////////////////////////////////////////////////////////////////////////////////2wBDAf//////////////////////////////////////////////////////////////////////////////////////wAARCAABAAEDASIAAhEBAxEB/8QAFAABAAAAAAAAAAAAAAAAAAAACf/EABQQAQAAAAAAAAAAAAAAAAAAAAD/xAAUAQEAAAAAAAAAAAAAAAAAAAAA/8QAFBEBAAAAAAAAAAAAAAAAAAAAAP/aAAwDAQACEQMRAD8AvwH/2Q==';
-function seedStreak(page, { id = 'fake-streak-1', senderRole = 'viewer', state = 'sent', today = { adminSent: true } } = {}) {
-  return page.addInitScript(({ jpeg, id, senderRole, state, today }) => {
-    const seed = window.__WEZTY_FAKE_SEED__;
-    const now = Date.now();
-    const cairoKey = (offsetDays) => {
-      const d = new Date(now + offsetDays * 86400000);
-      const parts = new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(d);
-      const v = Object.fromEntries(parts.map((p) => [p.type, p.value]));
-      return `${v.year}-${v.month}-${v.day}`;
-    };
-    seed.collections.wezty_streaks = [{
-      id,
-      data: {
-        senderUid: senderRole === 'admin' ? 'DmbbqyG9t2SauNcV2v9LJGFXvYE3' : 'eKw6zaBwDXP5g6wMyhbhoUBXf2D2',
-        senderRole,
-        receiverRole: senderRole === 'admin' ? 'viewer' : 'admin',
-        mediaType: 'photo', chunkCount: 1, filter: 'warm', state,
-        mediaGone: false, dateKey: cairoKey(0), createdAtMs: now - 60000,
-      },
-    }];
-    seed.collections.wezty_streak_chunks = [{
-      id: `${id}_0`,
-      data: { streakId: id, index: 0, data: jpeg, addedBy: 'fake', createdAtMs: now - 60000 },
-    }];
-    seed.collections.wezty_streak_days = [
-      { id: cairoKey(-1), data: { dateKey: cairoKey(-1), adminSent: true, viewerSent: true } },
-      { id: cairoKey(0), data: { dateKey: cairoKey(0), ...today } },
-    ];
-  }, { jpeg: FAKE_JPEG, id, senderRole, state, today });
-}
-const streakDoc = (page, id = 'fake-streak-1') => page.evaluate(
-  (sid) => window.__WEZTY_FAKE_STORE__.docs.get(`wezty_streaks/${sid}`), id);
-
-test('streak: view once, one replay, then expires and media is cleaned', async ({ page }) => {
-  await seedStreak(page);
-  await openWezty(page);
-  await openSection(page, 'photosPage');
-  await page.locator('#streakTabBtn').tap();
-  await expect(page.locator('#streakTabPanel')).toBeVisible();
-  await expect(page.locator('#photosTabPanel')).toBeHidden();
-  // Counter: yesterday both sent, today only admin -> 1, not broken yet.
-  await expect(page.locator('#streakDays')).toContainText('1 يوم');
-  await expect(page.locator('#streakToday')).toContainText('عبدالرحمن بعت ✅');
-  await expect(page.locator('#streakToday')).toContainText('وزه لسه ما بعتش');
-
-  await page.locator('[data-streak-open="fake-streak-1"]').tap();
-  await expect(page.locator('#streakViewer')).toBeVisible();
-  await expect(page.locator('#streakViewerImg')).toBeVisible();
-  await expect(page.locator('#streakViewerNote')).toContainText('المشاهدة الأولى');
-  expect((await streakDoc(page)).state).toBe('seen');
-  await page.locator('#streakViewerClose').tap();
-  await expect(page.locator('#streakViewer')).toBeHidden();
-
-  await page.locator('[data-streak-open="fake-streak-1"]').tap();
-  await expect(page.locator('#streakViewerNote')).toContainText('الإعادة الأخيرة');
-  expect((await streakDoc(page)).state).toBe('replayed');
-  await page.locator('#streakViewerClose').tap();
-  await expect.poll(async () => (await streakDoc(page)).state).toBe('expired');
-  await expect(page.locator('[data-streak-open]')).toHaveCount(0);
-  await expect(page.locator('#streakFeed')).toContainText('اختفت');
-  await expect.poll(async () => page.evaluate(
-    () => window.__WEZTY_FAKE_STORE__.docs.has('wezty_streak_chunks/fake-streak-1_0'))).toBe(false);
-});
-
-test('streak: save moves it into صورنا permanently and cleans streak media', async ({ page }) => {
-  await seedStreak(page, { id: 'fake-streak-save' });
-  await openWezty(page);
-  await openSection(page, 'photosPage');
-  await page.locator('#streakTabBtn').tap();
-  await page.locator('[data-streak-open="fake-streak-save"]').tap();
-  await expect(page.locator('#streakViewer')).toBeVisible();
-  await page.locator('#streakViewerSave').tap();
-  await expect(page.locator('#streakViewerNote')).toContainText('اتحفظت في صورنا');
-  const doc = await streakDoc(page, 'fake-streak-save');
-  expect(doc.state).toBe('saved');
-  expect(doc.savedPhotoId).toBeTruthy();
-  const photoCount = await page.evaluate(() => [...window.__WEZTY_FAKE_STORE__.docs.keys()]
-    .filter((k) => k.startsWith('wezty_photos/')).length);
-  expect(photoCount).toBe(1);
-  await expect.poll(async () => page.evaluate(
-    () => window.__WEZTY_FAKE_STORE__.docs.has('wezty_streak_chunks/fake-streak-save_0'))).toBe(false);
-  await page.locator('#streakViewerClose').tap();
-  await page.locator('#photosTabBtn').tap();
-  await expect(page.locator('#photosGrid .photos-card')).toHaveCount(1);
-});
-
-test('streak: sending marks today for the sender and completes the counter', async ({ page }) => {
-  await seedStreak(page, { today: { viewerSent: true } });
-  await openWezty(page);
-  await openSection(page, 'photosPage');
-  await page.locator('#streakTabBtn').tap();
-  await expect(page.locator('#streakDays')).toContainText('1 يوم');
-  await expect(page.locator('#streakToday')).toContainText('وزه بعت ✅');
-  await page.evaluate(async (jpeg) => { await window.weztySendStreakPhoto(jpeg, 'rose'); }, FAKE_JPEG);
-  await expect(page.locator('#streakFeed')).toContainText('انت بعت');
-  await expect(page.locator('#streakFeed')).toContainText('اتبعتت ✓');
-  await expect(page.locator('#streakToday')).toContainText('عبدالرحمن بعت ✅');
-  await expect(page.locator('#streakDays')).toContainText('2 أيام');
-});
-
-test('streak: guest preview never consumes a streak', async ({ page }) => {
-  await seedStreak(page, { id: 'fake-streak-guest', senderRole: 'admin' });
-  await page.addInitScript(() => {
-    try {
-      if (localStorage.getItem('weztyGuestTest') === '1') sessionStorage.setItem('weztyViewAsHer', '1');
-    } catch {}
-  });
-  await openWezty(page);
-  await page.evaluate(() => localStorage.setItem('weztyGuestTest', '1'));
-  await page.reload();
-  await expect(page.locator('#weztyAuthGate')).toBeHidden({ timeout: 15_000 });
-  await page.locator('#goHomeButton').tap();
-  await openSection(page, 'photosPage');
-  await page.locator('#streakTabBtn').tap();
-  await expect(page.locator('#streakTabPanel')).toBeVisible();
-  await expect(page.locator('#streakFeed')).toContainText('وضع الضيف للفرجة بس');
-  await expect(page.locator('[data-streak-open]')).toHaveCount(0);
-  expect((await streakDoc(page, 'fake-streak-guest')).state).toBe('sent');
-});
-
-test('camera lives only in streak: circular filters, opens, cancel before send', async ({ page }) => {
+test('photos: camera button back in Photos, no streak, no filters, cancel works', async ({ page }) => {
   await page.addInitScript(() => {
     const stream = new MediaStream();
     navigator.mediaDevices.getUserMedia = async () => stream;
   });
   await openWezty(page);
   await openSection(page, 'photosPage');
-  // صورنا has no camera button anymore; gallery upload stays.
   await expect(page.locator('#photosAddBtn')).toBeVisible();
-  await expect(page.locator('#photosCameraBtn')).toHaveCount(0);
-  await expect(page.locator('#weztyCamDestStreak')).toHaveCount(0);
-  await expect(page.locator('#weztyCamFilters .cam-filter')).toHaveCount(9); // من غير فلتر + 8 Snapchat-style lenses
-  // Streak camera button actually opens the overlay (it lives on body now,
-  // not inside the hidden صورنا panel).
-  await page.locator('#streakTabBtn').tap();
-  await expect(page.locator('#streakCameraBtn')).toBeVisible();
-  await page.locator('#streakCameraBtn').tap();
+  await expect(page.locator('#photosCameraBtn')).toBeVisible();
+  await expect(page.locator('#photosCameraBtn')).toContainText('صوّروا دلوقتي بالكاميرا');
+  // Streak and filters are gone entirely.
+  await expect(page.locator('#streakTabBtn')).toHaveCount(0);
+  await expect(page.locator('#streakTabPanel')).toHaveCount(0);
+  await expect(page.locator('.photos-tabs')).toHaveCount(0);
+  await expect(page.locator('#weztyCamFilters')).toHaveCount(0);
+  await expect(page.locator('[data-cam-filter]')).toHaveCount(0);
+  await page.locator('#photosCameraBtn').tap();
   await expect(page.locator('#weztyCamera')).toBeVisible();
   await expect(page.locator('#weztyCameraShot')).toBeVisible();
-  const filters = page.locator('#weztyCamFilters .cam-filter');
-  const box = await filters.first().boundingBox();
-  expect(Math.abs(box.width - box.height)).toBeLessThan(2); // round icons
-  for (const id of ['goldenHour','time','drainhok','brownie','hearttt','heart','times','mood']) {
-    await expect(page.locator(`[data-cam-filter="${id}"]`)).toHaveCount(1);
-  }
-  await expect(page.locator('[data-cam-filter="bw"]')).toHaveCount(0); // old filters removed
-  await page.evaluate(() => document.querySelector('[data-cam-filter="goldenHour"]').click());
-  await expect(page.locator('[data-cam-filter="goldenHour"]')).toHaveClass(/active/);
-  await expect(page.locator('#weztyCamFilterName')).toContainText('Golden Hour');
-  await page.evaluate(() => document.querySelector('[data-cam-filter="time"]').click());
-  await expect(page.locator('#weztyCamLens .lens-text')).toContainText(/(am|pm)/);
-  // Cancel closes without sending anything.
+  await expect(page.locator('#weztyCameraSend')).toContainText('ضيفها في صورنا');
   await page.locator('#weztyCameraClose').tap();
   await expect(page.locator('#weztyCamera')).toBeHidden();
-  await expect(page.locator('#streakFeed')).not.toContainText('انت بعت');
 });

@@ -860,96 +860,6 @@ function checkChatReactions() {
 }
 
 
-/* ------------------------------------------------------------------ */
-/* Streak 🔥: wezty_streaks — إشعار للمستقبِل عند ستريك جديد          */
-/* ------------------------------------------------------------------ */
-/* Quota: newest 3 metadata docs only per check (media chunks are never
-   read here). The instant ping on send usually beats the minute trigger.
-   First run baselines existing streaks without notifying. */
-function checkStreaks() {
-  var res = googleFetch(
-    FIRESTORE_BASE + '/wezty_streaks?pageSize=10&orderBy=' + encodeURIComponent('createdAt desc'),
-    'get'
-  );
-  if (res.code !== 200) {
-    Logger.log('List wezty_streaks failed: ' + res.code + ' ' + res.body);
-    return;
-  }
-  var list = parseJson(res.body);
-  var docs = (list && list.documents) || [];
-  if (!docs.length) return;
-  var parsed = docs.map(function (d) {
-    var fields = fsFields(d.fields || {});
-    return {
-      id: String(d.name || '').split('/').pop(),
-      senderUid: fields.senderUid,
-      receiverRole: fields.receiverRole,
-      state: fields.state,
-      mediaType: fields.mediaType
-    };
-  }).filter(function (m) { return m.id && m.senderUid; });
-  if (!parsed.length) return;
-
-  var raw = getProp('wezty_streak_notified_ids', '');
-  var rawStates = getProp('wezty_streak_states', '');
-  if (!raw && !rawStates) {
-    var base = {};
-    parsed.forEach(function (m) { base[m.id] = m.state; });
-    setProp('wezty_streak_notified_ids', JSON.stringify(parsed.map(function (m) { return m.id; })));
-    setProp('wezty_streak_states', JSON.stringify(base));
-    Logger.log('Streak: first run, baseline set, no old streaks notified.');
-    return;
-  }
-  var notified = [];
-  try { notified = JSON.parse(raw); } catch (e) { notified = []; }
-  var states = {};
-  try { states = JSON.parse(rawStates || '{}'); } catch (e) { states = {}; }
-  var changed = false;
-  parsed.forEach(function (m) {
-    var prevState = states[m.id];
-    // New streak -> notify the receiver.
-    if (notified.indexOf(m.id) === -1) {
-      if (m.state !== 'sent') { notified.push(m.id); changed = true; }
-      else {
-        var recipient = otherUid(m.senderUid);
-        var token = getToken(recipient);
-        if (token) {
-          var ok = sendFcm(token, '🔥 ستريك جديد من ' + displayName(m.senderUid),
-            'افتح Photos وبعدين ستريك 🔥 — هيتشاف مرة وإعادة مرة واحدة بس 💗',
-            { type: 'streak', streakId: m.id, senderUid: m.senderUid },
-            recipient === ADMIN_UID ? HER_CHAT_CHANNEL_ID : CHANNEL_ID);
-          if (ok) { notified.push(m.id); changed = true; }
-        }
-      }
-    }
-    // Saved / replayed -> notify the sender (once per transition).
-    if (prevState && prevState !== m.state && (m.state === 'saved' || m.state === 'replayed')) {
-      var senderToken = getToken(m.senderUid);
-      if (senderToken) {
-        var receiverUid = otherUid(m.senderUid);
-        var title = m.state === 'saved' ? '💗 الستريك اتحفظ' : '🔁 الستريك اتعاد';
-        var body = m.state === 'saved'
-          ? displayName(receiverUid) + ' حفظ الستريك بتاعك في صورنا 💗'
-          : displayName(receiverUid) + ' عمل إعادة مشاهدة للستريك بتاعك 🔁';
-        var sent = sendFcm(senderToken, title, body,
-          { type: 'streak_' + m.state, streakId: m.id },
-          m.senderUid === ADMIN_UID ? HER_CHAT_CHANNEL_ID : CHANNEL_ID);
-        if (!sent) return; // keep prevState so it retries next check
-      } else {
-        return; // no token yet, retry next check
-      }
-    }
-    if (states[m.id] !== m.state) { states[m.id] = m.state; changed = true; }
-  });
-  if (changed) {
-    setProp('wezty_streak_notified_ids', JSON.stringify(notified.slice(-50)));
-    var keys = Object.keys(states).slice(-50);
-    var trimmed = {};
-    keys.forEach(function (k) { trimmed[k] = states[k]; });
-    setProp('wezty_streak_states', JSON.stringify(trimmed));
-  }
-}
-
 function doPost(e) {
   var props = PropertiesService.getScriptProperties();
   var now = Date.now();
@@ -961,7 +871,6 @@ function doPost(e) {
   try { checkChatReactions(); } catch (err) {}
   try { checkReadReceipts(); } catch (err) {}
   try { checkAppOpens(); } catch (err) {}
-  try { checkStreaks(); } catch (err) {}
   return ContentService.createTextOutput('ok');
 }
 
@@ -975,7 +884,6 @@ function checkWeztyNotifications() {
   try { checkReadReceipts(); } catch (e) { Logger.log('checkReadReceipts error: ' + e); }
   try { checkAppOpens(); } catch (e) { Logger.log('checkAppOpens error: ' + e); }
   try { checkDailyMessage(); } catch (e) { Logger.log('checkDailyMessage error: ' + e); }
-  try { checkStreaks(); } catch (e) { Logger.log('checkStreaks error: ' + e); }
   if (!slow) return;
   try { checkKnowGame(); } catch (e) { Logger.log('checkKnowGame error: ' + e); }
   try { checkStudyRace(); } catch (e) { Logger.log('checkStudyRace error: ' + e); }
@@ -1018,7 +926,7 @@ function createMinuteTrigger() {
 
 /** مسح حالة منع التكرار (للاختبار فقط). بعدها ستُعامل الرسائل الحالية كقديمة ولن يُرسل عنها. */
 function resetWeztyState() {
-  ['wezty_last_private_created_at', 'wezty_notified_private_ids', 'wezty_daily_hash', 'wezty_daily_date', 'wezty_daily_index', 'wezty_daily_notified_admin', 'wezty_daily_notified_viewer', 'wezty_game_state', 'wezty_read_notified', 'study_race_seen', 'study_race_section_seen', 'study_race_leader', 'study_race_won_uid', 'miss_hearts_notified_admin', 'miss_hearts_notified_viewer', 'open_when_notified_ids', 'app_opens_notified_last_ms', 'timeline_notified_keys', 'chat_reaction_notified_keys', 'wezty_streak_notified_ids']
+  ['wezty_last_private_created_at', 'wezty_notified_private_ids', 'wezty_daily_hash', 'wezty_daily_date', 'wezty_daily_index', 'wezty_daily_notified_admin', 'wezty_daily_notified_viewer', 'wezty_game_state', 'wezty_read_notified', 'study_race_seen', 'study_race_section_seen', 'study_race_leader', 'study_race_won_uid', 'miss_hearts_notified_admin', 'miss_hearts_notified_viewer', 'open_when_notified_ids', 'app_opens_notified_last_ms', 'timeline_notified_keys', 'chat_reaction_notified_keys']
     .forEach(function (k) { props().deleteProperty(k); });
   Logger.log('WEZTY dedupe state cleared.');
 }

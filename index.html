@@ -762,43 +762,6 @@ button:focus,button:active,a:focus,a:active,.nav-btn:focus,.nav-btn:active,#wezt
 #photosLightboxLike.liked{background:linear-gradient(135deg,#d88aa5,#c0698c);box-shadow:0 8px 22px rgba(192,105,140,.55)}
 #photosLightboxDelete{margin-top:10px;border:1px solid rgba(255,246,238,.4);border-radius:999px;padding:9px 20px;background:rgba(120,52,78,.75);color:#fff6ee;font:700 13.5px inherit;font-family:inherit;cursor:pointer}
 @media (prefers-reduced-motion:reduce){.photos-hero,.photos-hero img,.photos-card,.photos-heart,.photos-cursor{animation:none!important}}
-/* Streak + camera filters (2026-12-28): one shared streak page inside Photos. No cards. */
-.photos-tabs{display:flex;gap:8px;justify-content:center;margin:2px 0 10px}
-.photos-tab{border:1px solid rgba(224,164,88,.45);border-radius:999px;padding:8px 20px;background:transparent;color:var(--wezty-muted,#e3c8d4);font:800 14.5px inherit;font-family:inherit;cursor:pointer}
-.photos-tab.active{background:linear-gradient(135deg,#d88aa5,#c0698c);color:#fff6ee;border-color:transparent;box-shadow:0 8px 20px rgba(192,105,140,.4)}
-.streak-counter{text-align:center;margin:4px 0 2px}
-.streak-counter .flame{font-size:40px;line-height:1.2;display:block}
-.streak-counter .days{font-size:22px;font-weight:900;color:var(--wezty-text,#fff6ee)}
-.streak-today{text-align:center;font-size:13px;color:var(--wezty-muted,#e3c8d4);line-height:1.9;margin:2px 0 6px}
-.streak-feed{margin-top:6px}
-.streak-row{display:flex;align-items:center;gap:10px;padding:10px 2px;border-bottom:1px solid rgba(227,183,198,.18);text-align:right}
-.streak-row .ic{font-size:24px;flex:0 0 auto}
-.streak-row .tx{flex:1;min-width:0;font-size:13.5px;line-height:1.7;color:var(--wezty-text,#fff6ee)}
-.streak-row .tx small{display:block;color:var(--wezty-muted,#e3c8d4);font-size:12px}
-.streak-open{border:0;border-radius:999px;padding:9px 16px;background:linear-gradient(135deg,#e0a458,#c0698c);color:#fff6ee;font:800 13.5px inherit;font-family:inherit;cursor:pointer;flex:0 0 auto}
-.streak-open:disabled{opacity:.55}
-.streak-empty{text-align:center;padding:34px 18px;color:var(--wezty-muted,#e3c8d4);line-height:2}
-.streak-empty .big{font-size:42px;display:block}
-#streakViewer{display:none;position:fixed;inset:0;z-index:39500;background:rgba(22,11,18,.96);flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:calc(max(env(safe-area-inset-top),38px) + 8px) 14px 24px;box-sizing:border-box}
-#streakViewer img,#streakViewer video{max-width:94vw;max-height:68vh;border-radius:20px;box-shadow:0 24px 60px rgba(0,0,0,.55);background:#000;object-fit:contain}
-.streak-viewer-note{color:#f0d3df;font-size:13.5px;text-align:center;line-height:1.9}
-.streak-viewer-btns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
-.streak-save-btn{border:0;border-radius:999px;padding:12px 22px;background:linear-gradient(135deg,#d88aa5,#c0698c);color:#fff6ee;font:800 15px inherit;font-family:inherit;cursor:pointer}
-.streak-save-btn:disabled{opacity:.55}
-.streak-close-btn{border:1px solid rgba(255,246,238,.45);border-radius:999px;padding:12px 22px;background:transparent;color:#fff6ec;font:800 15px inherit;font-family:inherit;cursor:pointer}
-.cam-filters{display:flex;gap:10px;flex-wrap:nowrap;justify-content:flex-start;max-width:100%;overflow-x:auto;padding:6px 4px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
-.cam-filters::-webkit-scrollbar{display:none}
-.cam-filter{flex:0 0 auto;width:54px;height:54px;border-radius:50%;border:2px solid rgba(224,164,88,.5);background:rgba(42,20,15,.9);color:#fff6ec;font-size:23px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
-.cam-filter.active{border-color:#e0a458;background:linear-gradient(135deg,#d88aa5,#c0698c);box-shadow:0 0 0 3px rgba(224,164,88,.35),0 8px 20px rgba(192,105,140,.45);transform:scale(1.08)}
-#weztyCamFilterName{color:#fff6ec;font-weight:800;font-size:14px;text-align:center;min-height:22px}
-.cam-stage{position:relative;max-width:100%;line-height:0}
-.cam-stage video{display:block}
-#weztyCamLens{position:absolute;inset:0;border-radius:20px;pointer-events:none;overflow:hidden;line-height:1.4}
-#weztyCamLens .lens-tint,#weztyCamLens .lens-grain,#weztyCamLens .lens-vig{position:absolute;inset:0}
-#weztyCamLens .lens-grain{opacity:0;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E");mix-blend-mode:overlay}
-#weztyCamLens .lens-vig{background:radial-gradient(ellipse at center,transparent 55%,rgba(20,8,4,.55) 100%);opacity:0}
-#weztyCamLens .lens-text{position:absolute;top:7%;left:0;right:0;text-align:center;color:#fff;font-family:Arial,Helvetica,sans-serif;font-weight:500;font-size:clamp(18px,5.5vw,30px);letter-spacing:.5px;text-shadow:0 1px 8px rgba(0,0,0,.45)}
-#weztyCamLens .lens-heart{position:absolute;color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.4);font-size:26px}
 
 #weztyCamera{overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y}
 </style>
@@ -1077,20 +1040,14 @@ h3{font-size:16px!important;margin:2px 0 4px!important}
     <h2 class="photos-title">Photos 📸</h2>
     <p class="photos-subtitle">ذكرياتنا بالصور والفيديو — كل ذكرى هنا حكاية بينكم 💗</p>
    </div>
-   <div class="photos-tabs" role="tablist" aria-label="صورنا أو ستريك">
-    <button class="photos-tab active" id="photosTabBtn" type="button" role="tab" aria-selected="true">صورنا 💗</button>
-    <button class="photos-tab" id="streakTabBtn" type="button" role="tab" aria-selected="false">ستريك 🔥</button>
-   </div>
-   <div id="photosTabPanel">
    <div id="photosHero"></div>
    <button class="photos-add-btn" id="photosAddBtn" type="button">ضيفوا صورة أو فيديو 📸🎬💗</button>
+   <button class="photos-add-btn" id="photosCameraBtn" type="button">صوّروا دلوقتي بالكاميرا 📷</button>
    <div id="weztyCamera" style="display:none;position:fixed;inset:0;z-index:39005;background:#160b12;flex-direction:column;align-items:center;justify-content:flex-start;gap:12px;padding:calc(max(env(safe-area-inset-top),38px) + 8px) 18px calc(24px + env(safe-area-inset-bottom));box-sizing:border-box">
     <video id="weztyCameraVideo" autoplay playsinline muted style="max-width:100%;max-height:58vh;border-radius:20px;border:1px solid #e0a45888;background:#000"></video>
-    <img id="weztyCameraPreview" alt="معاينة الستريك 🔥" style="display:none;max-width:100%;max-height:58vh;border-radius:20px;border:1px solid #e0a45888;background:#000">
+    <img id="weztyCameraPreview" alt="معاينة الصورة 💗" style="display:none;max-width:100%;max-height:58vh;border-radius:20px;border:1px solid #e0a45888;background:#000">
     <video id="weztyCameraPreviewVideo" controls playsinline style="display:none;max-width:100%;max-height:58vh;border-radius:20px;border:1px solid #e0a45888;background:#000"></video>
-    <div id="weztyCameraStatus" style="color:#fff6ec;font-weight:800;font-size:14px;text-align:center">الكاميرا جاهزة — دي هتتبعت ستريك 🔥</div>
-    <div class="cam-filters" id="weztyCamFilters" aria-label="فلاتر الكاميرا"></div>
-    <div id="weztyCamFilterName" aria-live="polite"></div>
+    <div id="weztyCameraStatus" style="color:#fff6ec;font-weight:800;font-size:14px;text-align:center">الكاميرا جاهزة — صوّروا ذكرى حلوة 💗</div>
     <div id="weztyCameraActions" style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center">
      <button id="weztyCameraShot" type="button" style="border:0;border-radius:999px;padding:12px 22px;background:linear-gradient(135deg,#d88aa5,#c0698c);color:#fff;font-weight:800;font-family:inherit;cursor:pointer">📸 صوّر</button>
      <button id="weztyCameraRec" type="button" style="border:1px solid #e0a45888;border-radius:999px;padding:12px 22px;background:rgba(42,20,15,.95);color:#fff6ec;font-weight:800;font-family:inherit;cursor:pointer">🎬 سجّل فيديو</button>
@@ -1098,7 +1055,7 @@ h3{font-size:16px!important;margin:2px 0 4px!important}
      <button id="weztyCameraClose" type="button" style="border:1px solid #e0a45888;border-radius:999px;padding:12px 22px;background:transparent;color:#fff6ec;font-weight:800;font-family:inherit;cursor:pointer">إلغاء ✕</button>
     </div>
     <div id="weztyCameraReview" style="display:none;gap:10px;flex-wrap:wrap;justify-content:center">
-     <button id="weztyCameraSend" type="button" style="border:0;border-radius:999px;padding:12px 26px;background:linear-gradient(135deg,#e0a458,#c0698c);color:#fff;font-weight:800;font-family:inherit;cursor:pointer">ابعت الستريك 🔥</button>
+     <button id="weztyCameraSend" type="button" style="border:0;border-radius:999px;padding:12px 26px;background:linear-gradient(135deg,#e0a458,#c0698c);color:#fff;font-weight:800;font-family:inherit;cursor:pointer">ضيفها في صورنا 💗</button>
      <button id="weztyCameraRetake" type="button" style="border:1px solid #e0a45888;border-radius:999px;padding:12px 22px;background:rgba(42,20,15,.95);color:#fff6ec;font-weight:800;font-family:inherit;cursor:pointer">🔄 إعادة التصوير</button>
      <button id="weztyCameraCancel" type="button" style="border:1px solid #e0a45888;border-radius:999px;padding:12px 22px;background:transparent;color:#fff6ec;font-weight:800;font-family:inherit;cursor:pointer">إلغاء ✕</button>
     </div>
@@ -1106,24 +1063,7 @@ h3{font-size:16px!important;margin:2px 0 4px!important}
    <input id="photosFileInput" type="file" accept="image/*,video/*" multiple style="display:none">
    <p class="photos-status" id="photosStatus" role="status"></p>
    <div id="photosGrid" class="photos-grid"></div>
-   </div>
-   <div id="streakTabPanel" style="display:none">
-    <div class="streak-counter"><span class="flame">🔥</span><span class="days" id="streakDays">0 يوم ورا بعض</span></div>
-    <p class="streak-today" id="streakToday">جاري تحميل الستريك... 🔥</p>
-    <button class="photos-add-btn" id="streakCameraBtn" type="button">ابعتوا ستريك بالكاميرا 📷🔥</button>
-    <p class="photos-status" id="streakStatus" role="status"></p>
-    <div id="streakFeed" class="streak-feed"></div>
-   </div>
   </main></section>
-<div id="streakViewer" role="dialog" aria-label="ستريك">
- <img id="streakViewerImg" alt="ستريك 💗" style="display:none">
- <video id="streakViewerVideo" controls playsinline style="display:none"></video>
- <div class="streak-viewer-note" id="streakViewerNote"></div>
- <div class="streak-viewer-btns">
-  <button class="streak-save-btn" id="streakViewerSave" type="button">احفظها في صورنا 💗</button>
-  <button class="streak-close-btn" id="streakViewerClose" type="button">اقفل ✕</button>
- </div>
-</div>
 <div id="photosLightbox" role="dialog" aria-label="صورة مكبرة">
  <button id="photosLightboxClose" type="button" aria-label="اقفل الصورة">✕</button>
  <img id="photosLightboxImg" alt="صورة من ذكرياتكم 💗">
@@ -1831,112 +1771,9 @@ window.weztyNativeHandlers={
  const $id=id=>document.getElementById(id);
  /* ---------- 15 camera ---------- */
  let camStream=null,camFacing="environment",camRec=null,camChunks=[],camRecTimer=null;
- /* Snapchat-style lenses (2026-12-28, own implementation): live CSS preview, baked into the captured photo via
-    canvas ctx.filter, and into video via a filtered canvas captureStream
-    (falls back to the raw stream where captureStream is unavailable).
-    Camera lives only in the streak tab (2026-12-28); capture shows a
-    preview first with send / retake / cancel, nothing sends on capture. */
- const CAM_FILTERS=[
-  {id:"none",label:"من غير فلتر",icon:"🚫",css:"none"},
-  {id:"goldenHour",label:"Golden Hour",icon:"🌇",css:"sepia(.38) saturate(1.4) brightness(1.09) contrast(1.06) hue-rotate(-9deg)",tint:"radial-gradient(ellipse at 50% 18%,rgba(255,190,90,.55),rgba(255,120,40,.18) 55%,transparent 78%)",tintCanvas:["rgba(255,190,90,.42)","rgba(255,120,40,.14)","rgba(120,50,10,.10)"],vig:.45},
-  {id:"time",label:"Time",icon:"🕐",css:"brightness(1.04) saturate(1.06) contrast(1.02)",overlay:"time"},
-  {id:"drainhok",label:"Drainhok",icon:"🎞️",css:"saturate(.52) contrast(.9) brightness(1.07) sepia(.2)",tint:"linear-gradient(180deg,rgba(235,230,220,.20),rgba(210,200,190,.10))",tintCanvas:["rgba(235,230,220,.20)","rgba(215,205,195,.12)","rgba(200,190,180,.10)"],grain:.34,vig:.5},
-  {id:"brownie",label:"Brownie",icon:"🧸",css:"sepia(.52) saturate(1.12) brightness(1.03) contrast(.97) hue-rotate(-6deg)",tint:"radial-gradient(ellipse at center,rgba(190,120,70,.20),rgba(90,50,25,.22) 90%)",tintCanvas:["rgba(190,120,70,.18)","rgba(140,85,45,.14)","rgba(90,50,25,.20)"],vig:.4},
-  {id:"hearttt",label:"Hearttt <3",icon:"🤍",css:"sepia(.16) saturate(1.18) brightness(1.08) contrast(.97) hue-rotate(-8deg)",tint:"radial-gradient(ellipse at center,rgba(255,190,205,.16),transparent 75%)",tintCanvas:["rgba(255,190,205,.16)","rgba(255,170,195,.08)","rgba(255,160,190,.05)"],overlay:"hearttt"},
-  {id:"heart",label:"Heart",icon:"♡",css:"brightness(1.06) saturate(1.03) contrast(1.0)",overlay:"heart"},
-  {id:"times",label:"Times",icon:"❤️",css:"brightness(.99) contrast(1.06) saturate(1.08) sepia(.1)",overlay:"times",vig:.25},
-  {id:"mood",label:"Mood",icon:"🌙",css:"brightness(.8) contrast(1.14) saturate(.72) sepia(.16)",tint:"linear-gradient(180deg,rgba(25,18,30,.22),rgba(10,6,14,.30))",tintCanvas:["rgba(25,18,30,.20)","rgba(18,12,24,.24)","rgba(10,6,14,.30)"],grain:.14,vig:.85}
- ];
- let camFilter=CAM_FILTERS[0],camDrawRaf=null,camPending=null,camPreviewUrl=null,camLensTimer=null;
- /* Lens overlay (Snapchat-style, own implementation): tint + grain +
-    vignette + time/heart text, previewed live over the video and baked
-    into photo/video on canvas at capture. */
- const _vid=$id("weztyCameraVideo");
- if(_vid&&!_vid.parentElement.classList.contains("cam-stage")){
-  const stage=document.createElement("div");stage.className="cam-stage";
-  _vid.parentElement.insertBefore(stage,_vid);stage.appendChild(_vid);
-  const lens=document.createElement("div");lens.id="weztyCamLens";
-  lens.innerHTML='<div class="lens-tint"></div><div class="lens-grain"></div><div class="lens-vig"></div><div class="lens-text"></div><div class="lens-heart"></div>';
-  stage.appendChild(lens);
- }
- function camTimeText(){const d=new Date();let h=d.getHours();const ap=h>=12?"pm":"am";h=h%12||12;return h+":"+String(d.getMinutes()).padStart(2,"0")+" "+ap;}
- function camLensText(){
-  const lens=$id("weztyCamLens");if(!lens)return;
-  const tx=lens.querySelector(".lens-text"),ht=lens.querySelector(".lens-heart");
-  tx.textContent="";ht.textContent="";ht.removeAttribute("style");
-  if(camFilter.overlay==="time")tx.textContent=camTimeText();
-  else if(camFilter.overlay==="times"){tx.innerHTML=camTimeText()+' <span style="color:#ff3b30">\u2764</span>';}
-  else if(camFilter.overlay==="hearttt"){ht.textContent="\u2661";ht.style.cssText="bottom:6%;right:7%;font-size:30px";}
-  else if(camFilter.overlay==="heart"){ht.textContent="\u2661";ht.style.cssText="top:6%;left:0;right:0;text-align:center;font-size:24px";}
- }
- function camApplyFilter(){
-  const v=$id("weztyCameraVideo");if(v)v.style.filter=camFilter.css==="none"?"":camFilter.css;
-  const lens=$id("weztyCamLens");
-  if(lens){
-   lens.querySelector(".lens-tint").style.background=camFilter.tint||"transparent";
-   lens.querySelector(".lens-grain").style.opacity=camFilter.grain||0;
-   lens.querySelector(".lens-vig").style.opacity=camFilter.vig||0;
-   camLensText();
-  }
-  clearInterval(camLensTimer);
-  if(camFilter.overlay==="time"||camFilter.overlay==="times")camLensTimer=setInterval(camLensText,10000);
- }
- let _grainTile=null;
- function camGrainTile(){
-  if(_grainTile)return _grainTile;
-  const c=document.createElement("canvas");c.width=c.height=140;
-  const x=c.getContext("2d"),img=x.createImageData(140,140);
-  for(let i=0;i<img.data.length;i+=4){const v=Math.random()*255|0;img.data[i]=img.data[i+1]=img.data[i+2]=v;img.data[i+3]=255;}
-  x.putImageData(img,0,0);_grainTile=c;return c;
- }
- function camBakeLens(ctx,w,h){
-  const f=camFilter;ctx.save();try{ctx.filter="none";}catch(e){}
-  if(f.tintCanvas){
-   const g=ctx.createRadialGradient(w/2,h*.3,Math.min(w,h)*.1,w/2,h/2,Math.max(w,h)*.75);
-   g.addColorStop(0,f.tintCanvas[0]);g.addColorStop(.6,f.tintCanvas[1]);g.addColorStop(1,f.tintCanvas[2]);
-   ctx.globalCompositeOperation="soft-light";ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
-   ctx.globalCompositeOperation="source-over";ctx.globalAlpha=.5;ctx.fillStyle=g;ctx.fillRect(0,0,w,h);ctx.globalAlpha=1;
-  }
-  if(f.vig){
-   const g=ctx.createRadialGradient(w/2,h/2,Math.min(w,h)*.35,w/2,h/2,Math.max(w,h)*.72);
-   g.addColorStop(0,"rgba(15,6,3,0)");g.addColorStop(1,"rgba(15,6,3,"+(.62*f.vig)+")");
-   ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
-  }
-  if(f.grain){
-   ctx.globalAlpha=f.grain;ctx.globalCompositeOperation="overlay";
-   const pat=ctx.createPattern(camGrainTile(),"repeat");ctx.fillStyle=pat;ctx.fillRect(0,0,w,h);
-   ctx.globalCompositeOperation="source-over";ctx.globalAlpha=1;
-  }
-  const fs=Math.round(Math.min(w,h)*.075);
-  ctx.textAlign="center";ctx.textBaseline="middle";
-  ctx.shadowColor="rgba(0,0,0,.45)";ctx.shadowBlur=fs*.3;
-  if(f.overlay==="time"||f.overlay==="times"){
-   ctx.font="500 "+fs+"px Arial,Helvetica,sans-serif";ctx.fillStyle="#fff";
-   const label=camTimeText();
-   if(f.overlay==="times"){
-    const tw=ctx.measureText(label).width;
-    ctx.fillText(label,w/2-fs*.42,h*.1);
-    ctx.fillStyle="#ff3b30";ctx.fillText("\u2764",w/2+tw/2+fs*.18,h*.1);
-   }else ctx.fillText(label,w/2,h*.1);
-  }else if(f.overlay==="hearttt"){
-   ctx.font=fs*1.15+"px Arial";ctx.fillStyle="#fff";ctx.fillText("\u2661",w*.9,h*.92);
-  }else if(f.overlay==="heart"){
-   ctx.font=fs*.95+"px Arial";ctx.fillStyle="#fff";ctx.fillText("\u2661",w/2,h*.09);
-  }
-  ctx.restore();
- }
- function camRenderFilters(){
-  const row=$id("weztyCamFilters");if(!row)return;
-  row.innerHTML=CAM_FILTERS.map(f=>'<button type="button" class="cam-filter'+(f.id===camFilter.id?" active":"")+'" data-cam-filter="'+f.id+'" aria-label="'+f.label+'" title="'+f.label+'">'+f.icon+'</button>').join("");
-  const nm=$id("weztyCamFilterName");if(nm)nm.textContent=camFilter.icon+" "+camFilter.label;
-  row.querySelectorAll("[data-cam-filter]").forEach(b=>b.addEventListener("click",()=>{
-   camFilter=CAM_FILTERS.find(f=>f.id===b.dataset.camFilter)||CAM_FILTERS[0];
-   camRenderFilters();camApplyFilter();
-  }));
- }
- camRenderFilters();
+ let camPending=null,camPreviewUrl=null;
  /* The overlay must live on <body>: inside the صورنا tab panel it stayed
-    hidden (display:none parent) when opened from the streak tab. */
+    hidden (display:none parent) inside the Photos section. */
  const _camOv=$id("weztyCamera");if(_camOv&&_camOv.parentElement!==document.body)document.body.appendChild(_camOv);
  function camShowReview(kind,url){
   $id("weztyCameraVideo").style.display="none";
@@ -1944,11 +1781,8 @@ window.weztyNativeHandlers={
   img.style.display=kind==="photo"?"":"none";if(kind==="photo")img.src=url;
   vid.style.display=kind==="video"?"":"none";if(kind==="video"){vid.src=url;}
   $id("weztyCameraActions").style.display="none";
-  const _lens=$id("weztyCamLens");if(_lens)_lens.style.display="none";
-  $id("weztyCamFilters").style.display="none";
-  $id("weztyCamFilterName").style.display="none";
   $id("weztyCameraReview").style.display="flex";
-  camStatus("عاجباك؟ ابعتها ستريك 🔥 أو عيد التصوير أو إلغاء");
+  camStatus("عاجباك؟ ضيفها في صورنا 💗 أو عيد التصوير أو إلغاء");
  }
  function camClearPending(){
   camPending=null;
@@ -1960,12 +1794,9 @@ window.weztyNativeHandlers={
  function camBackToLive(){
   camClearPending();
   $id("weztyCameraVideo").style.display="";
-  const _lens=$id("weztyCamLens");if(_lens)_lens.style.display="";
   $id("weztyCameraActions").style.display="flex";
-  $id("weztyCamFilters").style.display="flex";
-  $id("weztyCamFilterName").style.display="";
   $id("weztyCameraReview").style.display="none";
-  camStatus("الكاميرا جاهزة — دي هتتبعت ستريك 🔥");
+  camStatus("الكاميرا جاهزة — صوّروا ذكرى حلوة 💗");
  }
  function camStatus(t){const el=$id("weztyCameraStatus");if(el)el.textContent=t;}
  async function camOpen(){
@@ -1975,39 +1806,37 @@ window.weztyNativeHandlers={
    camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:camFacing},audio:true});
    const v=$id("weztyCameraVideo");v.srcObject=camStream;
    camBackToLive();
-   $id("weztyCamera").style.display="flex";$id("weztyCamera").scrollTop=0;camApplyFilter();
+   $id("weztyCamera").style.display="flex";$id("weztyCamera").scrollTop=0;
   }catch(e){photosSetStatus("الكاميرا ما فتحتش — اسمح بإذن الكاميرا والمايك من إعدادات التطبيق 📷");}
  }
  function camClose(){
-  clearInterval(camLensTimer);
-  if(camDrawRaf)cancelAnimationFrame(camDrawRaf);camDrawRaf=null;
   if(camRec&&camRec.state!=="inactive")try{camRec.stop()}catch(e){}
   if(camStream)camStream.getTracks().forEach(t=>t.stop());
   camStream=null;camClearPending();$id("weztyCamera").style.display="none";
  }
  window.weztyOpenCamera=camOpen;
+ $id("photosCameraBtn")?.addEventListener("click",camOpen);
  $id("weztyCameraClose")?.addEventListener("click",camClose);
  $id("weztyCameraCancel")?.addEventListener("click",camClose);
  $id("weztyCameraRetake")?.addEventListener("click",camBackToLive);
  $id("weztyCameraSend")?.addEventListener("click",async()=>{
   if(!camPending)return;
   const pending=camPending,sendBtn=$id("weztyCameraSend");
-  sendBtn.disabled=true;camStatus("جاري إرسال الستريك... 🔥");
+  sendBtn.disabled=true;camStatus("جاري الإضافة في صورنا... 💗");
   try{
-   if(pending.kind==="photo")await window.weztySendStreakPhoto(pending.dataUrl,camFilter.id);
-   else await window.weztySendStreakVideo(pending.file,camFilter.id);
-   camStatus("اتبعت الستريك 🔥 هيتشاف مرة وإعادة مرة واحدة بس");
+   if(pending.kind==="photo")await addDoc(collection(db,"wezty_photos"),{dataUrl:pending.dataUrl,addedBy:auth.currentUser.uid,role:currentWeztyRole,createdAtMs:Date.now(),createdAt:serverTimestamp()});
+   else await photosAddVideo(pending.file,auth.currentUser);
+   camStatus("اتضافت في صورنا وبقت ذكرى دايمة 💗");
    photosHeartsBurst();camClearPending();
    setTimeout(camClose,900);
-  }catch(e){camStatus("الستريك ما اتبعتش، راجع النت وحاول تاني 🔥");}
+  }catch(e){camStatus("ما اتضافتش، راجع النت وحاول تاني 💗");}
   sendBtn.disabled=false;
  });
  $id("weztyCameraFlip")?.addEventListener("click",async()=>{camFacing=camFacing==="environment"?"user":"environment";camClose();await camOpen();});
  $id("weztyCameraShot")?.addEventListener("click",async()=>{
   const v=$id("weztyCameraVideo");if(!v||!v.videoWidth)return;
   const c=document.createElement("canvas");c.width=v.videoWidth;c.height=v.videoHeight;
-  const ctx=c.getContext("2d");try{ctx.filter=camFilter.css;}catch(e){}
-  ctx.drawImage(v,0,0);camBakeLens(ctx,c.width,c.height);
+  const ctx=c.getContext("2d");ctx.drawImage(v,0,0);
   camStatus("جاري تجهيز الصورة... 📸");
   try{
    const blob=await new Promise(r=>c.toBlob(r,"image/jpeg",0.92));
@@ -2024,29 +1853,11 @@ window.weztyNativeHandlers={
   if(!camStream||typeof MediaRecorder==="undefined"){camStatus("تسجيل الفيديو مش متاح على الجهاز ده 🎬");return;}
   camChunks=[];
   const mime=["video/webm;codecs=vp8,opus","video/webm","video/mp4"].find(m=>{try{return MediaRecorder.isTypeSupported(m)}catch(e){return false}});
-  /* Bake the filter into video: draw the preview to a canvas with ctx.filter
-     and record canvas.captureStream + the mic track. Any failure falls back
-     to recording the raw camera stream (unfiltered) rather than failing. */
-  let recStream=camStream;
-  try{
-   const v=$id("weztyCameraVideo");
-   if(camFilter.id!=="none"&&v&&v.videoWidth&&document.createElement("canvas").captureStream){
-    const scale=Math.min(1,720/Math.max(v.videoWidth,v.videoHeight));
-    const c=document.createElement("canvas");
-    c.width=Math.max(2,Math.round(v.videoWidth*scale/2)*2);c.height=Math.max(2,Math.round(v.videoHeight*scale/2)*2);
-    const ctx=c.getContext("2d");
-    const draw=()=>{try{ctx.filter=camFilter.css;}catch(e){}ctx.drawImage(v,0,0,c.width,c.height);camBakeLens(ctx,c.width,c.height);camDrawRaf=requestAnimationFrame(draw);};
-    draw();
-    recStream=c.captureStream(24);
-    camStream.getAudioTracks().forEach(t=>recStream.addTrack(t));
-   }
-  }catch(e){recStream=camStream;}
   try{camRec=new MediaRecorder(recStream,mime?{mimeType:mime,videoBitsPerSecond:1400000,audioBitsPerSecond:96000}:{videoBitsPerSecond:1400000});}
   catch(e){camStatus("تسجيل الفيديو ما بدأش 🎬");return;}
   camRec.ondataavailable=e=>{if(e.data&&e.data.size)camChunks.push(e.data);};
   camRec.onstop=async()=>{
    clearTimeout(camRecTimer);btn.textContent="🎬 سجّل فيديو";
-   if(camDrawRaf)cancelAnimationFrame(camDrawRaf);camDrawRaf=null;
    const type=(camRec.mimeType||"video/webm").split(";")[0];
    const blob=new Blob(camChunks,{type:type});
    if(!blob.size){camStatus("الفيديو طلع فاضي، حاول تاني 🎬");return;}
@@ -3351,344 +3162,6 @@ document.getElementById("photosFileInput").addEventListener("change",async funct
  else photosSetStatus("ما اتضافش، اتأكد إنها صورة أو فيديو قصير (أقل من ٩ ميجا بعد الضغط) وراجع الاتصال وحاول تاني 💗");
 });
 
-/* ===== Streak 🔥 (2026-12-28, design #2 + shared-page correction) =====
-   ONE shared page inside Photos where BOTH send. Receiver views once, then
-   one replay, then it disappears unless saved into «صورنا».
-   Data model (quota-conscious):
-   - wezty_streaks/{id}: metadata only (sender/receiver role+uid, mediaType,
-     chunkCount, filter, Cairo dateKey, state sent|seen|replayed|saved|expired,
-     seen/replayed/saved/expired timestamps, savedPhotoId, mediaGone).
-     The feed listener reads only these light docs (newest 30).
-   - wezty_streak_chunks/{streakId}_{i}: media base64 (photo = its dataUrl in
-     one chunk; video = 700k-char slices like Photos). Fetched only when the
-     receiver actually opens the streak, deleted on save/expire so expired
-     media does not sit in Firestore; metadata stays for status/counter.
-   - wezty_streak_days/{cairoDateKey}: {adminSent, viewerSent, ...} one light
-     doc per day for the counter (newest 90). Counter = consecutive Cairo
-     days where BOTH sent at least one streak; today not-yet-complete does
-     not break it (counts through yesterday until the day ends).
-   View/replay/save claims run in transactions so a double-tap or a second
-   device cannot consume the same view twice. Guest preview (view-as-her)
-   never consumes: handlers refuse, buttons are hidden, and Firestore rules
-   require the receiver's real uid for every transition. Screenshot
-   prevention is impossible on the web and is accepted. */
-let streakState=[],streakDaysState={},streakUnsub=null,streakDaysUnsub=null;
-let streakListening=false,streakBusy=false,streakViewing=null;
-const streakCleanedIds=new Set();
-function streakSetStatus(t){const el=document.getElementById("streakStatus");if(el)el.textContent=t||"";}
-function streakIsGuest(){return !!window.weztyViewAsHer;}
-function streakOtherRole(role){return role==="admin"?"viewer":"admin";}
-function streakName(role){return role==="admin"?"عبدالرحمن 💙":"وزه 💗";}
-function streakShiftKey(key,days){
- const p=String(key).split("-").map(Number);
- const d=new Date(Date.UTC(p[0],p[1]-1,p[2]+days));
- return d.getUTCFullYear()+"-"+String(d.getUTCMonth()+1).padStart(2,"0")+"-"+String(d.getUTCDate()).padStart(2,"0");
-}
-function streakCounter(){
- const today=cairoDateKey();
- const both=function(k){const d=streakDaysState[k];return !!(d&&d.adminSent&&d.viewerSent);};
- let cursor=both(today)?today:streakShiftKey(today,-1),count=0;
- while(both(cursor)){count++;cursor=streakShiftKey(cursor,-1);}
- return count;
-}
-function streakRenderCounter(){
- const daysEl=document.getElementById("streakDays"),todayEl=document.getElementById("streakToday");
- if(!daysEl||!todayEl)return;
- const n=streakCounter();
- daysEl.textContent=n+(n===1?" يوم ورا بعض 🔥":" أيام ورا بعض 🔥");
- const today=streakDaysState[cairoDateKey()]||{};
- const mark=function(sent){return sent?"بعت ✅":"لسه ما بعتش ⏳";};
- todayEl.innerHTML="النهارده: عبدالرحمن "+mark(today.adminSent)+" • وزه "+mark(today.viewerSent)
-  +"<br><small>العداد بيزيد لما انتوا الاتنين تبعتوا ستريك في نفس اليوم (بتوقيت القاهرة)، ولو النهارده لسه ما كملش العداد ما بيقعش غير لما اليوم يخلص.</small>";
-}
-function streakStateLabel(st,mine){
- if(st.state==="saved")return "اتحفظت في صورنا 💗";
- if(st.state==="expired")return "اختفت 🌫️";
- if(st.state==="replayed")return mine?"اتشافت واتعادت 🔁":"شفتها وعيدتها 🔁";
- if(st.state==="seen")return mine?"اتشافت 👀 فاضل إعادة واحدة":"شفتها 👀 فاضلك إعادة واحدة";
- return mine?"اتبعتت ✓ لسه ما اتشافتش":"ستريك جديد 🔥";
-}
-function streakWhen(ms){
- if(!ms)return "";
- try{return new Date(ms).toLocaleString("ar-EG",{day:"numeric",month:"long",hour:"numeric",minute:"2-digit"});}catch(e){return "";}
-}
-function renderStreakFeed(){
- const feed=document.getElementById("streakFeed");if(!feed)return;
- streakRenderCounter();
- if(!streakState.length){
-  feed.innerHTML='<div class="streak-empty"><span class="big">🔥</span>لسه ما فيش ستريكس...<br>ابعتوا أول ستريك بالكاميرا وخلوا العداد يولع 🔥💗</div>';
-  return;
- }
- feed.innerHTML=streakState.map(function(st){
-  const mine=st.senderRole===currentWeztyRole&&!streakIsGuest();
-  const canOpen=!streakIsGuest()&&st.receiverRole===currentWeztyRole&&(st.state==="sent"||st.state==="seen");
-  const icon=st.mediaType==="video"?"🎬":"📸";
-  const who=mine?"انت بعت":streakName(st.senderRole)+" بعتت";
-  const btn=canOpen?'<button type="button" class="streak-open" data-streak-open="'+owEscape(st.id)+'">'+(st.state==="sent"?"شوفه 🔥":"إعادة 🔁")+"</button>":"";
-  return '<div class="streak-row"><span class="ic">'+icon+'</span><span class="tx">'
-   +who+" • "+streakStateLabel(st,mine)
-   +"<small>"+streakWhen(st.createdAtMs)+(streakIsGuest()?" • وضع الضيف للفرجة بس 👀":"")+"</small></span>"+btn+"</div>";
- }).join("");
- feed.querySelectorAll("[data-streak-open]").forEach(function(b){
-  b.addEventListener("click",function(){streakOpen(b.dataset.streakOpen);});
- });
-}
-async function streakDeleteChunks(st){
- const count=Math.max(0,Number(st.chunkCount||0));
- for(let i=0;i<count;i++){
-  try{await deleteDoc(doc(db,"wezty_streak_chunks",st.id+"_"+i));}catch(e){}
- }
-}
-async function streakCleanupMedia(st){
- if(!st||st.mediaGone||streakCleanedIds.has(st.id))return;
- if(streakViewing&&streakViewing.id===st.id&&st.state!=="saved"&&st.state!=="expired")return;
- streakCleanedIds.add(st.id);
- await streakDeleteChunks(st);
- try{await updateDoc(doc(db,"wezty_streaks",st.id),{mediaGone:true});}catch(e){}
-}
-function streakAutoCleanup(){
- if(streakIsGuest()||!currentWeztyRole)return;
- streakState.forEach(function(st){
-  if(st.receiverRole!==currentWeztyRole||st.mediaGone)return;
-  if(st.state==="saved"||st.state==="expired")streakCleanupMedia(st);
-  /* A replay claimed but never closed (app killed mid-replay) expires on a
-     later visit, but not while it could still be playing on another device. */
-  else if(st.state==="replayed"&&Date.now()-Number(st.replayedAtMs||0)>10*60*1000){
-   runTransaction(db,async function(tx){
-    const snap=await tx.get(doc(db,"wezty_streaks",st.id));
-    if(snap.exists()&&snap.data().state==="replayed")tx.update(doc(db,"wezty_streaks",st.id),{state:"expired",expiredAtMs:Date.now()});
-   }).then(function(){streakCleanupMedia(st);}).catch(function(){});
-  }
- });
-}
-function listenToStreaks(){
- if(streakListening||!auth.currentUser)return;
- streakListening=true;
- try{
-  streakUnsub=onSnapshot(query(collection(db,"wezty_streaks"),orderBy("createdAtMs","desc"),limit(30)),function(snap){
-   streakState=snap.docs.map(function(d){return Object.assign({id:d.id},d.data());});
-   renderStreakFeed();streakAutoCleanup();
-  },function(error){console.warn("WEZTY streak listener:",error);streakSetStatus("تعذر تحميل الستريك دلوقتي، راجع الاتصال 🔥");});
-  streakDaysUnsub=onSnapshot(query(collection(db,"wezty_streak_days"),orderBy("dateKey","desc"),limit(90)),function(snap){
-   streakDaysState={};
-   snap.docs.forEach(function(d){streakDaysState[d.id]=d.data();});
-   streakRenderCounter();
-  },function(error){console.warn("WEZTY streak days listener:",error);});
- }catch(error){console.warn("WEZTY streak setup:",error);}
-}
-async function streakMarkDay(){
- const key=cairoDateKey(),now=Date.now();
- const upd={dateKey:key,updatedAtMs:now};
- upd[currentWeztyRole+"Sent"]=true;upd[currentWeztyRole+"AtMs"]=now;
- await setDoc(doc(db,"wezty_streak_days",key),upd,{merge:true});
-}
-async function streakCreateMeta(ref,fields){
- await setDoc(ref,Object.assign({
-  senderUid:auth.currentUser.uid,senderRole:currentWeztyRole,
-  receiverRole:streakOtherRole(currentWeztyRole),
-  dateKey:cairoDateKey(),state:"sent",mediaGone:false,
-  createdAtMs:Date.now(),createdAt:serverTimestamp()
- },fields));
- await streakMarkDay();
- try{weztyInstantPing();}catch(e){}
-}
-function streakGuardSend(){
- if(streakIsGuest())throw new Error("GUEST");
- if(!auth.currentUser||!currentWeztyRole)throw new Error("NOT_LOGGED_IN");
-}
-async function weztySendStreakPhoto(dataUrl,filterId){
- streakGuardSend();
- if(!PHOTOS_DATAURL_RE.test(dataUrl)||dataUrl.length>400000)throw new Error("BAD_PHOTO");
- const ref=doc(collection(db,"wezty_streaks"));
- await setDoc(doc(db,"wezty_streak_chunks",ref.id+"_0"),{
-  streakId:ref.id,index:0,data:dataUrl,addedBy:auth.currentUser.uid,createdAtMs:Date.now()
- });
- await streakCreateMeta(ref,{mediaType:"photo",chunkCount:1,filter:String(filterId||"none").slice(0,32)});
- listenToStreaks();
-}
-async function weztySendStreakVideo(file,filterId){
- streakGuardSend();
- let work=file;
- if(work.size>PHOTOS_VIDEO_MAX_BYTES)work=await photosTranscodeVideo(work);
- const meta=await photosVideoMeta(work);
- const buf=new Uint8Array(await work.arrayBuffer());
- let bin="";const STEP=32768;
- for(let i=0;i<buf.length;i+=STEP)bin+=String.fromCharCode.apply(null,buf.subarray(i,i+STEP));
- const b64=btoa(bin);
- const ref=doc(collection(db,"wezty_streaks"));
- const count=Math.ceil(b64.length/PHOTOS_CHUNK_CHARS);
- if(count>20)throw new Error("VIDEO_TOO_BIG");
- for(let i=0;i<count;i++){
-  await setDoc(doc(db,"wezty_streak_chunks",ref.id+"_"+i),{
-   streakId:ref.id,index:i,data:b64.slice(i*PHOTOS_CHUNK_CHARS,(i+1)*PHOTOS_CHUNK_CHARS),
-   addedBy:auth.currentUser.uid,createdAtMs:Date.now()
-  });
- }
- await streakCreateMeta(ref,{
-  mediaType:"video",chunkCount:count,filter:String(filterId||"none").slice(0,32),
-  videoMime:work.type||"video/mp4",videoSize:work.size,videoDuration:Math.round(meta.duration||0)
- });
- listenToStreaks();
-}
-window.weztySendStreakPhoto=weztySendStreakPhoto;
-window.weztySendStreakVideo=weztySendStreakVideo;
-async function streakFetchMedia(st){
- const snap=await getDocs(query(collection(db,"wezty_streak_chunks"),where("streakId","==",st.id)));
- const byIndex={};
- snap.docs.forEach(function(d){const x=d.data();const i=Number(x.index);if(Number.isInteger(i)&&typeof x.data==="string")byIndex[i]=x.data;});
- const count=Number(st.chunkCount||0),parts=[];
- for(let i=0;i<count;i++){if(typeof byIndex[i]!=="string")throw new Error("STREAK_CHUNKS_MISSING");parts.push(byIndex[i]);}
- if(!count)throw new Error("STREAK_CHUNKS_MISSING");
- if(st.mediaType!=="video"){
-  if(!PHOTOS_DATAURL_RE.test(parts[0]))throw new Error("STREAK_BAD_PHOTO");
-  return {kind:"photo",dataUrl:parts[0],parts:parts};
- }
- const blobs=parts.map(function(b64){
-  const bin=atob(b64);const bytes=new Uint8Array(bin.length);
-  for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
-  return bytes;
- });
- const mime=photosVideoMime(st);
- const blob=new Blob(blobs,{type:mime});
- return {kind:"video",blob:blob,url:URL.createObjectURL(blob),mime:mime,parts:parts};
-}
-/* Claim one transition in a transaction: only the receiver, only from the
-   expected state. This is what makes view-once/replay-once race-safe. */
-async function streakClaim(id,fromStates,upd){
- let claimed=null;
- await runTransaction(db,async function(tx){
-  const ref=doc(db,"wezty_streaks",id);
-  const snap=await tx.get(ref);
-  if(!snap.exists())throw new Error("STREAK_GONE");
-  const data=snap.data();
-  if(data.receiverRole!==currentWeztyRole)throw new Error("NOT_RECEIVER");
-  if(fromStates.indexOf(data.state)===-1)throw new Error("ALREADY_"+data.state);
-  tx.update(ref,upd);
-  claimed=Object.assign({id:id},data,upd);
- });
- return claimed;
-}
-async function streakOpen(id){
- if(streakBusy||streakViewing)return;
- if(streakIsGuest()){streakSetStatus("وضع الضيف للفرجة بس 👀 الستريك ما اتفتحش وما اتحسبش");return;}
- const st=streakState.find(function(x){return x.id===id;});
- if(!st||st.receiverRole!==currentWeztyRole||(st.state!=="sent"&&st.state!=="seen"))return;
- streakBusy=true;streakSetStatus("جاري فتح الستريك... 🔥");
- try{
-  /* Fetch media BEFORE claiming, so a network failure never burns the view. */
-  const media=await streakFetchMedia(st);
-  const isReplay=st.state==="seen";
-  const claimed=await streakClaim(id,[st.state],isReplay
-   ?{state:"replayed",replayedAtMs:Date.now()}
-   :{state:"seen",seenAtMs:Date.now()});
-  streakViewing={id:id,st:claimed,media:media,mode:isReplay?"replay":"view",saved:false};
-  const img=document.getElementById("streakViewerImg"),vid=document.getElementById("streakViewerVideo");
-  if(media.kind==="video"){
-   img.style.display="none";vid.style.display="block";vid.src=media.url;
-   const pr=vid.play();if(pr&&pr.catch)pr.catch(function(){});
-  }else{
-   vid.pause();vid.removeAttribute("src");vid.style.display="none";
-   img.style.display="block";img.src=media.dataUrl;
-  }
-  document.getElementById("streakViewerNote").textContent=isReplay
-   ?"دي الإعادة الأخيرة 🔁 بعد ما تقفل هتختفي، إلا لو حفظتها في صورنا 💗"
-   :"دي المشاهدة الأولى 👀 بعد ما تقفل فاضلك إعادة واحدة بس، أو احفظها في صورنا 💗";
-  const saveBtn=document.getElementById("streakViewerSave");
-  saveBtn.disabled=false;saveBtn.textContent="احفظها في صورنا 💗";saveBtn.style.display="";
-  document.getElementById("streakViewer").style.display="flex";
-  streakSetStatus("");
- }catch(e){
-  console.warn("WEZTY streak open:",e);
-  streakSetStatus(String(e&&e.message||"").indexOf("ALREADY_")===0
-   ?"الستريك ده اتفتح خلاص من جهاز تاني 👀"
-   :"الستريك ما اتفتحش، راجع الاتصال وحاول تاني 🔥 (المشاهدة ما اتحسبتش)");
- }finally{streakBusy=false;}
-}
-async function streakSaveCurrent(){
- if(!streakViewing||streakViewing.saved||streakBusy)return;
- if(streakIsGuest())return;
- const viewing=streakViewing,st=viewing.st,media=viewing.media;
- const prevState=st.state;
- streakBusy=true;
- const saveBtn=document.getElementById("streakViewerSave");
- saveBtn.disabled=true;saveBtn.textContent="جاري الحفظ في صورنا... 💗";
- try{
-  const photoRef=doc(collection(db,"wezty_photos"));
-  /* Claim first (race-safe against double-save), then write the photo under
-     the claimed id; if the write fails, revert the claim so nothing is lost. */
-  await streakClaim(st.id,[prevState],{state:"saved",savedAtMs:Date.now(),savedPhotoId:photoRef.id});
-  try{
-   if(media.kind==="video"){
-    const file=new File([media.blob],"wezty-streak-"+Date.now()+(media.mime.includes("mp4")?".mp4":".webm"),{type:media.mime});
-    const meta=await photosVideoMeta(file);
-    if(!PHOTOS_DATAURL_RE.test(meta.poster)||meta.poster.length>400000)throw new Error("POSTER_FAILED");
-    for(let i=0;i<media.parts.length;i++){
-     await setDoc(doc(db,"wezty_photo_chunks",photoRef.id+"_"+i),{
-      photoId:photoRef.id,index:i,data:media.parts[i],
-      addedBy:auth.currentUser.uid,createdAtMs:Date.now()
-     });
-    }
-    await setDoc(photoRef,{
-     dataUrl:meta.poster,mediaType:"video",videoMime:media.mime,
-     videoSize:media.blob.size,videoDuration:Number(st.videoDuration||0),chunkCount:media.parts.length,
-     addedBy:auth.currentUser.uid,role:currentWeztyRole,createdAtMs:Date.now(),createdAt:serverTimestamp()
-    });
-   }else{
-    await setDoc(photoRef,{
-     dataUrl:media.dataUrl,addedBy:auth.currentUser.uid,role:currentWeztyRole,
-     createdAtMs:Date.now(),createdAt:serverTimestamp()
-    });
-   }
-  }catch(writeErr){
-   try{await streakClaim(st.id,["saved"],{state:prevState});}catch(e){}
-   throw writeErr;
-  }
-  viewing.saved=true;viewing.st=Object.assign({},st,{state:"saved",savedPhotoId:photoRef.id});
-  saveBtn.textContent="اتحفظت في صورنا 💗";
-  document.getElementById("streakViewerNote").textContent="اتحفظت في صورنا وبقت ذكرى دايمة 💗";
-  streakCleanupMedia(viewing.st);
-  photosHeartsBurst(saveBtn);
- }catch(e){
-  console.warn("WEZTY streak save:",e);
-  saveBtn.disabled=false;saveBtn.textContent="احفظها في صورنا 💗";
-  document.getElementById("streakViewerNote").textContent="الحفظ ما تمش، راجع الاتصال وحاول تاني 💗";
- }finally{streakBusy=false;}
-}
-async function streakCloseViewer(){
- const viewing=streakViewing;
- document.getElementById("streakViewer").style.display="none";
- const vid=document.getElementById("streakViewerVideo");
- if(vid){vid.pause();vid.removeAttribute("src");}
- const img=document.getElementById("streakViewerImg");
- if(img)img.removeAttribute("src");
- streakViewing=null;
- if(!viewing)return;
- if(viewing.media&&viewing.media.url)URL.revokeObjectURL(viewing.media.url);
- if(viewing.mode==="replay"&&!viewing.saved){
-  try{
-   const expired=await streakClaim(viewing.id,["replayed"],{state:"expired",expiredAtMs:Date.now()});
-   streakCleanupMedia(expired);
-  }catch(e){console.warn("WEZTY streak expire:",e);}
- }
-}
-document.getElementById("streakViewerSave")?.addEventListener("click",streakSaveCurrent);
-document.getElementById("streakViewerClose")?.addEventListener("click",streakCloseViewer);
-function streakShowTab(which){
- const isStreak=which==="streak";
- document.getElementById("photosTabPanel").style.display=isStreak?"none":"";
- document.getElementById("streakTabPanel").style.display=isStreak?"":"none";
- document.getElementById("photosTabBtn").classList.toggle("active",!isStreak);
- document.getElementById("streakTabBtn").classList.toggle("active",isStreak);
- document.getElementById("photosTabBtn").setAttribute("aria-selected",String(!isStreak));
- document.getElementById("streakTabBtn").setAttribute("aria-selected",String(isStreak));
- if(isStreak){listenToStreaks();renderStreakFeed();}
-}
-document.getElementById("photosTabBtn")?.addEventListener("click",function(){streakShowTab("photos");});
-document.getElementById("streakTabBtn")?.addEventListener("click",function(){streakShowTab("streak");});
-document.getElementById("streakCameraBtn")?.addEventListener("click",function(){
- if(streakIsGuest()){streakSetStatus("وضع الضيف للفرجة بس 👀 إرسال الستريك مقفول");return;}
- if(window.weztyOpenCamera)window.weztyOpenCamera("streak");
-});
 
 document.querySelectorAll(".nav-btn").forEach(function(btn){
  btn.addEventListener("click",function(){
