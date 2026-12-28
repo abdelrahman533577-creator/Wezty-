@@ -46,6 +46,7 @@ var FCM_URL = 'https://fcm.googleapis.com/v1/projects/' + PROJECT_ID + '/message
 var CHANNEL_ID = 'wezty_updates';
 // قناة اهتزاز مميز لرسائل وزتي في الشات (تتنشأ في التطبيق نفسه).
 var HER_CHAT_CHANNEL_ID = 'wezty_her_chat';
+var LISTEN_RING_CHANNEL_ID = 'wezty_listen_ring';
 
 function otherUid(uid) {
   return uid === ADMIN_UID ? VIEWER_UID : ADMIN_UID;
@@ -867,6 +868,7 @@ function doPost(e) {
   if (now - last < 20000) return ContentService.createTextOutput('rate-limited');
   props.setProperty('instant_ping_last_ms', String(now));
   try { checkCallSignal(); } catch (err) {}
+  try { checkListenInvite(); } catch (err) {}
   try { checkPrivateMessages(); } catch (err) {}
   try { checkChatReactions(); } catch (err) {}
   try { checkReadReceipts(); } catch (err) {}
@@ -879,6 +881,7 @@ function checkWeztyNotifications() {
   // slow checks every 5 minutes. Private list 25->10.
   var slow = (new Date().getMinutes() % 5 === 0);
   try { checkCallSignal(); } catch (e) { Logger.log('checkCallSignal error: ' + e); }
+  try { checkListenInvite(); } catch (e) { Logger.log('checkListenInvite error: ' + e); }
   try { checkPrivateMessages(); } catch (e) { Logger.log('checkPrivateMessages error: ' + e); }
   try { checkChatReactions(); } catch (e) { Logger.log('checkChatReactions error: ' + e); }
   try { checkReadReceipts(); } catch (e) { Logger.log('checkReadReceipts error: ' + e); }
@@ -926,7 +929,7 @@ function createMinuteTrigger() {
 
 /** مسح حالة منع التكرار (للاختبار فقط). بعدها ستُعامل الرسائل الحالية كقديمة ولن يُرسل عنها. */
 function resetWeztyState() {
-  ['wezty_last_private_created_at', 'wezty_notified_private_ids', 'wezty_daily_hash', 'wezty_daily_date', 'wezty_daily_index', 'wezty_daily_notified_admin', 'wezty_daily_notified_viewer', 'wezty_game_state', 'wezty_read_notified', 'study_race_seen', 'study_race_section_seen', 'study_race_leader', 'study_race_won_uid', 'miss_hearts_notified_admin', 'miss_hearts_notified_viewer', 'open_when_notified_ids', 'app_opens_notified_last_ms', 'timeline_notified_keys', 'chat_reaction_notified_keys']
+  ['wezty_last_private_created_at', 'wezty_notified_private_ids', 'wezty_daily_hash', 'wezty_daily_date', 'wezty_daily_index', 'wezty_daily_notified_admin', 'wezty_daily_notified_viewer', 'wezty_game_state', 'wezty_read_notified', 'study_race_seen', 'study_race_section_seen', 'study_race_leader', 'study_race_won_uid', 'miss_hearts_notified_admin', 'miss_hearts_notified_viewer', 'open_when_notified_ids', 'app_opens_notified_last_ms', 'timeline_notified_keys', 'chat_reaction_notified_keys', 'wezty_listen_notified_at']
     .forEach(function (k) { props().deleteProperty(k); });
   Logger.log('WEZTY dedupe state cleared.');
 }
@@ -947,5 +950,25 @@ function checkCallSignal() {
     'افتح الأبلكيشن ورد على المكالمة 💗',
     { type: 'voice_call', caller: String(doc.caller) },
     recipient === ADMIN_UID ? HER_CHAT_CHANNEL_ID : CHANNEL_ID);
+  if (ok) setProp(seenKey, String(at));
+}
+
+
+/** إشعار رنين نسمع سوا: نغمة تليفون + اهتزاز، دوسة تفتح وتقبل. */
+function checkListenInvite() {
+  var doc = getDocument('shared_pets/listen_invite');
+  if (!doc || doc.state !== 'ringing' || !doc.from) return;
+  var at = Number(doc.at || 0);
+  if (!at || Date.now() - at > 60000) return;
+  var seenKey = 'wezty_listen_notified_at';
+  if (String(getProp(seenKey, '')) === String(at)) return;
+  var recipient = doc.from === 'admin' ? VIEWER_UID : ADMIN_UID;
+  var token = getToken(recipient);
+  if (!token) return;
+  var fromName = doc.from === 'admin' ? ADMIN_NAME : VIEWER_NAME;
+  var ok = sendFcm(token, '🎧 ' + fromName + ' عايز تسمعوا سوا',
+    'افتح WEZTY ودوس يلا نسمع 💗',
+    { type: 'listen_invite', from: String(doc.from) },
+    LISTEN_RING_CHANNEL_ID);
   if (ok) setProp(seenKey, String(at));
 }

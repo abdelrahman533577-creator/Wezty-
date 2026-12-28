@@ -40,6 +40,7 @@ import java.io.InputStream;
 public class WeztyWidgetsPlugin extends Plugin {
     static final String PREFS = "wezty_snapshot";
     static final String HER_CHANNEL_ID = "wezty_her_chat";
+    static final String LISTEN_RING_CHANNEL_ID = "wezty_listen_ring";
     private static final int MAX_SHARE_AUDIO_BYTES = 9 * 1024 * 1024;
     private static final Object HEART_LOCK = new Object();
 
@@ -50,6 +51,7 @@ public class WeztyWidgetsPlugin extends Plugin {
     @Override
     public void load() {
         createHerChatChannel();
+        createListenRingChannel();
         if (getActivity() != null) captureLaunchIntent(getActivity().getIntent());
     }
 
@@ -76,6 +78,30 @@ public class WeztyWidgetsPlugin extends Plugin {
         ch.setSound(RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION),
             new AudioAttributes.Builder()
                 .setUsage(AudioAttributes.USAGE_NOTIFICATION)
+                .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                .build());
+        ch.setShowBadge(true);
+        nm.createNotificationChannel(ch);
+    }
+
+    /** Listen-together invite ring: phone ringtone + long vibration,
+        like an incoming call. Tap opens the app to accept/decline. */
+    private void createListenRingChannel() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return;
+        NotificationManager nm = (NotificationManager) getContext()
+            .getSystemService(Context.NOTIFICATION_SERVICE);
+        if (nm == null || nm.getNotificationChannel(LISTEN_RING_CHANNEL_ID) != null) return;
+        NotificationChannel ch = new NotificationChannel(
+            LISTEN_RING_CHANNEL_ID, "رنين نسمع سوا 🎧", NotificationManager.IMPORTANCE_HIGH);
+        ch.setDescription("دعوة نسمع سوا — نغمة واهتزاز زي المكالمة");
+        ch.enableVibration(true);
+        long[] pattern = new long[61];
+        for (int i = 0; i < pattern.length; i++) pattern[i] = (i % 2 == 0) ? 250 : 750;
+        pattern[0] = 0;
+        ch.setVibrationPattern(pattern);
+        ch.setSound(RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE),
+            new AudioAttributes.Builder()
+                .setUsage(AudioAttributes.USAGE_NOTIFICATION_RINGTONE)
                 .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
                 .build());
         ch.setShowBadge(true);
