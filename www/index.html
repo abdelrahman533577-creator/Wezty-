@@ -1092,6 +1092,15 @@ h3{font-size:16px!important;margin:2px 0 4px!important}
   <button id="weztyCallEnd" type="button" style="border:0;border-radius:999px;padding:14px 28px;background:linear-gradient(135deg,#e05252,#b02a2a);color:#fff;font-weight:800;font-family:inherit;cursor:pointer">📞 اقفل</button>
  </div>
  <audio id="weztyCallAudio" autoplay playsinline></audio>
+</div>
+<div id="weztyListenOverlay" style="display:none;position:fixed;inset:0;z-index:99998;background:radial-gradient(circle at 50% 30%,#3a1c12,#160b12 70%);flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:22px;box-sizing:border-box;text-align:center">
+ <div style="font-size:64px">🎧💗</div>
+ <div id="weztyListenTitle" style="color:#fff6ec;font-size:24px;font-weight:800">نسمع سوا؟</div>
+ <div id="weztyListenStatus" style="color:#e8cdb2;font-size:15px;font-weight:700">بيرن...</div>
+ <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center">
+  <button id="weztyListenAccept" type="button" style="border:0;border-radius:999px;padding:14px 28px;background:linear-gradient(135deg,#7bc47f,#3f9e57);color:#fff;font-weight:800;font-family:inherit;cursor:pointer">✅ يلا نسمع</button>
+  <button id="weztyListenDecline" type="button" style="border:0;border-radius:999px;padding:14px 28px;background:linear-gradient(135deg,#e05252,#b02a2a);color:#fff;font-weight:800;font-family:inherit;cursor:pointer">❌ مش دلوقتي</button>
+ </div>
 </div><p class="coming-subtitle">أي رسالة تبعتها هتظهر عند الطرف التاني مباشرة ❤️</p><div id="privateChatStatus" class="chat-status" style="display:none!important" aria-hidden="true">جاري الاتصال...</div><div id="weztyPushStatus" class="chat-status" style="display:none!important" aria-hidden="true">الإشعارات: جاري التحقق...</div><button id="weztyPushRetry" class="game-action" type="button" style="display:none!important" aria-hidden="true" tabindex="-1">إعادة تسجيل الإشعارات 🔔</button><div id="privateChatMessages" class="private-chat-messages" aria-live="polite"></div><form id="privateChatForm" class="private-chat-form"><textarea id="privateChatInput" maxlength="2000" rows="1" placeholder="اكتب رسالتك هنا..." required></textarea><button id="privateChatSend" class="game-action" type="submit" aria-label="إرسال" title="إرسال"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 3.5 L20 12 L5 20.5 Z" fill="currentColor"/></svg></button></form><div id="chatReactionPicker" role="menu" aria-label="اختار تفاعل"></div></main></section><div id="musicDock" aria-label="مشغل الأغاني">
  <div class="music-dock-main">
   <div class="music-art" id="musicDockArt">🎵</div>
@@ -2007,22 +2016,23 @@ window.weztyNativeHandlers={
  }
  setInterval(()=>{if(currentWeztyRole&&auth.currentUser)listenCalls();},3000);
 
- /* ---------- 33 listen together ---------- */
+ /* ---------- 33 listen together + invite ringing ---------- */
  const listenRef=()=>doc(db,"shared_pets","listen_together");
+ const inviteRef=()=>doc(db,"shared_pets","listen_invite");
  const deviceId=Math.random().toString(36).slice(2);
  let listenOn=false,listenUnsub=null,lastListenAt=0;
+ let inviteUnsub=null,inviteState="idle",inviteTimer=null,ringAudioCtx=null,ringToneTimer=null,pendingInvite=null;
  window.weztyListenPublish=async function(state){
   if(!listenOn||!currentWeztyRole)return;
   try{await setDoc(listenRef(),Object.assign({by:deviceId,role:currentWeztyRole,at:Date.now()},state),{merge:true});}catch(e){}
  };
- function listenBtnUI(){
+ function listenBtnUI(txt){
   const b=$id("weztyListenBtn");if(!b)return;
-  b.textContent=listenOn?"🎧 بنسمع سوا ✅ (دوس للإيقاف)":"🎧 نسمع سوا";
+  b.textContent=txt||(listenOn?"🎧 بنسمع سوا ✅ (دوس للإيقاف)":"🎧 نسمع سوا");
  }
- $id("weztyListenBtn")?.addEventListener("click",()=>{
-  if(!auth.currentUser||!currentWeztyRole)return;
-  listenOn=!listenOn;listenBtnUI();
-  if(listenOn&&!listenUnsub){
+ function startListenSync(){
+  listenOn=true;listenBtnUI();
+  if(!listenUnsub){
    listenUnsub=onSnapshot(listenRef(),snap=>{
     const d=snap.exists()?snap.data():null;
     if(!d||!listenOn||d.by===deviceId||!d.at||d.at<=lastListenAt)return;
@@ -2030,11 +2040,97 @@ window.weztyNativeHandlers={
     if(typeof window.weztyListenApply==="function")window.weztyListenApply(d);
    },e=>console.warn("listen listener:",e));
   }
-  if(listenOn&&typeof window.weztyListenCurrent==="function"){
-   const cur=window.weztyListenCurrent();
-   if(cur)window.weztyListenPublish(cur);
+ }
+ function stopListenSync(){listenOn=false;listenBtnUI();}
+ function ringToneStart(){
+  ringToneStop();startRingVib();
+  try{
+   ringAudioCtx=new (window.AudioContext||window.webkitAudioContext)();
+   const beep=()=>{
+    if(!ringAudioCtx)return;
+    [880,1174].forEach((f,i)=>{
+     const o=ringAudioCtx.createOscillator(),g=ringAudioCtx.createGain();
+     o.frequency.value=f;o.type="sine";
+     const t=ringAudioCtx.currentTime+i*0.35;
+     g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.12,t+0.05);
+     g.gain.exponentialRampToValueAtTime(0.0001,t+0.32);
+     o.connect(g).connect(ringAudioCtx.destination);o.start(t);o.stop(t+0.35);
+    });
+   };
+   beep();ringToneTimer=setInterval(beep,2200);
+  }catch(e){}
+ }
+ function ringToneStop(){
+  stopRingVib();
+  if(ringToneTimer)clearInterval(ringToneTimer);ringToneTimer=null;
+  if(ringAudioCtx){try{ringAudioCtx.close()}catch(e){}ringAudioCtx=null;}
+ }
+ function inviteUI(show,title,status){
+  const ov=$id("weztyListenOverlay");if(!ov)return;
+  if(ov.parentElement!==document.body)document.body.appendChild(ov);
+  ov.style.display=show?"flex":"none";
+  if(title)$id("weztyListenTitle").textContent=title;
+  if(status)$id("weztyListenStatus").textContent=status;
+ }
+ function endInviteUI(){ringToneStop();inviteUI(false);if(inviteTimer)clearTimeout(inviteTimer);inviteTimer=null;}
+ async function writeInvite(state,extra){
+  try{await setDoc(inviteRef(),Object.assign({state:state,from:currentWeztyRole,at:Date.now()},extra||{}));}catch(e){}
+ }
+ async function sendInvite(){
+  inviteState="calling";listenBtnUI("🎧 بيرن عند "+otherName()+"... (دوس للإلغاء)");
+  const cur=(typeof window.weztyListenCurrent==="function")?window.weztyListenCurrent():null;
+  await writeInvite("ringing",{song:cur||null});
+  try{weztyInstantPing();}catch(e){}
+  if(inviteTimer)clearTimeout(inviteTimer);
+  inviteTimer=setTimeout(async()=>{
+   if(inviteState!=="calling")return;
+   inviteState="idle";listenBtnUI();await writeInvite("timeout");
+   alert(otherName()+" ما ردش على نسمع سوا 🎧");
+  },60000);
+ }
+ $id("weztyListenBtn")?.addEventListener("click",async()=>{
+  if(!auth.currentUser||!currentWeztyRole)return;
+  if(inviteState==="calling"){inviteState="idle";endInviteUI();listenBtnUI();await writeInvite("idle");return;}
+  if(listenOn){stopListenSync();await writeInvite("idle");return;}
+  startListenSync();
+  const cur=(typeof window.weztyListenCurrent==="function")?window.weztyListenCurrent():null;
+  if(cur)window.weztyListenPublish(cur);
+  await sendInvite();
+ });
+ $id("weztyListenAccept")?.addEventListener("click",async()=>{
+  const inv=pendingInvite;pendingInvite=null;inviteState="idle";endInviteUI();
+  startListenSync();
+  await writeInvite("accepted");
+  if(inv&&inv.song&&typeof window.weztyListenApply==="function"){
+   window.weztyListenApply(Object.assign({},inv.song,{at:Date.now()}));
   }
  });
+ $id("weztyListenDecline")?.addEventListener("click",async()=>{
+  pendingInvite=null;inviteState="idle";endInviteUI();
+  await writeInvite("declined");
+ });
+ function listenInvites(){
+  if(inviteUnsub||!currentWeztyRole)return;
+  inviteUnsub=onSnapshot(inviteRef(),snap=>{
+   const d=snap.exists()?snap.data():null;if(!d)return;
+   const fresh=Date.now()-(d.at||0)<60000;
+   if(d.state==="ringing"&&d.from&&d.from!==currentWeztyRole&&fresh&&inviteState!=="ringing"){
+    inviteState="ringing";pendingInvite=d;
+    inviteUI(true,otherName()+" عايز تسمعوا سوا 🎧","بيرن... يلا نسمع ولا مش دلوقتي؟ 💗");
+    ringToneStart();
+    if(inviteTimer)clearTimeout(inviteTimer);
+    inviteTimer=setTimeout(()=>{if(inviteState==="ringing"){inviteState="idle";pendingInvite=null;endInviteUI();}},Math.max(1000,60000-(Date.now()-(d.at||0))));
+   }else if(d.state==="accepted"&&inviteState==="calling"){
+    inviteState="idle";endInviteUI();listenBtnUI("🎧 بنسمع سوا ✅ (دوس للإيقاف)");
+   }else if(d.state==="declined"&&inviteState==="calling"){
+    inviteState="idle";endInviteUI();stopListenSync();
+    alert(otherName()+" قال مش دلوقتي 🎧");
+   }else if((d.state==="idle"||d.state==="timeout")&&inviteState==="ringing"){
+    inviteState="idle";pendingInvite=null;endInviteUI();
+   }
+  },e=>console.warn("invite listener:",e));
+ }
+ setInterval(()=>{if(currentWeztyRole&&auth.currentUser)listenInvites();},3000);
 })();
 
 function listenToMissHearts(){

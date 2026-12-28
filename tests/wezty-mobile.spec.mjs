@@ -493,3 +493,25 @@ test('photos: camera button back in Photos, no streak, no filters, cancel works'
   await page.locator('#weztyCameraClose').tap();
   await expect(page.locator('#weztyCamera')).toBeHidden();
 });
+
+test('listen-together invite rings over any section with accept/decline', async ({ page }) => {
+  await openWezty(page);
+  await page.evaluate(() => {
+    const store = window.__WEZTY_FAKE_STORE__;
+    store.docs.set('shared_pets/listen_invite', {
+      state: 'ringing', from: 'viewer', at: Date.now(), song: null,
+    });
+    for (const l of [...store.listeners]) {
+      if (l.target.path === 'shared_pets/listen_invite') {
+        l.callback({ exists: () => true, data: () => store.docs.get('shared_pets/listen_invite') });
+      }
+    }
+  });
+  await expect(page.locator('#weztyListenOverlay')).toBeVisible({ timeout: 8000 });
+  await expect(page.locator('#weztyListenTitle')).toContainText('تسمعوا سوا');
+  await page.locator('#weztyListenDecline').tap();
+  await expect(page.locator('#weztyListenOverlay')).toBeHidden();
+  const state = await page.evaluate(() =>
+    window.__WEZTY_FAKE_STORE__.docs.get('shared_pets/listen_invite')?.state);
+  expect(state).toBe('declined');
+});
