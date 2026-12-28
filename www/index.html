@@ -786,12 +786,12 @@ button:focus,button:active,a:focus,a:active,.nav-btn:focus,.nav-btn:active,#wezt
 .streak-save-btn{border:0;border-radius:999px;padding:12px 22px;background:linear-gradient(135deg,#d88aa5,#c0698c);color:#fff6ee;font:800 15px inherit;font-family:inherit;cursor:pointer}
 .streak-save-btn:disabled{opacity:.55}
 .streak-close-btn{border:1px solid rgba(255,246,238,.45);border-radius:999px;padding:12px 22px;background:transparent;color:#fff6ec;font:800 15px inherit;font-family:inherit;cursor:pointer}
-.cam-filters{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;max-width:100%}
-.cam-filter{border:1px solid rgba(224,164,88,.5);border-radius:999px;padding:7px 12px;background:rgba(42,20,15,.9);color:#fff6ec;font:800 12.5px inherit;font-family:inherit;cursor:pointer}
-.cam-filter.active{background:linear-gradient(135deg,#d88aa5,#c0698c);border-color:transparent;color:#fff}
-.cam-dest{display:flex;gap:8px;justify-content:center}
-.cam-dest button{border:1px solid rgba(224,164,88,.5);border-radius:999px;padding:9px 18px;background:transparent;color:#e3c8d4;font:800 14px inherit;font-family:inherit;cursor:pointer}
-.cam-dest button.active{background:linear-gradient(135deg,#e0a458,#c0698c);color:#fff6ee;border-color:transparent}
+.cam-filters{display:flex;gap:10px;flex-wrap:nowrap;justify-content:flex-start;max-width:100%;overflow-x:auto;padding:6px 4px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.cam-filters::-webkit-scrollbar{display:none}
+.cam-filter{flex:0 0 auto;width:54px;height:54px;border-radius:50%;border:2px solid rgba(224,164,88,.5);background:rgba(42,20,15,.9);color:#fff6ec;font-size:23px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
+.cam-filter.active{border-color:#e0a458;background:linear-gradient(135deg,#d88aa5,#c0698c);box-shadow:0 0 0 3px rgba(224,164,88,.35),0 8px 20px rgba(192,105,140,.45);transform:scale(1.08)}
+#weztyCamFilterName{color:#fff6ec;font-weight:800;font-size:14px;text-align:center;min-height:22px}
+#weztyCamera{overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y}
 </style>
 <style>/* perf: no visual change */.page-section:not(.active) *{animation-play-state:paused!important}body.wezty-hidden *{animation-play-state:paused!important}.photos-card,.music-row{content-visibility:auto;contain-intrinsic-size:auto 120px}/* chat bubbles: no content-visibility — estimated off-screen heights made scroll stop before the end */.private-chat-bubble{flex-shrink:0}.private-chat-messages{scroll-behavior:auto!important;touch-action:pan-y;overflow-anchor:none}img{decoding:async}</style><style id="weztyCleanup">.admin-collapse>summary{cursor:pointer;color:#f4b5e4;font-weight:800;font-size:17px;padding:6px 0;list-style:none}.admin-collapse>summary::-webkit-details-marker{display:none}.bottom-nav{gap:2px!important;padding:5px 4px!important}.bottom-nav .nav-btn{min-height:44px!important;font-size:clamp(7px,1.8vw,9px)!important;padding:4px 0!important;gap:2px!important}.bottom-nav .nav-btn .nav-icon{font-size:13px!important}.bottom-nav .nav-btn.active{min-height:52px!important;transform:translateY(-7px)!important}.bottom-nav .nav-btn.active .nav-icon{font-size:16px!important}#roleStatus,.coming-subtitle{display:none!important}</style><style id="weztyFontsNight">
 /* Fonts picked by Abdelrhman: 2 classic elegant (Amiri) body + 4 decorative (Aref Ruqaa) headings */
@@ -1075,20 +1075,23 @@ h3{font-size:16px!important;margin:2px 0 4px!important}
    <div id="photosTabPanel">
    <div id="photosHero"></div>
    <button class="photos-add-btn" id="photosAddBtn" type="button">ضيفوا صورة أو فيديو 📸🎬💗</button>
-   <button class="photos-add-btn" id="photosCameraBtn" type="button" style="margin-top:10px">صوّروا دلوقتي بالكاميرا 📷💗</button>
-   <div id="weztyCamera" style="display:none;position:fixed;inset:0;z-index:39005;background:#160b12;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:18px;box-sizing:border-box">
-    <video id="weztyCameraVideo" autoplay playsinline muted style="max-width:100%;max-height:68vh;border-radius:20px;border:1px solid #e0a45888;background:#000"></video>
-    <div id="weztyCameraStatus" style="color:#fff6ec;font-weight:800;font-size:14px;text-align:center">الكاميرا جاهزة 📷</div>
+   <div id="weztyCamera" style="display:none;position:fixed;inset:0;z-index:39005;background:#160b12;flex-direction:column;align-items:center;justify-content:flex-start;gap:12px;padding:calc(max(env(safe-area-inset-top),38px) + 8px) 18px calc(24px + env(safe-area-inset-bottom));box-sizing:border-box">
+    <video id="weztyCameraVideo" autoplay playsinline muted style="max-width:100%;max-height:58vh;border-radius:20px;border:1px solid #e0a45888;background:#000"></video>
+    <img id="weztyCameraPreview" alt="معاينة الستريك 🔥" style="display:none;max-width:100%;max-height:58vh;border-radius:20px;border:1px solid #e0a45888;background:#000">
+    <video id="weztyCameraPreviewVideo" controls playsinline style="display:none;max-width:100%;max-height:58vh;border-radius:20px;border:1px solid #e0a45888;background:#000"></video>
+    <div id="weztyCameraStatus" style="color:#fff6ec;font-weight:800;font-size:14px;text-align:center">الكاميرا جاهزة — دي هتتبعت ستريك 🔥</div>
     <div class="cam-filters" id="weztyCamFilters" aria-label="فلاتر الكاميرا"></div>
-    <div class="cam-dest" aria-label="هتروح فين">
-     <button id="weztyCamDestPhotos" type="button" class="active">في صورنا 💗</button>
-     <button id="weztyCamDestStreak" type="button">ستريك 🔥</button>
-    </div>
-    <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center">
+    <div id="weztyCamFilterName" aria-live="polite"></div>
+    <div id="weztyCameraActions" style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center">
      <button id="weztyCameraShot" type="button" style="border:0;border-radius:999px;padding:12px 22px;background:linear-gradient(135deg,#d88aa5,#c0698c);color:#fff;font-weight:800;font-family:inherit;cursor:pointer">📸 صوّر</button>
      <button id="weztyCameraRec" type="button" style="border:1px solid #e0a45888;border-radius:999px;padding:12px 22px;background:rgba(42,20,15,.95);color:#fff6ec;font-weight:800;font-family:inherit;cursor:pointer">🎬 سجّل فيديو</button>
      <button id="weztyCameraFlip" type="button" style="border:1px solid #e0a45888;border-radius:999px;padding:12px 22px;background:rgba(42,20,15,.95);color:#fff6ec;font-weight:800;font-family:inherit;cursor:pointer">🔄 اقلب الكاميرا</button>
-     <button id="weztyCameraClose" type="button" style="border:1px solid #e0a45888;border-radius:999px;padding:12px 22px;background:transparent;color:#fff6ec;font-weight:800;font-family:inherit;cursor:pointer">اقفل ✕</button>
+     <button id="weztyCameraClose" type="button" style="border:1px solid #e0a45888;border-radius:999px;padding:12px 22px;background:transparent;color:#fff6ec;font-weight:800;font-family:inherit;cursor:pointer">إلغاء ✕</button>
+    </div>
+    <div id="weztyCameraReview" style="display:none;gap:10px;flex-wrap:wrap;justify-content:center">
+     <button id="weztyCameraSend" type="button" style="border:0;border-radius:999px;padding:12px 26px;background:linear-gradient(135deg,#e0a458,#c0698c);color:#fff;font-weight:800;font-family:inherit;cursor:pointer">ابعت الستريك 🔥</button>
+     <button id="weztyCameraRetake" type="button" style="border:1px solid #e0a45888;border-radius:999px;padding:12px 22px;background:rgba(42,20,15,.95);color:#fff6ec;font-weight:800;font-family:inherit;cursor:pointer">🔄 إعادة التصوير</button>
+     <button id="weztyCameraCancel" type="button" style="border:1px solid #e0a45888;border-radius:999px;padding:12px 22px;background:transparent;color:#fff6ec;font-weight:800;font-family:inherit;cursor:pointer">إلغاء ✕</button>
     </div>
    </div>
    <input id="photosFileInput" type="file" accept="image/*,video/*" multiple style="display:none">
@@ -1822,75 +1825,108 @@ window.weztyNativeHandlers={
  /* Filters (2026-12-28): live CSS preview, baked into the captured photo via
     canvas ctx.filter, and into video via a filtered canvas captureStream
     (falls back to the raw stream where captureStream is unavailable).
-    Destination is chosen before sending: صورنا (default) or ستريك. */
+    Camera lives only in the streak tab (2026-12-28); capture shows a
+    preview first with send / retake / cancel, nothing sends on capture. */
  const CAM_FILTERS=[
-  {id:"none",label:"من غير فلتر",css:"none"},
-  {id:"warm",label:"دافي ☀️",css:"sepia(.28) saturate(1.15) brightness(1.05) contrast(1.02)"},
-  {id:"rose",label:"وردي 🌸",css:"sepia(.18) hue-rotate(-12deg) saturate(1.25) brightness(1.06)"},
-  {id:"bw",label:"أبيض وأسود 🖤",css:"grayscale(1) contrast(1.08) brightness(1.02)"},
-  {id:"film",label:"فيلم قديم 🎞️",css:"sepia(.45) contrast(.94) brightness(1.02) saturate(.82)"},
-  {id:"clean",label:"نضيف ومضيء ✨",css:"brightness(1.14) contrast(1.04) saturate(1.08)"},
-  {id:"glow",label:"رومانسي 💗",css:"brightness(1.08) saturate(1.18) contrast(.96) sepia(.12)"}
+  {id:"none",label:"من غير فلتر",icon:"🚫",css:"none"},
+  {id:"warm",label:"دافي",icon:"☀️",css:"sepia(.28) saturate(1.15) brightness(1.05) contrast(1.02)"},
+  {id:"rose",label:"وردي",icon:"🌸",css:"sepia(.18) hue-rotate(-12deg) saturate(1.25) brightness(1.06)"},
+  {id:"bw",label:"أبيض وأسود",icon:"🖤",css:"grayscale(1) contrast(1.08) brightness(1.02)"},
+  {id:"film",label:"فيلم قديم",icon:"🎞️",css:"sepia(.45) contrast(.94) brightness(1.02) saturate(.82)"},
+  {id:"clean",label:"نضيف ومضيء",icon:"✨",css:"brightness(1.14) contrast(1.04) saturate(1.08)"},
+  {id:"glow",label:"رومانسي",icon:"💗",css:"brightness(1.08) saturate(1.18) contrast(.96) sepia(.12)"}
  ];
- let camFilter=CAM_FILTERS[0],camDest="photos",camDrawRaf=null;
+ let camFilter=CAM_FILTERS[0],camDrawRaf=null,camPending=null,camPreviewUrl=null;
  function camApplyFilter(){const v=$id("weztyCameraVideo");if(v)v.style.filter=camFilter.css==="none"?"":camFilter.css;}
  function camRenderFilters(){
   const row=$id("weztyCamFilters");if(!row)return;
-  row.innerHTML=CAM_FILTERS.map(f=>'<button type="button" class="cam-filter'+(f.id===camFilter.id?" active":"")+'" data-cam-filter="'+f.id+'">'+f.label+'</button>').join("");
+  row.innerHTML=CAM_FILTERS.map(f=>'<button type="button" class="cam-filter'+(f.id===camFilter.id?" active":"")+'" data-cam-filter="'+f.id+'" aria-label="'+f.label+'" title="'+f.label+'">'+f.icon+'</button>').join("");
+  const nm=$id("weztyCamFilterName");if(nm)nm.textContent=camFilter.icon+" "+camFilter.label;
   row.querySelectorAll("[data-cam-filter]").forEach(b=>b.addEventListener("click",()=>{
    camFilter=CAM_FILTERS.find(f=>f.id===b.dataset.camFilter)||CAM_FILTERS[0];
    camRenderFilters();camApplyFilter();
   }));
  }
- function camSetDest(dest){
-  camDest=dest==="streak"?"streak":"photos";
-  $id("weztyCamDestPhotos")?.classList.toggle("active",camDest==="photos");
-  $id("weztyCamDestStreak")?.classList.toggle("active",camDest==="streak");
- }
- $id("weztyCamDestPhotos")?.addEventListener("click",()=>camSetDest("photos"));
- $id("weztyCamDestStreak")?.addEventListener("click",()=>camSetDest("streak"));
  camRenderFilters();
+ /* The overlay must live on <body>: inside the صورنا tab panel it stayed
+    hidden (display:none parent) when opened from the streak tab. */
+ const _camOv=$id("weztyCamera");if(_camOv&&_camOv.parentElement!==document.body)document.body.appendChild(_camOv);
+ function camShowReview(kind,url){
+  $id("weztyCameraVideo").style.display="none";
+  const img=$id("weztyCameraPreview"),vid=$id("weztyCameraPreviewVideo");
+  img.style.display=kind==="photo"?"":"none";if(kind==="photo")img.src=url;
+  vid.style.display=kind==="video"?"":"none";if(kind==="video"){vid.src=url;}
+  $id("weztyCameraActions").style.display="none";
+  $id("weztyCamFilters").style.display="none";
+  $id("weztyCamFilterName").style.display="none";
+  $id("weztyCameraReview").style.display="flex";
+  camStatus("عاجباك؟ ابعتها ستريك 🔥 أو عيد التصوير أو إلغاء");
+ }
+ function camClearPending(){
+  camPending=null;
+  if(camPreviewUrl){try{URL.revokeObjectURL(camPreviewUrl)}catch(e){}camPreviewUrl=null;}
+  const img=$id("weztyCameraPreview"),vid=$id("weztyCameraPreviewVideo");
+  if(img){img.removeAttribute("src");img.style.display="none";}
+  if(vid){vid.pause?.();vid.removeAttribute("src");vid.style.display="none";}
+ }
+ function camBackToLive(){
+  camClearPending();
+  $id("weztyCameraVideo").style.display="";
+  $id("weztyCameraActions").style.display="flex";
+  $id("weztyCamFilters").style.display="flex";
+  $id("weztyCamFilterName").style.display="";
+  $id("weztyCameraReview").style.display="none";
+  camStatus("الكاميرا جاهزة — دي هتتبعت ستريك 🔥");
+ }
  function camStatus(t){const el=$id("weztyCameraStatus");if(el)el.textContent=t;}
- async function camOpen(dest){
+ async function camOpen(){
   if(!auth.currentUser||!currentWeztyRole){photosSetStatus("سجّل دخولك الأول عشان تصوّر 📸");return;}
   if(window.weztyViewAsHer){photosSetStatus("وضع الضيف للفرجة بس 👀 التصوير مقفول");return;}
-  if(dest)camSetDest(dest);
   try{
    camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:camFacing},audio:true});
    const v=$id("weztyCameraVideo");v.srcObject=camStream;
-   $id("weztyCamera").style.display="flex";camApplyFilter();camStatus(camDest==="streak"?"الكاميرا جاهزة — دي هتتبعت ستريك 🔥":"الكاميرا جاهزة 📷");
+   camBackToLive();
+   $id("weztyCamera").style.display="flex";$id("weztyCamera").scrollTop=0;camApplyFilter();
   }catch(e){photosSetStatus("الكاميرا ما فتحتش — اسمح بإذن الكاميرا والمايك من إعدادات التطبيق 📷");}
  }
  function camClose(){
   if(camDrawRaf)cancelAnimationFrame(camDrawRaf);camDrawRaf=null;
   if(camRec&&camRec.state!=="inactive")try{camRec.stop()}catch(e){}
   if(camStream)camStream.getTracks().forEach(t=>t.stop());
-  camStream=null;$id("weztyCamera").style.display="none";
+  camStream=null;camClearPending();$id("weztyCamera").style.display="none";
  }
- $id("photosCameraBtn")?.addEventListener("click",()=>camOpen("photos"));
  window.weztyOpenCamera=camOpen;
  $id("weztyCameraClose")?.addEventListener("click",camClose);
+ $id("weztyCameraCancel")?.addEventListener("click",camClose);
+ $id("weztyCameraRetake")?.addEventListener("click",camBackToLive);
+ $id("weztyCameraSend")?.addEventListener("click",async()=>{
+  if(!camPending)return;
+  const pending=camPending,sendBtn=$id("weztyCameraSend");
+  sendBtn.disabled=true;camStatus("جاري إرسال الستريك... 🔥");
+  try{
+   if(pending.kind==="photo")await window.weztySendStreakPhoto(pending.dataUrl,camFilter.id);
+   else await window.weztySendStreakVideo(pending.file,camFilter.id);
+   camStatus("اتبعت الستريك 🔥 هيتشاف مرة وإعادة مرة واحدة بس");
+   photosHeartsBurst();camClearPending();
+   setTimeout(camClose,900);
+  }catch(e){camStatus("الستريك ما اتبعتش، راجع النت وحاول تاني 🔥");}
+  sendBtn.disabled=false;
+ });
  $id("weztyCameraFlip")?.addEventListener("click",async()=>{camFacing=camFacing==="environment"?"user":"environment";camClose();await camOpen();});
  $id("weztyCameraShot")?.addEventListener("click",async()=>{
   const v=$id("weztyCameraVideo");if(!v||!v.videoWidth)return;
   const c=document.createElement("canvas");c.width=v.videoWidth;c.height=v.videoHeight;
   const ctx=c.getContext("2d");try{ctx.filter=camFilter.css;}catch(e){}
   ctx.drawImage(v,0,0);
-  camStatus(camDest==="streak"?"جاري إرسال الستريك... 🔥":"جاري حفظ الصورة... 📸");
+  camStatus("جاري تجهيز الصورة... 📸");
   try{
    const blob=await new Promise(r=>c.toBlob(r,"image/jpeg",0.92));
    const file=new File([blob],"wezty-"+Date.now()+".jpg",{type:"image/jpeg"});
    const dataUrl=await photosCompress(file);
    if(!PHOTOS_DATAURL_RE.test(dataUrl)||dataUrl.length>400000)throw new Error("COMPRESS_FAILED");
-   if(camDest==="streak"){
-    await window.weztySendStreakPhoto(dataUrl,camFilter.id);
-    camStatus("اتبعت الستريك 🔥 هيتشاف مرة وإعادة مرة واحدة بس");
-   }else{
-    await addDoc(collection(db,"wezty_photos"),{dataUrl:dataUrl,addedBy:auth.currentUser.uid,role:currentWeztyRole,createdAtMs:Date.now(),createdAt:serverTimestamp()});
-    camStatus("اتحفظت وبقت منورة في ذكرياتكم 💗📸");
-   }
-   photosHeartsBurst();
-  }catch(e){camStatus(camDest==="streak"?"الستريك ما اتبعتش، راجع النت وحاول تاني 🔥":"الصورة ما اتحفظتش، راجع النت وحاول تاني 💗");}
+   camPending={kind:"photo",dataUrl:dataUrl};
+   camShowReview("photo",dataUrl);
+  }catch(e){camStatus("الصورة ما اتجهزتش، حاول تاني 💗");}
  });
  $id("weztyCameraRec")?.addEventListener("click",()=>{
   const btn=$id("weztyCameraRec");
@@ -1924,18 +1960,10 @@ window.weztyNativeHandlers={
    const type=(camRec.mimeType||"video/webm").split(";")[0];
    const blob=new Blob(camChunks,{type:type});
    if(!blob.size){camStatus("الفيديو طلع فاضي، حاول تاني 🎬");return;}
-   camStatus(camDest==="streak"?"جاري إرسال الستريك... 🔥":"جاري حفظ الفيديو... 🎬");
-   try{
-    const file=new File([blob],"wezty-"+Date.now()+(type.includes("mp4")?".mp4":".webm"),{type:type});
-    if(camDest==="streak"){
-     await window.weztySendStreakVideo(file,camFilter.id);
-     camStatus("اتبعت الستريك 🔥 هيتشاف مرة وإعادة مرة واحدة بس");
-    }else{
-     await photosAddVideo(file,auth.currentUser);
-     camStatus("اتحفظ الفيديو في ذكرياتكم 💗🎬");
-    }
-    photosHeartsBurst();
-   }catch(e){camStatus(camDest==="streak"?"الستريك ما اتبعتش — خليه أقصر من دقيقة وراجع النت 🔥":"الفيديو ما اتحفظش — خليه أقصر من دقيقة وراجع النت 🎬");}
+   const file=new File([blob],"wezty-"+Date.now()+(type.includes("mp4")?".mp4":".webm"),{type:type});
+   camPending={kind:"video",file:file};
+   camPreviewUrl=URL.createObjectURL(blob);
+   camShowReview("video",camPreviewUrl);
   };
   camRec.start(1000);btn.textContent="⏹ وقّف التسجيل";camStatus("بيسجل... دوس وقّف لما تخلص 🎬");
   camRecTimer=setTimeout(()=>{if(camRec&&camRec.state==="recording")camRec.stop();},60000);

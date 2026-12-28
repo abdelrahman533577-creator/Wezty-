@@ -868,7 +868,7 @@ function checkChatReactions() {
    First run baselines existing streaks without notifying. */
 function checkStreaks() {
   var res = googleFetch(
-    FIRESTORE_BASE + '/wezty_streaks?pageSize=3&orderBy=' + encodeURIComponent('createdAt desc'),
+    FIRESTORE_BASE + '/wezty_streaks?pageSize=10&orderBy=' + encodeURIComponent('createdAt desc'),
     'get'
   );
   if (res.code !== 200) {
@@ -891,27 +891,63 @@ function checkStreaks() {
   if (!parsed.length) return;
 
   var raw = getProp('wezty_streak_notified_ids', '');
-  if (!raw) {
+  var rawStates = getProp('wezty_streak_states', '');
+  if (!raw && !rawStates) {
+    var base = {};
+    parsed.forEach(function (m) { base[m.id] = m.state; });
     setProp('wezty_streak_notified_ids', JSON.stringify(parsed.map(function (m) { return m.id; })));
+    setProp('wezty_streak_states', JSON.stringify(base));
     Logger.log('Streak: first run, baseline set, no old streaks notified.');
     return;
   }
   var notified = [];
   try { notified = JSON.parse(raw); } catch (e) { notified = []; }
+  var states = {};
+  try { states = JSON.parse(rawStates || '{}'); } catch (e) { states = {}; }
   var changed = false;
   parsed.forEach(function (m) {
-    if (notified.indexOf(m.id) !== -1) return;
-    if (m.state !== 'sent') { notified.push(m.id); changed = true; return; }
-    var recipient = otherUid(m.senderUid);
-    var token = getToken(recipient);
-    if (!token) return; // retry next check once the recipient opens the app
-    var ok = sendFcm(token, '🔥 ستريك جديد من ' + displayName(m.senderUid),
-      'افتح Photos وبعدين ستريك 🔥 — هيتشاف مرة وإعادة مرة واحدة بس 💗',
-      { type: 'streak', streakId: m.id, senderUid: m.senderUid },
-      recipient === ADMIN_UID ? HER_CHAT_CHANNEL_ID : CHANNEL_ID);
-    if (ok) { notified.push(m.id); changed = true; }
+    var prevState = states[m.id];
+    // New streak -> notify the receiver.
+    if (notified.indexOf(m.id) === -1) {
+      if (m.state !== 'sent') { notified.push(m.id); changed = true; }
+      else {
+        var recipient = otherUid(m.senderUid);
+        var token = getToken(recipient);
+        if (token) {
+          var ok = sendFcm(token, '🔥 ستريك جديد من ' + displayName(m.senderUid),
+            'افتح Photos وبعدين ستريك 🔥 — هيتشاف مرة وإعادة مرة واحدة بس 💗',
+            { type: 'streak', streakId: m.id, senderUid: m.senderUid },
+            recipient === ADMIN_UID ? HER_CHAT_CHANNEL_ID : CHANNEL_ID);
+          if (ok) { notified.push(m.id); changed = true; }
+        }
+      }
+    }
+    // Saved / replayed -> notify the sender (once per transition).
+    if (prevState && prevState !== m.state && (m.state === 'saved' || m.state === 'replayed')) {
+      var senderToken = getToken(m.senderUid);
+      if (senderToken) {
+        var receiverUid = otherUid(m.senderUid);
+        var title = m.state === 'saved' ? '💗 الستريك اتحفظ' : '🔁 الستريك اتعاد';
+        var body = m.state === 'saved'
+          ? displayName(receiverUid) + ' حفظ الستريك بتاعك في صورنا 💗'
+          : displayName(receiverUid) + ' عمل إعادة مشاهدة للستريك بتاعك 🔁';
+        var sent = sendFcm(senderToken, title, body,
+          { type: 'streak_' + m.state, streakId: m.id },
+          m.senderUid === ADMIN_UID ? HER_CHAT_CHANNEL_ID : CHANNEL_ID);
+        if (!sent) return; // keep prevState so it retries next check
+      } else {
+        return; // no token yet, retry next check
+      }
+    }
+    if (states[m.id] !== m.state) { states[m.id] = m.state; changed = true; }
   });
-  if (changed) setProp('wezty_streak_notified_ids', JSON.stringify(notified.slice(-50)));
+  if (changed) {
+    setProp('wezty_streak_notified_ids', JSON.stringify(notified.slice(-50)));
+    var keys = Object.keys(states).slice(-50);
+    var trimmed = {};
+    keys.forEach(function (k) { trimmed[k] = states[k]; });
+    setProp('wezty_streak_states', JSON.stringify(trimmed));
+  }
 }
 
 function doPost(e) {
