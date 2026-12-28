@@ -3021,9 +3021,6 @@ async function photosToggleLike(id,originEl){
   if(photosLightboxId===id)syncPhotosLightboxLike(ph);
   if(next){
    photosHeartsBurst(originEl);
-   if(currentWeztyRole==="viewer"){
-    try{await addDoc(collection(db,"wezty_photo_heart_events"),{photoId:id,uid:auth.currentUser.uid,role:"viewer",createdAtMs:Date.now(),createdAt:serverTimestamp()});}catch(e){console.warn("WEZTY photo heart event:",e);}
-   }
   }
  }catch(err){
   console.error("WEZTY photos like:",err);
@@ -4636,7 +4633,7 @@ function cairoDateKey(){const parts=new Intl.DateTimeFormat("en-CA",{timeZone:"A
 </script>
 <script>
 /* أغانيّنا — مشغل MP3 محلي من غير إعلانات.
-   عشان تزود أغنية: حط ملفها في assets/music/ وزود سطر في القائمة دي. */
+   عشان تزود أغنية: حط ملفها في assets/music/ بس (مش جوه www/ عشان ما تدخلش الـAPK) وزود سطر في القائمة دي. */
 (function(){
 "use strict";
 var WEZTY_SONGS={
@@ -4720,7 +4717,6 @@ var EARLY_LEAD=1.0; /* start next track this many seconds before the end */
 var earlyTimer=null,pendingRetry=null;
 function favKey(){return "weztyMusicFavs:"+(window.weztyCurrentRole||"guest")}
 function loadFavs(){try{var v=JSON.parse(localStorage.getItem(favKey())||"[]");return Array.isArray(v)?v:[]}catch(e){return[]}}
-function isFav(song){return loadFavs().indexOf(song.src)>-1}
 function toggleFav(song){var f=loadFavs(),i=f.indexOf(song.src);if(i>-1)f.splice(i,1);else f.push(song.src);try{localStorage.setItem(favKey(),JSON.stringify(f))}catch(e){}renderList()}
 var MUSIC_ICONS={
  play:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>',
