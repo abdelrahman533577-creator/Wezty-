@@ -515,3 +515,29 @@ test('listen-together invite rings over any section with accept/decline', async 
     window.__WEZTY_FAKE_STORE__.docs.get('shared_pets/listen_invite')?.state);
   expect(state).toBe('declined');
 });
+
+test('music grid items do not overlap at mobile width', async ({ page }) => {
+  await openWezty(page);
+  await openSection(page, 'musicPage');
+  await expect(page.locator('.music-grid .music-row').first()).toBeVisible();
+  const overlaps = await page.evaluate(() => {
+    const bad = [];
+    const rect = (el) => el.getBoundingClientRect();
+    const hit = (a, b) => a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1;
+    document.querySelectorAll('.music-grid .music-row').forEach((row, i) => {
+      const parts = {
+        title: row.querySelector('.music-meta strong'),
+        heart: row.querySelector('.music-fav'),
+        play: row.querySelector('.music-row-btn'),
+        art: row.querySelector('.music-art'),
+        dur: row.querySelector('.music-dur'),
+      };
+      const names = Object.keys(parts);
+      for (let a = 0; a < names.length; a++) for (let b = a + 1; b < names.length; b++) {
+        if (hit(rect(parts[names[a]]), rect(parts[names[b]]))) bad.push(i + ':' + names[a] + '/' + names[b]);
+      }
+    });
+    return bad;
+  });
+  expect(overlaps).toEqual([]);
+});

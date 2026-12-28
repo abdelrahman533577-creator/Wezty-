@@ -634,19 +634,21 @@ body:not(.app-started) #musicDot{display:none!important}
 #musicDot{background:linear-gradient(145deg,rgba(232,183,201,.92),rgba(192,105,140,.92));backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
 #musicDockClose{background:rgba(255,246,238,.1);border:1px solid rgba(255,246,238,.22)}
 
-/* Both sections: compact 2-column grid cards */
+/* Both sections: compact 2-column grid, no overlap: the inline-end
+   column (heart above, play below) is reserved by padding on the row
+   content, so title/artist/duration can never run under them. */
 .music-list.music-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .music-grid .music-empty{grid-column:1/-1}
-.music-grid .music-row{position:relative;border-radius:14px}
-.music-grid .music-row-main{display:grid;grid-template-columns:34px minmax(0,1fr);grid-template-areas:"art meta" "art dur";column-gap:8px;row-gap:1px;align-items:center;padding:9px 8px;text-align:start;width:100%;box-sizing:border-box}
+.music-grid .music-row{position:relative;border-radius:14px;min-height:78px}
+.music-grid .music-row-main{display:grid;grid-template-columns:34px minmax(0,1fr);grid-template-areas:"art meta" "art dur";column-gap:8px;row-gap:1px;align-items:center;padding:9px 8px;padding-inline-end:44px;text-align:start;width:100%;box-sizing:border-box}
 .music-grid .music-art{grid-area:art;flex:none;width:34px;height:34px;font-size:15px}
-.music-grid .music-meta{grid-area:meta;min-width:0;padding-inline-end:22px}
-.music-grid .music-meta strong{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.25;font-size:13.5px}
+.music-grid .music-meta{grid-area:meta;min-width:0}
+.music-grid .music-meta strong{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.25;font-size:13.5px;overflow-wrap:anywhere}
 .music-grid .music-meta small{font-size:11px;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.music-grid .music-dur{grid-area:dur;font-size:11px;padding-inline-end:34px}
-.music-grid .music-row-btn{position:absolute;bottom:7px;inset-inline-end:7px;flex:none;width:30px;height:30px}
+.music-grid .music-dur{grid-area:dur;font-size:11px}
+.music-grid .music-row-btn{position:absolute;bottom:8px;inset-inline-end:6px;flex:none;width:32px;height:32px}
 .music-grid .music-row-btn svg{width:13px;height:13px}
-.music-grid .music-fav{position:absolute;top:2px;inset-inline-end:2px;flex:none;width:28px;height:28px;font-size:15px;z-index:2}
+.music-grid .music-fav{position:absolute;top:4px;inset-inline-end:4px;flex:none;width:32px;height:24px;font-size:15px;z-index:2;padding:0;line-height:1}
 </style>
 <style id="weztyNoTapHighlight">
 html,body,button,a,input,textarea,select,label,[role="button"],*{ -webkit-tap-highlight-color:transparent!important; tap-highlight-color:transparent!important; }
@@ -875,7 +877,7 @@ h3{font-size:16px!important;margin:2px 0 4px!important}
 .music-tabs{margin:8px 0!important}
 .music-tab{padding:8px!important;font-size:13px!important;line-height:1.35!important}
 .music-list{gap:7px!important}
-.music-grid .music-row-main{padding:7px 8px!important}
+.music-grid .music-row-main{padding:7px 8px!important;padding-inline-end:44px!important}
 .photos-page,.music-page{padding-top:4px!important}
 .photos-grid{gap:8px!important}
 .photos-add-btn{margin-top:10px!important;padding:11px!important;font-size:14px!important;line-height:1.35!important}
