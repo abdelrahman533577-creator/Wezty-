@@ -4,6 +4,7 @@
 
 ## محتويات الحزمة
 - `www/index.html`: نسخة الموقع الحالية.
+- `assets/music/`: ملفات الأغاني — النسخة الوحيدة؛ الأغاني الجديدة تتحط هنا بس، وممنوع نسخها جوه `www/` عشان ما تدخلش الـAPK وتكبّره.
 - `capacitor.config.json`: هوية التطبيق `com.wezty.app` واسمه WEZTY.
 - `.github/workflows/android.yml`: بناء Debug APK تلقائياً على GitHub Actions.
 - `firestore.rules`: قواعد Firestore مقيّدة بحسابي WEZTY المعتمدين.
