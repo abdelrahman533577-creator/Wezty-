@@ -593,23 +593,33 @@ test('streak: guest preview never consumes a streak', async ({ page }) => {
   expect((await streakDoc(page, 'fake-streak-guest')).state).toBe('sent');
 });
 
-test('camera filters row and destination toggle are wired', async ({ page }) => {
+test('camera lives only in streak: circular filters, opens, cancel before send', async ({ page }) => {
+  await page.addInitScript(() => {
+    const stream = new MediaStream();
+    navigator.mediaDevices.getUserMedia = async () => stream;
+  });
   await openWezty(page);
   await openSection(page, 'photosPage');
-  const filters = page.locator('#weztyCamFilters .cam-filter');
-  await expect(filters).toHaveCount(7);
-  await expect(filters.first()).toContainText('من غير فلتر');
-  await page.evaluate(() => {
-    document.querySelector('[data-cam-filter="bw"]').click();
-    document.getElementById('weztyCamDestStreak').click();
-  });
-  await expect(page.locator('[data-cam-filter="bw"]')).toHaveClass(/active/);
-  await expect(page.locator('#weztyCamDestStreak')).toHaveClass(/active/);
-  await expect(page.locator('#weztyCamDestPhotos')).not.toHaveClass(/active/);
-  // Tabs keep existing Photos intact.
+  // صورنا has no camera button anymore; gallery upload stays.
+  await expect(page.locator('#photosAddBtn')).toBeVisible();
+  await expect(page.locator('#photosCameraBtn')).toHaveCount(0);
+  await expect(page.locator('#weztyCamDestStreak')).toHaveCount(0);
+  await expect(page.locator('#weztyCamFilters .cam-filter')).toHaveCount(7);
+  // Streak camera button actually opens the overlay (it lives on body now,
+  // not inside the hidden صورنا panel).
   await page.locator('#streakTabBtn').tap();
   await expect(page.locator('#streakCameraBtn')).toBeVisible();
-  await page.locator('#photosTabBtn').tap();
-  await expect(page.locator('#photosAddBtn')).toBeVisible();
-  await expect(page.locator('#photosCameraBtn')).toBeVisible();
+  await page.locator('#streakCameraBtn').tap();
+  await expect(page.locator('#weztyCamera')).toBeVisible();
+  await expect(page.locator('#weztyCameraShot')).toBeVisible();
+  const filters = page.locator('#weztyCamFilters .cam-filter');
+  const box = await filters.first().boundingBox();
+  expect(Math.abs(box.width - box.height)).toBeLessThan(2); // round icons
+  await page.evaluate(() => document.querySelector('[data-cam-filter="bw"]').click());
+  await expect(page.locator('[data-cam-filter="bw"]')).toHaveClass(/active/);
+  await expect(page.locator('#weztyCamFilterName')).toContainText('أبيض وأسود');
+  // Cancel closes without sending anything.
+  await page.locator('#weztyCameraClose').tap();
+  await expect(page.locator('#weztyCamera')).toBeHidden();
+  await expect(page.locator('#streakFeed')).not.toContainText('انت بعت');
 });
