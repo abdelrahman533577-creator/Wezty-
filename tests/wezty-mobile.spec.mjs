@@ -327,6 +327,51 @@ test('golden confetti never falls outside Food Memory; a pre-won round celebrate
   await expect(page.locator('#weztyGoldConfetti')).toHaveCount(0, { timeout: 8_000 });
 });
 
+test('border beam travels around the hero photo and pauses off-section', async ({ page }) => {
+  // Seed one fake photo so Photos renders a hero.
+  await page.addInitScript(() => {
+    window.__WEZTY_FAKE_SEED__.collections.wezty_photos = [{
+      id: 'fake-hero-photo',
+      data: {
+        dataUrl: 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEASABIAAD/2wBDAP//////////////////////////////////////////////////////////////////////////////////////2wBDAf//////////////////////////////////////////////////////////////////////////////////////wAARCAABAAEDASIAAhEBAxEB/8QAFAABAAAAAAAAAAAAAAAAAAAACf/EABQQAQAAAAAAAAAAAAAAAAAAAAD/xAAUAQEAAAAAAAAAAAAAAAAAAAAA/8QAFBEBAAAAAAAAAAAAAAAAAAAAAP/aAAwDAQACEQMRAD8AvwH/2Q==',
+        addedBy: 'fake-admin',
+        role: 'admin',
+        createdAtMs: Date.now(),
+      },
+    }];
+    window.__WEZTY_FAKE_SEED__.docs['wezty_photos_text/main'] = { pinnedPhotoId: 'fake-hero-photo' };
+  });
+  await openWezty(page);
+  await openSection(page, 'photosPage');
+
+  const media = page.locator('.photos-hero-media');
+  await expect(media).toBeVisible();
+  await expect(media.locator('img')).toBeVisible();
+  // Beam pseudo-element exists, animates, and ignores taps.
+  const beam = await media.evaluate((el) => {
+    const cs = getComputedStyle(el, '::after');
+    return { animationName: cs.animationName, playState: cs.animationPlayState, pointerEvents: cs.pointerEvents, content: cs.content };
+  });
+  expect(beam.animationName).toContain('weztyBorderBeam');
+  expect(beam.playState).toBe('running');
+  expect(beam.pointerEvents).toBe('none');
+  // Hero still opens the lightbox (beam does not block the tap).
+  await page.locator('.photos-hero').tap();
+  await expect(page.locator('#photosLightbox')).toBeVisible();
+  // Close via DOM click: the fixed close button sits under the admin/night
+  // buttons in this viewport (pre-existing overlap, unrelated to the beam).
+  await page.evaluate(() => document.getElementById('photosLightboxClose').click());
+  await expect(page.locator('#photosLightbox')).toBeHidden();
+
+  // Leaving Photos pauses the beam; returning resumes it.
+  await openSection(page, 'messagesPage');
+  const paused = await media.evaluate((el) => getComputedStyle(el, '::after').animationPlayState);
+  expect(paused).toBe('paused');
+  await openSection(page, 'photosPage');
+  const resumed = await media.evaluate((el) => getComputedStyle(el, '::after').animationPlayState);
+  expect(resumed).toBe('running');
+});
+
 test('shipped copies stay identical and removed features stay removed', async () => {
   const rootIndex = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
   const wwwIndex = readFileSync(new URL('../www/index.html', import.meta.url), 'utf8');

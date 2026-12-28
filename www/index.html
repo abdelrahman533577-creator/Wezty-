@@ -705,6 +705,16 @@ button:focus,button:active,a:focus,a:active,.nav-btn:focus,.nav-btn:active,#wezt
 .photos-subtitle{margin:0 0 14px;color:var(--wezty-muted,#e3c8d4);font-size:13.5px;line-height:1.9}
 .photos-hero{display:block;width:100%;box-sizing:border-box;padding:0;border:1px solid rgba(216,138,165,.45);border-radius:28px;overflow:hidden;background:linear-gradient(160deg,rgba(118,72,96,.55),rgba(62,40,62,.75));cursor:pointer;font-family:inherit;color:var(--wezty-text,#fff6ee);}
 .photos-hero img,.photos-hero video{display:block;width:100%;height:min(52vh,420px);object-fit:cover;background:#2a1830}
+/* Border Beam (Magic UI pick #4, 2026-12-28): a warm gold light travels
+   slowly around the hero photo frame only. Ring is a masked conic gradient
+   on a pseudo-element: no layout shift, pointer-events none, pauses when
+   Photos is inactive, the page hides, or the hero scrolls off-screen. */
+@property --wezty-beam-angle{syntax:"<angle>";initial-value:0deg;inherits:false}
+.photos-hero-media{position:relative;display:block;border-radius:18px;box-shadow:0 0 0 1px rgba(224,164,88,.30),0 10px 28px rgba(0,0,0,.28)}
+.photos-hero-media::after{content:"";position:absolute;inset:0;border-radius:18px;padding:2.5px;background:conic-gradient(from var(--wezty-beam-angle),transparent 0deg,transparent 296deg,rgba(224,164,88,.18) 322deg,rgba(255,205,130,.95) 348deg,#fff3d6 355deg,transparent 360deg);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude;pointer-events:none;animation:weztyBorderBeam 7s linear infinite}
+@keyframes weztyBorderBeam{to{--wezty-beam-angle:360deg}}
+.page-section:not(.active) .photos-hero-media::after,body.wezty-hidden .photos-hero-media::after,.photos-hero-media.beam-offscreen::after{animation-play-state:paused!important}
+@media (prefers-reduced-motion:reduce){.photos-hero-media::after{animation:none!important;opacity:.55}}
 .photos-video-badge{position:absolute;top:38px;inset-inline-end:7px;z-index:2;border-radius:999px;background:rgba(50,28,48,.78);color:#fff6ee;font:800 11.5px inherit;font-family:inherit;padding:5px 10px;border:1px solid rgba(255,246,238,.45)}
 #photosLightboxVideo{max-width:94vw;max-height:74vh;border-radius:20px;box-shadow:0 24px 60px rgba(0,0,0,.55),0 0 34px rgba(216,138,165,.35);background:#000}
 @keyframes photosBreathe{from{transform:scale(1)}to{transform:scale(1.045)}}
@@ -2689,6 +2699,16 @@ async function photosHydrateHeroVideo(ph){
   const pr=v.play();if(pr&&pr.catch)pr.catch(function(){});
  }catch(e){console.warn("WEZTY hero video:",e);}
 }
+let photosBeamObserver=null;
+function photosBeamObserve(){
+ const media=document.querySelector(".photos-hero-media");
+ if(photosBeamObserver){photosBeamObserver.disconnect();photosBeamObserver=null;}
+ if(!media||!("IntersectionObserver" in window))return;
+ photosBeamObserver=new IntersectionObserver(function(entries){
+  entries.forEach(function(en){en.target.classList.toggle("beam-offscreen",!en.isIntersecting);});
+ },{threshold:0.05});
+ photosBeamObserver.observe(media);
+}
 function photosSetStatus(t){const el=document.getElementById("photosStatus");if(el)el.textContent=t||"";}
 function photosWho(ph){return ph&&ph.role==="admin"?"عبدالرحمن 💙":"وزه 💗";}
 function photosWhen(ph){const ms=Number(ph&&ph.createdAtMs||0);if(!ms)return "";try{return new Date(ms).toLocaleDateString("ar-EG",{day:"numeric",month:"long",year:"numeric"});}catch(e){return "";}}
@@ -2707,8 +2727,9 @@ function renderPhotos(animate){
  const pinned=photosPinnedId?photosState.find(function(x){return x.id===photosPinnedId;}):null;
  const first=pinned||photosState[0];
  const heroSrc=photosBlobUrls[first.id]||first.dataUrl||"";const heroMedia=photosIsVideo(first)?'<video id="photosHeroVideo" data-photo-poster="'+owEscape(first.id)+'" autoplay muted loop playsinline webkit-playsinline preload="auto" poster="'+heroSrc+'"></video>':'<img data-photo-img="'+owEscape(first.id)+'" src="'+heroSrc+'" alt="صورة من ذكرياتكم 💗">';
- hero.innerHTML='<button type="button" class="photos-hero" data-photo-open="'+owEscape(first.id)+'" aria-label="'+(pinned?"الذكرى الرئيسية المثبتة":"أحدث ذكرى")+'">'+heroMedia+'<span class="photos-hero-meta">'+(pinned?"📌 صورتنا الرئيسية 💗 — ضافها ":"أحدث ذكرى 📸 — ضافها ")+owEscape(photosWho(first))+(photosWhen(first)?" • "+owEscape(photosWhen(first)):"")+'</span></button>';
+ hero.innerHTML='<button type="button" class="photos-hero" data-photo-open="'+owEscape(first.id)+'" aria-label="'+(pinned?"الذكرى الرئيسية المثبتة":"أحدث ذكرى")+'"><span class="photos-hero-media">'+heroMedia+'</span><span class="photos-hero-meta">'+(pinned?"📌 صورتنا الرئيسية 💗 — ضافها ":"أحدث ذكرى 📸 — ضافها ")+owEscape(photosWho(first))+(photosWhen(first)?" • "+owEscape(photosWhen(first)):"")+'</span></button>';
  if(photosIsVideo(first))photosHydrateHeroVideo(first);
+ photosBeamObserve();
  grid.innerHTML=photosState.map(function(ph,i){
   const del=photosCanDelete(ph)?'<button type="button" class="photos-del" data-photo-del="'+owEscape(ph.id)+'" aria-label="امسح الصورة">✕</button>':"";
   const isPinned=ph.id===photosPinnedId;
