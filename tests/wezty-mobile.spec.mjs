@@ -604,7 +604,7 @@ test('camera lives only in streak: circular filters, opens, cancel before send',
   await expect(page.locator('#photosAddBtn')).toBeVisible();
   await expect(page.locator('#photosCameraBtn')).toHaveCount(0);
   await expect(page.locator('#weztyCamDestStreak')).toHaveCount(0);
-  await expect(page.locator('#weztyCamFilters .cam-filter')).toHaveCount(7);
+  await expect(page.locator('#weztyCamFilters .cam-filter')).toHaveCount(9); // من غير فلتر + 8 Snapchat-style lenses
   // Streak camera button actually opens the overlay (it lives on body now,
   // not inside the hidden صورنا panel).
   await page.locator('#streakTabBtn').tap();
@@ -615,9 +615,15 @@ test('camera lives only in streak: circular filters, opens, cancel before send',
   const filters = page.locator('#weztyCamFilters .cam-filter');
   const box = await filters.first().boundingBox();
   expect(Math.abs(box.width - box.height)).toBeLessThan(2); // round icons
-  await page.evaluate(() => document.querySelector('[data-cam-filter="bw"]').click());
-  await expect(page.locator('[data-cam-filter="bw"]')).toHaveClass(/active/);
-  await expect(page.locator('#weztyCamFilterName')).toContainText('أبيض وأسود');
+  for (const id of ['goldenHour','time','drainhok','brownie','hearttt','heart','times','mood']) {
+    await expect(page.locator(`[data-cam-filter="${id}"]`)).toHaveCount(1);
+  }
+  await expect(page.locator('[data-cam-filter="bw"]')).toHaveCount(0); // old filters removed
+  await page.evaluate(() => document.querySelector('[data-cam-filter="goldenHour"]').click());
+  await expect(page.locator('[data-cam-filter="goldenHour"]')).toHaveClass(/active/);
+  await expect(page.locator('#weztyCamFilterName')).toContainText('Golden Hour');
+  await page.evaluate(() => document.querySelector('[data-cam-filter="time"]').click());
+  await expect(page.locator('#weztyCamLens .lens-text')).toContainText(/(am|pm)/);
   // Cancel closes without sending anything.
   await page.locator('#weztyCameraClose').tap();
   await expect(page.locator('#weztyCamera')).toBeHidden();
