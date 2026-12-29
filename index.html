@@ -950,7 +950,7 @@ h3{font-size:16px!important;margin:2px 0 4px!important}
 .dom-backs{display:flex;justify-content:center;gap:4px;flex-wrap:wrap;min-height:30px}
 .dom-back{width:17px;height:28px;border-radius:4px;border:1px solid #d9a05b88;background:linear-gradient(150deg,#5a3348,#3a2136);display:flex;align-items:center;justify-content:center;color:#e8b4c8;font-size:9px;box-shadow:0 2px 6px #0006}
 .dom-layout{display:flex;gap:6px;align-items:stretch;flex:1;min-height:0}
-.dom-board-wrap{flex:1;min-width:0;margin:0;padding:8px 4px;border-top:1px solid var(--wezty-border,#e8a7c333);border-bottom:1px solid var(--wezty-border,#e8a7c333);position:relative;overflow:hidden;display:flex;flex-direction:column}
+.dom-board-wrap{flex:1;min-width:0;margin:0;padding:8px 4px;background:linear-gradient(180deg,rgba(24,12,20,.55),rgba(24,12,20,.42));border-radius:14px;border-top:1px solid var(--wezty-border,#e8a7c333);border-bottom:1px solid var(--wezty-border,#e8a7c333);position:relative;overflow:hidden;display:flex;flex-direction:column}
 .dom-pile-strip{flex:0 0 46px;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 2px;border:1px solid var(--wezty-border,#e8a7c355);border-radius:12px;background:rgba(255,255,255,.05);color:var(--wezty-text,#fff6ee);font-family:inherit;font-weight:800;font-size:12px;cursor:pointer}
 .dom-pile-strip:disabled{opacity:.55;cursor:default}
 .dom-pile-tiles{display:flex;flex-direction:column;gap:2px;align-items:center;overflow:hidden;flex:1}
@@ -958,15 +958,15 @@ h3{font-size:16px!important;margin:2px 0 4px!important}
 .dom-icon-btn{border:1px solid var(--wezty-border,#e8a7c366);border-radius:50%;width:44px;height:44px;background:linear-gradient(135deg,#d88aa5,#c0698c);color:#fff;font-size:22px;cursor:pointer;font-family:inherit;line-height:1}
 .dom-icon-btn.small{width:26px;height:26px;font-size:13px;background:var(--wezty-soft,rgba(49,27,67,.72));color:var(--wezty-text,#fff6ee)}
 #dominoGame:not(.center-hidden){display:flex;flex-direction:column;height:calc(100dvh - 150px);min-height:480px}
-.dom-board{display:flex;align-items:center;gap:3px;overflow-x:auto;overflow-y:hidden;padding:8px 4px;flex:1;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.dom-board{position:relative;overflow:hidden;padding:4px;flex:1;touch-action:none}
 .dom-board::-webkit-scrollbar{display:none}
 .dom-board-empty{margin:auto;color:var(--wezty-muted,#e3c8d4);font-size:12px;font-weight:700;text-align:center}
 .dom-ends{display:flex;justify-content:space-between;font-size:11px;font-weight:800;color:var(--wezty-muted,#e3c8d4);padding:0 6px}
 .dom-ends b{color:#f0c987}
 .dom-tile{flex:0 0 auto;display:flex;background:linear-gradient(160deg,#fffaf0,#f3e3c8);border:1px solid #c99a5b;border-radius:6px;box-shadow:0 3px 8px #0007,inset 0 1px 0 #fff;position:relative}
-.dom-tile.board{width:62px;height:34px}
-.dom-tile.board.double{width:34px;height:62px;flex-direction:column}
-.dom-tile.hand{width:58px;height:32px;cursor:pointer;padding:0;font-family:inherit;transition:transform .15s ease,box-shadow .15s ease}
+.dom-tile.board{position:absolute;width:62px;height:34px;transition:left .35s ease,top .35s ease,width .35s ease,height .35s ease}
+.dom-tile.board.double{flex-direction:column}
+.dom-tile.hand{width:58px;height:32px;cursor:grab;padding:0;font-family:inherit;transition:transform .15s ease,box-shadow .15s ease;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .dom-half{flex:1;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);padding:3px;box-sizing:border-box}
 .dom-half+.dom-half{border-inline-start:1px solid #c99a5b88}
 .dom-tile.board.double .dom-half+.dom-half{border-inline-start:0;border-top:1px solid #c99a5b88}
@@ -995,7 +995,18 @@ h3{font-size:16px!important;margin:2px 0 4px!important}
 .dom-hearts{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 .dom-hearts span{position:absolute;bottom:-10px;animation:domHeartUp 1.8s ease-out forwards}
 @keyframes domHeartUp{to{transform:translateY(-190px) rotate(24deg);opacity:0}}
-@media (prefers-reduced-motion:reduce){.dom-tile.dom-placed,.dom-tile.shake,.dom-turn.mine span,.dom-hearts span{animation:none!important}}
+.dom-tile.board.dom-end-target{outline:3px solid #f0c987;outline-offset:2px;box-shadow:0 0 18px #f0c987cc,0 3px 8px #0007;z-index:3}
+.dom-tile.board.dom-end-pulse{animation:domEndPulse .8s ease-in-out infinite}
+@keyframes domEndPulse{0%,100%{outline:2px solid #f0c98788;outline-offset:1px}50%{outline:3px solid #f0c987;outline-offset:3px}}
+.dom-drag-clone{position:fixed;z-index:40000;pointer-events:none;transform:translate(-50%,-60%) scale(1.18) rotate(-3deg);box-shadow:0 18px 34px #000a,0 0 0 2px #f0c98788;will-change:left,top}
+.dom-fly-clone{position:fixed;z-index:40000;pointer-events:none;transition:left .38s cubic-bezier(.2,.9,.3,1.15),top .38s cubic-bezier(.2,.9,.3,1.15),transform .38s ease,opacity .38s ease;will-change:left,top}
+.dom-tile.hand.dom-drag-source{opacity:.3}
+.dom-tile.hand.dom-drawn{animation:domDrawn .55s cubic-bezier(.2,1.6,.4,1)}
+@keyframes domDrawn{0%{transform:translateY(-34px) scale(1.3) rotateY(90deg);opacity:0}100%{transform:none;opacity:1}}
+.dom-confetti{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:5}
+.dom-confetti i{position:absolute;top:-14px;border-radius:2px;animation:domConfettiFall linear forwards}
+@keyframes domConfettiFall{to{transform:translateY(560px) rotate(680deg);opacity:.15}}
+@media (prefers-reduced-motion:reduce){.dom-tile.dom-placed,.dom-tile.shake,.dom-turn.mine span,.dom-hearts span,.dom-confetti i,.dom-tile.hand.dom-drawn,.dom-tile.board.dom-end-pulse{animation:none!important}}
 
 .timeline-entry{border-inline-start:2px solid var(--wezty-border,#e8a7c366);padding:4px 16px 18px;position:relative}
 .timeline-entry:before{content:"💗";position:absolute;inset-inline-start:-11px;top:2px;font-size:15px}
@@ -1094,18 +1105,12 @@ h3{font-size:16px!important;margin:2px 0 4px!important}
     </div>
     <button class="dom-pile-strip" type="button" id="dominoDraw" disabled aria-label="اسحب"><span>اسحب</span><span class="dom-pile-tiles" id="dominoPileTiles"></span><span id="dominoPileCount">0</span></button>
    </div>
-   <div class="dom-choice" id="dominoChoice">
-    <button class="dom-icon-btn" type="button" id="dominoPlayLeft" aria-label="حطها شمال">⬅️</button>
-    <button class="dom-icon-btn" type="button" id="dominoPlayRight" aria-label="حطها يمين">➡️</button>
-    <button class="dom-icon-btn small" type="button" id="dominoChoiceCancel" aria-label="إلغاء">✕</button>
-   </div>
    <div class="dom-hand" id="dominoMyHand" aria-label="قطعك"></div>
    <div class="dom-actions">
     <button class="dom-icon-btn" type="button" id="dominoNewRound" aria-label="جولة جديدة" title="جولة جديدة">↻</button>
     <button class="dom-icon-btn small" type="button" id="dominoNewMatch" aria-label="ماتش جديد" title="ماتش جديد">⟲</button>
    </div>
   </div>
-
 
  </main>
 </section>
@@ -4235,7 +4240,7 @@ function weztyFoodAnimAfterRender(st,matched,open,done,scores){
    while the domino panel is open. Guest preview renders as her, locked.
    Notification: Apps Script checkDomino (your-turn / opponent move). */
 const dominoRef=doc(db,"shared_pets","domino");
-let dominoState=null,dominoUnsub=null,dominoNotice="",dominoSelected=null,dominoBusy=false,dominoSeenSeq=null,dominoHealing=false;
+let dominoState=null,dominoUnsub=null,dominoNotice="",dominoSelected=null,dominoBusy=false,dominoSeenSeq=null,dominoHealing=false,dominoDrag=null,dominoSuppressClickUntil=0,dominoEndPos={};
 const DOMINO_PIPS={0:[],1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
 function dominoClone(v){return JSON.parse(JSON.stringify(v));}
 function dominoOther(who){return who==="admin"?"viewer":"admin";}
@@ -4393,6 +4398,33 @@ function dominoMaybeAutoPass(st){
  if(dominoAutoPassSeq===seq)return;dominoAutoPassSeq=seq;
  setTimeout(()=>dominoAct((cur,who)=>dominoApplyPass(cur,cur.turn)),600);
 }
+
+/* Snake layout: the whole chain always fits the board area — rows wrap
+   back on themselves and tiles shrink as the chain grows, so both open
+   ends stay fully on screen with no manual scrolling (his 2026-12-29
+   screenshot had both ends clipped at the screen edges). */
+function dominoLayoutBoard(board,boardEl){
+ const W=Math.max(200,(boardEl.clientWidth||320)-8),H=Math.max(160,(boardEl.clientHeight||300)-8);
+ const n=board.length;if(!n)return[];
+ let best=null;
+ for(let L=64;L>=30;L-=2){
+  const gap=3,perRow=Math.max(2,Math.floor((W+gap)/(L+gap)));
+  const rows=Math.ceil(n/perRow),rowH=Math.max(L*.72,(L/2)+10);
+  if(rows*rowH+(rows-1)*gap<=H){best={L,perRow,rowH,gap,rows};break;}
+  best={L,perRow,rowH:Math.min(rowH,(H-(rows-1)*gap)/rows),gap,rows};
+ }
+ const {L,perRow,rowH,gap,rows}=best;
+ const totalH=rows*rowH+(rows-1)*gap,y0=Math.max(2,(H-totalH)/2);
+ return board.map((t,i)=>{
+  const row=Math.floor(i/perRow),col=i%perRow,rev=row%2===1;
+  const inRow=Math.min(perRow,n-row*perRow);
+  const rowW=inRow*L+(inRow-1)*gap,x0=Math.max(2,(W-rowW)/2);
+  const slot=rev?(inRow-1-col):col;
+  const dbl=t[0]===t[1];
+  const w=dbl?L/2:L,h=dbl?Math.min(L,rowH+8):L/2;
+  return{x:x0+slot*(L+gap)+(L-w)/2,y:y0+row*(rowH+gap)+(rowH-h)/2,w,h,rev,dbl,L};
+ });
+}
 function renderDomino(){
  const status=gc("dominoStatus");if(!status)return;
  const st=dominoValid(dominoState)?dominoState:null;
@@ -4406,7 +4438,7 @@ function renderDomino(){
   gc("dominoMyHand").innerHTML="";gc("dominoBoard").innerHTML='<div class="dom-board-empty">🎲</div>';
   gc("dominoEnds").innerHTML="<span>⬅️ <b>—</b></span><span><b>—</b> ➡️</span>";
   gc("dominoDraw").disabled=true;dominoRenderPile(0);
-  gc("dominoChoice").classList.remove("show");return;
+  return;
  }
  const myTurn=st.phase==="playing"&&st.turn===me;
  const myHand=st.hands[me],oppHand=st.hands[opp];
@@ -4440,12 +4472,22 @@ function renderDomino(){
   ?(lm.end==="left"?0:st.board.length-1):-1;
  const animateSeq=dominoSeenSeq!==null&&(st.moveSeq||0)>dominoSeenSeq
   &&lm&&(lm.type==="play"||lm.type==="roundEnd")&&lm.tile;
- gc("dominoBoard").innerHTML=st.board.length
-  ?st.board.map((t,i)=>dominoTileHtml(t,"board"+(i===lastIdx?" dom-last":"")
-     +(i===lastIdx&&animateSeq?" dom-placed":""),'data-dom-board="'+i+'"')).join("")
-  :'<div class="dom-board-empty">🎲</div>';
  const boardEl=gc("dominoBoard");
- if(lm&&lm.end==="left")boardEl.scrollLeft=0;else boardEl.scrollLeft=boardEl.scrollWidth;
+ if(st.board.length){
+  const pos=dominoLayoutBoard(st.board,boardEl);
+  dominoEndPos={left:pos[0],right:pos[pos.length-1]};
+  const selT=dominoSelected?myHand.find(t=>dominoTileKey(t)===dominoSelected):null;
+  const pulseEnds=selT&&myTurn&&!guest?dominoPlayableEnds(selT,st):[];
+  boardEl.innerHTML=st.board.map((t,i)=>{
+   const q=pos[i],disp=q.rev&&!q.dbl?[t[1],t[0]]:t;
+   const isEnd=i===0?"left":(i===st.board.length-1?"right":null);
+   return dominoTileHtml(disp,"board"+(q.dbl?" double":"")+(i===lastIdx?" dom-last":"")
+     +(i===lastIdx&&animateSeq?" dom-placed":"")
+     +(isEnd&&pulseEnds.includes(isEnd)?" dom-end-pulse":""),
+     'data-dom-board="'+i+'"'+(isEnd?' data-dom-end="'+isEnd+'"':"")
+     +' style="left:'+q.x.toFixed(1)+'px;top:'+q.y.toFixed(1)+'px;width:'+q.w.toFixed(1)+'px;height:'+q.h.toFixed(1)+'px"');
+  }).join("");
+ }else{dominoEndPos={};boardEl.innerHTML='<div class="dom-board-empty">🎲</div>';}
  gc("dominoMyHand").innerHTML=myHand.map(t=>{
   const can=myTurn&&!guest&&dominoPlayableEnds(t,st).length;
   const sel=dominoSelected===dominoTileKey(t);
@@ -4458,22 +4500,27 @@ function renderDomino(){
  dominoRenderPile(st.boneyard.length);
  drawBtn.disabled=!(stuck&&st.boneyard.length&&dominoCanAct()&&!dominoBusy);
  dominoMaybeAutoPass(st);
- const selTile=dominoSelected?myHand.find(t=>dominoTileKey(t)===dominoSelected):null;
- const showChoice=!!(selTile&&myTurn&&e&&e.left!==e.right
-  &&dominoPlayableEnds(selTile,st).length===2);
- gc("dominoChoice").classList.toggle("show",showChoice);
 
 }
 function dominoCelebrate(){
  const wrap=gc("dominoBoardWrap");if(!wrap)return;
  if(!gc("gamesPage")?.classList.contains("active")||gc("dominoGame").classList.contains("center-hidden"))return;
- const layer=document.createElement("div");layer.className="dom-hearts";layer.setAttribute("aria-hidden","true");
- for(let i=0;i<14;i++){
-  const s=document.createElement("span");s.textContent=i%3?"💗":"✨";
-  s.style.left=(4+Math.random()*92)+"%";s.style.fontSize=(13+Math.random()*13)+"px";
-  s.style.animationDelay=(Math.random()*.5)+"s";layer.appendChild(s);
+ const st=dominoValid(dominoState)?dominoState:null;
+ if(!st||st.phase!=="roundOver"||st.winner==="tie")return;
+ if(st.winner!==dominoMyKey())return; /* gold confetti for the winner, inside Domino only */
+ if(wrap.querySelector(".dom-confetti"))return;
+ const layer=document.createElement("div");layer.className="dom-confetti";layer.setAttribute("aria-hidden","true");
+ const golds=["#f0c987","#d9a05b","#ffe6b0","#c98a3d","#fff3d6"];
+ for(let i=0;i<70;i++){
+  const c=document.createElement("i");
+  c.style.left=(Math.random()*100)+"%";
+  c.style.width=(5+Math.random()*6)+"px";c.style.height=(8+Math.random()*9)+"px";
+  c.style.background=golds[i%golds.length];
+  c.style.animationDuration=(1.6+Math.random()*1.4)+"s";
+  c.style.animationDelay=(Math.random()*.7)+"s";
+  layer.appendChild(c);
  }
- wrap.appendChild(layer);setTimeout(()=>layer.remove(),2600);
+ wrap.appendChild(layer);setTimeout(()=>layer.remove(),4200);
 }
 async function dominoAct(applyFn){
  if(window.weztyViewAsHer){dominoSetNotice("دي معاينة بعين وزه 👀 اللعب من حسابك انت يا عبدالرحمن.");return;}
@@ -4584,6 +4631,7 @@ document.querySelectorAll(".nav-btn").forEach(btn=>btn.addEventListener("click",
  if(btn.dataset.page!=="gamesPage")stopDominoListener();
 }));
 gc("dominoMyHand")?.addEventListener("click",event=>{
+ if(Date.now()<dominoSuppressClickUntil)return;
  const btn=event.target.closest("[data-dom-tile]");if(!btn)return;
  if(window.weztyViewAsHer){dominoSetNotice("دي معاينة بعين وزه 👀 اللعب من حسابك انت يا عبدالرحمن.");return;}
  const st=dominoValid(dominoState)?dominoState:null,me=dominoMyKey();
@@ -4599,22 +4647,125 @@ gc("dominoMyHand")?.addEventListener("click",event=>{
   return;
  }
  if(ends.length===2&&e&&e.left!==e.right){
-  dominoSelected=dominoTileKey(tile);dominoNotice="";
+  dominoSelected=dominoSelected===dominoTileKey(tile)?null:dominoTileKey(tile);dominoNotice="";
   renderDomino();return;
  }
  dominoAct((cur,who)=>dominoApplyPlay(cur,who,tile,ends[0]));
 });
-function dominoPlaySelected(end){
- const st=dominoValid(dominoState)?dominoState:null,me=dominoMyKey();
- const tile=st&&dominoSelected?st.hands[me].find(t=>dominoTileKey(t)===dominoSelected):null;
- if(!tile){dominoSelected=null;renderDomino();return;}
- dominoAct((cur,who)=>dominoApplyPlay(cur,who,tile,end));
+/* Drag a tile from the hand onto either open end (his pick instead of
+   left/right buttons). The valid end nearest the finger lights gold;
+   dropping anywhere else flies the tile back to the hand. Tap stays as
+   fallback: one end plays at once, both ends pulse and he taps an end. */
+function dominoDragEndAt(x,y,tile,st){
+ const boardEl=gc("dominoBoard");if(!boardEl||!st.board.length)return null;
+ const r=boardEl.getBoundingClientRect();
+ if(x<r.left-24||x>r.right+24||y<r.top-30||y>r.bottom+30)return null;
+ const ends=dominoPlayableEnds(tile,st);if(!ends.length)return null;
+ if(ends.length===1)return ends[0];
+ const c=end=>{const q=dominoEndPos[end];return q?{x:r.left+q.x+q.w/2,y:r.top+q.y+q.h/2}:null;};
+ const cl=c("left"),cr=c("right");if(!cl||!cr)return ends[0];
+ return Math.hypot(x-cl.x,y-cl.y)<=Math.hypot(x-cr.x,y-cr.y)?"left":"right";
 }
-gc("dominoPlayLeft")?.addEventListener("click",()=>dominoPlaySelected("left"));
-gc("dominoPlayRight")?.addEventListener("click",()=>dominoPlaySelected("right"));
-gc("dominoChoiceCancel")?.addEventListener("click",()=>{dominoSelected=null;dominoNotice="";renderDomino();});
-gc("dominoDraw")?.addEventListener("click",()=>dominoAct((cur,who)=>dominoApplyDraw(cur,who)));
+function dominoMarkEnd(end){
+ document.querySelectorAll("#dominoBoard [data-dom-end]").forEach(el=>{
+  el.classList.toggle("dom-end-target",el.dataset.domEnd===end);
+ });
+}
+function dominoFlyClone(clone,toRect,done){
+ clone.classList.remove("dom-drag-clone");clone.classList.add("dom-fly-clone");
+ clone.style.transform="translate(-50%,-50%) scale(1)";
+ requestAnimationFrame(()=>{clone.style.left=(toRect.left+toRect.width/2)+"px";
+  clone.style.top=(toRect.top+toRect.height/2)+"px";});
+ setTimeout(()=>{clone.remove();if(done)done();},400);
+}
+gc("dominoMyHand")?.addEventListener("pointerdown",event=>{
+ const btn=event.target.closest("[data-dom-tile]");if(!btn||dominoDrag)return;
+ const st=dominoValid(dominoState)?dominoState:null,me=dominoMyKey();
+ if(!st||st.phase!=="playing"||st.turn!==me||window.weztyViewAsHer||dominoBusy)return;
+ const tile=st.hands[me].find(t=>dominoTileKey(t)===btn.dataset.domTile);
+ if(!tile)return;
+ dominoDrag={tile,btn,x0:event.clientX,y0:event.clientY,active:false,clone:null,end:null,pointerId:event.pointerId};
+ try{btn.setPointerCapture(event.pointerId);}catch(e){}
+});
+gc("dominoMyHand")?.addEventListener("pointermove",event=>{
+ const d=dominoDrag;if(!d||event.pointerId!==d.pointerId)return;
+ if(!d.active){
+  if(Math.hypot(event.clientX-d.x0,event.clientY-d.y0)<9)return;
+  d.active=true;dominoSuppressClickUntil=Date.now()+600;
+  const r=d.btn.getBoundingClientRect();
+  d.clone=d.btn.cloneNode(true);d.clone.className="dom-tile hand dom-drag-clone";
+  d.clone.style.width=r.width+"px";d.clone.style.height=r.height+"px";
+  document.body.appendChild(d.clone);d.btn.classList.add("dom-drag-source");
+  if(navigator.vibrate)navigator.vibrate(12);
+ }
+ event.preventDefault();
+ d.clone.style.left=event.clientX+"px";d.clone.style.top=event.clientY+"px";
+ const st=dominoValid(dominoState)?dominoState:null;
+ d.end=st?dominoDragEndAt(event.clientX,event.clientY,d.tile,st):null;
+ dominoMarkEnd(d.end);
+});
+function dominoDragFinish(event,cancelled){
+ const d=dominoDrag;if(!d||event.pointerId!==d.pointerId)return;
+ dominoDrag=null;dominoMarkEnd(null);
+ if(!d.active)return; /* plain tap: click handler takes it */
+ dominoSuppressClickUntil=Date.now()+600;
+ d.btn.classList.remove("dom-drag-source");
+ const st=dominoValid(dominoState)?dominoState:null;
+ const end=!cancelled&&st?dominoDragEndAt(event.clientX,event.clientY,d.tile,st):null;
+ if(end){
+  const endEl=document.querySelector('#dominoBoard [data-dom-end="'+end+'"]');
+  const tile=d.tile;
+  if(endEl)dominoFlyClone(d.clone,endEl.getBoundingClientRect());
+  else d.clone.remove();
+  dominoSelected=null;
+  setTimeout(()=>dominoAct((cur,who)=>dominoApplyPlay(cur,who,tile,end)),endEl?180:0);
+ }else{
+  dominoFlyClone(d.clone,d.btn.getBoundingClientRect());
+ }
+}
+gc("dominoMyHand")?.addEventListener("pointerup",e=>dominoDragFinish(e,false));
+gc("dominoMyHand")?.addEventListener("pointercancel",e=>dominoDragFinish(e,true));
+/* Tap fallback for a both-ends tile: tap the pulsing end itself. */
+gc("dominoBoard")?.addEventListener("click",event=>{
+ const endEl=event.target.closest("[data-dom-end]");if(!endEl||!dominoSelected)return;
+ const st=dominoValid(dominoState)?dominoState:null,me=dominoMyKey();
+ const tile=st?st.hands[me].find(t=>dominoTileKey(t)===dominoSelected):null;
+ if(!tile||st.turn!==me)return;
+ const end=endEl.dataset.domEnd;
+ if(!dominoPlayableEnds(tile,st).includes(end))return;
+ dominoSelected=null;
+ dominoAct((cur,who)=>dominoApplyPlay(cur,who,tile,end));
+});
+/* Draw: the tile flies from the side pile down into the hand, then the
+   drawn face pops in. */
+gc("dominoDraw")?.addEventListener("click",async()=>{
+ const btn=gc("dominoDraw");if(!btn||btn.disabled||dominoBusy)return;
+ const st=dominoValid(dominoState)?dominoState:null,me=dominoMyKey();
+ const before=st?st.hands[me].map(dominoTileKey):[];
+ const pileRect=btn.getBoundingClientRect(),handEl=gc("dominoMyHand");
+ const handRect=handEl?handEl.getBoundingClientRect():pileRect;
+ const fly=document.createElement("span");fly.className="dom-tile hand dom-fly-clone";
+ fly.style.width="58px";fly.style.height="32px";
+ fly.style.background="linear-gradient(150deg,#5a3348,#3a2136)";
+ fly.style.left=(pileRect.left+pileRect.width/2)+"px";
+ fly.style.top=(pileRect.top+40)+"px";
+ fly.style.transform="translate(-50%,-50%) rotate(90deg)";
+ document.body.appendChild(fly);
+ requestAnimationFrame(()=>{fly.style.left=(handRect.left+handRect.width/2)+"px";
+  fly.style.top=(handRect.top+handRect.height/2)+"px";
+  fly.style.transform="translate(-50%,-50%) rotate(0deg) scale(1.1)";});
+ setTimeout(()=>fly.remove(),430);
+ await dominoAct((cur,who)=>dominoApplyDraw(cur,who));
+ for(let tries=0;tries<8;tries++){
+  const after=dominoValid(dominoState)?dominoState:null;
+  const fresh=after?after.hands[me].map(dominoTileKey).find(k=>!before.includes(k)):null;
+  const el=fresh?document.querySelector('[data-dom-tile="'+fresh+'"]'):null;
+  if(el){el.classList.add("dom-drawn");break;}
+  await new Promise(r=>setTimeout(r,120));
+ }
+});
 gc("dominoNewRound")?.addEventListener("click",()=>dominoStartRound(false));
+addEventListener("resize",()=>{if(dominoUnsub)renderDomino();});
 gc("dominoNewMatch")?.addEventListener("click",()=>dominoStartRound(true));
 
 
