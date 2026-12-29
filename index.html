@@ -995,6 +995,9 @@ h3{font-size:16px!important;margin:2px 0 4px!important}
 .dom-hearts{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 .dom-hearts span{position:absolute;bottom:-10px;animation:domHeartUp 1.8s ease-out forwards}
 @keyframes domHeartUp{to{transform:translateY(-190px) rotate(24deg);opacity:0}}
+.dom-half.dom-open{background:radial-gradient(circle at 50% 50%,#ffe9b8,#f6cf7d);box-shadow:inset 0 0 0 2px #e8b34b,inset 0 0 14px #f0c987cc;border-radius:5px}
+.dom-half.dom-open .dom-pip.on{background:radial-gradient(circle at 35% 30%,#9a6414,#4a2c05);box-shadow:0 0 5px #e8b34b}
+.dom-ends b{text-shadow:0 0 8px #f0c98799}
 .dom-tile.board.dom-end-target{outline:3px solid #f0c987;outline-offset:2px;box-shadow:0 0 18px #f0c987cc,0 3px 8px #0007;z-index:3}
 .dom-tile.board.dom-end-pulse{animation:domEndPulse .8s ease-in-out infinite}
 .dom-tile.board.dom-end-pulse{outline:3px solid #f0c987;outline-offset:2px}
@@ -4371,13 +4374,15 @@ function dominoCanAct(){
  const uid=auth.currentUser.uid;
  return (dominoMyKey()==="admin"&&uid===WEZTY_ADMIN_UID)||(dominoMyKey()==="viewer"&&uid===WEZTY_VIEWER_UID);
 }
-function dominoHalfHtml(n){
+function dominoHalfHtml(n,open){
  let cells="";for(let i=0;i<9;i++)cells+='<span class="dom-pip'+(DOMINO_PIPS[n].includes(i)?" on":"")+'"></span>';
- return '<span class="dom-half">'+cells+"</span>";
+ return '<span class="dom-half'+(open?" dom-open":"")+'">'+cells+"</span>";
 }
-function dominoTileHtml(tile,cls,extra){
+function dominoTileHtml(tile,cls,extra,openHalf){
  return '<span class="dom-tile '+cls+(tile[0]===tile[1]?" double":"")+'" '+(extra||"")
-  +' aria-label="قطعة '+tile[0]+" و "+tile[1]+'">'+dominoHalfHtml(tile[0])+dominoHalfHtml(tile[1])+"</span>";
+  +' aria-label="قطعة '+tile[0]+" و "+tile[1]+'">'
+  +dominoHalfHtml(tile[0],openHalf===0||openHalf==="both")
+  +dominoHalfHtml(tile[1],openHalf===1||openHalf==="both")+"</span>";
 }
 function dominoSetNotice(msg){dominoNotice=msg||"";renderDomino();}
 function dominoLastMoveText(st){
@@ -4403,31 +4408,46 @@ function dominoMaybeAutoPass(st){
  setTimeout(()=>dominoAct((cur,who)=>dominoApplyPass(cur,cur.turn)),600);
 }
 
-/* Snake layout: the whole chain always fits the board area — rows wrap
-   back on themselves and tiles shrink as the chain grows, so both open
-   ends stay fully on screen with no manual scrolling (his 2026-12-29
-   screenshot had both ends clipped at the screen edges). */
+/* Snake layout: one connected chain — tiles touch end to end (1px seam),
+   rows sit directly on each other and alternate direction, anchored to
+   the block edges so each row starts under the previous row's end (his
+   2026-12-29 screenshot had tiles floating apart with big gaps). Doubles
+   stay crosswise but only take half a slot, so neighbours touch them too.
+   Tiles shrink as the chain grows; both open ends always fit, no scroll. */
 function dominoLayoutBoard(board,boardEl){
  const W=Math.max(200,(boardEl.clientWidth||320)-8),H=Math.max(160,(boardEl.clientHeight||300)-8);
  const n=board.length;if(!n)return[];
- let best=null;
- for(let L=64;L>=30;L-=2){
-  const gap=3,perRow=Math.max(2,Math.floor((W+gap)/(L+gap)));
-  const rows=Math.ceil(n/perRow),rowH=Math.max(L*.72,(L/2)+10);
-  if(rows*rowH+(rows-1)*gap<=H){best={L,perRow,rowH,gap,rows};break;}
-  best={L,perRow,rowH:Math.min(rowH,(H-(rows-1)*gap)/rows),gap,rows};
+ const gap=1;
+ function pack(L){
+  const rows=[];let cur=[],curW=0;
+  for(let i=0;i<n;i++){
+   const w=board[i][0]===board[i][1]?L/2:L;
+   if(cur.length&&curW+gap+w>W){rows.push({idx:cur,w:curW});cur=[];curW=0;}
+   curW+=cur.length?gap+w:w;cur.push(i);
+  }
+  if(cur.length)rows.push({idx:cur,w:curW});
+  const rowH=L*.72,totalH=rows.length*rowH+(rows.length-1)*gap;
+  return{rows,rowH,totalH,blockW:Math.max(...rows.map(r=>r.w))};
  }
- const {L,perRow,rowH,gap,rows}=best;
- const totalH=rows*rowH+(rows-1)*gap,y0=Math.max(2,(H-totalH)/2);
- return board.map((t,i)=>{
-  const row=Math.floor(i/perRow),col=i%perRow,rev=row%2===1;
-  const inRow=Math.min(perRow,n-row*perRow);
-  const rowW=inRow*L+(inRow-1)*gap,x0=Math.max(2,(W-rowW)/2);
-  const slot=rev?(inRow-1-col):col;
-  const dbl=t[0]===t[1];
-  const w=dbl?L/2:L,h=dbl?Math.min(L,rowH+8):L/2;
-  return{x:x0+slot*(L+gap)+(L-w)/2,y:y0+row*(rowH+gap)+(rowH-h)/2,w,h,rev,dbl,L};
+ let L=76,best=pack(L);
+ while(L>28&&best.totalH>H){L-=2;best=pack(L);}
+ const scale=Math.min(1,H/best.totalH,W/best.blockW);
+ const sL=L*scale,sGap=gap*scale,rowH=best.rowH*scale;
+ const blockW=best.blockW*scale,totalH=best.totalH*scale;
+ const xBlock=Math.max(2,(W-blockW)/2),y0=Math.max(2,(H-totalH)/2);
+ const out=new Array(n);
+ best.rows.forEach((row,r)=>{
+  const rev=r%2===1;
+  let cursor=rev?xBlock+blockW:xBlock;
+  for(const i of row.idx){
+   const t=board[i],dbl=t[0]===t[1];
+   const w=(dbl?sL/2:sL),h=dbl?rowH:sL*.68;
+   if(rev)cursor-=w;
+   out[i]={x:cursor,y:y0+r*(rowH+sGap)+(rowH-h)/2,w,h,rev,dbl,L:sL};
+   cursor+=rev?-sGap:w+sGap;
+  }
  });
+ return out;
 }
 function renderDomino(){
  const status=gc("dominoStatus");if(!status)return;
@@ -4487,11 +4507,16 @@ function renderDomino(){
   boardEl.innerHTML=st.board.map((t,i)=>{
    const q=pos[i],disp=q.rev&&!q.dbl?[t[1],t[0]]:t;
    const isEnd=i===0?"left":(i===st.board.length-1?"right":null);
+   /* Gold-glow the open half of each end tile: the number you can play
+      on. Facing side depends on snake direction; a lone tile / double
+      glows both halves. */
+   const openHalf=!isEnd?null:(st.board.length===1||q.dbl?"both"
+     :isEnd==="left"?(q.rev?1:0):(q.rev?0:1));
    return dominoTileHtml(disp,"board"+(q.dbl?" double":"")+(i===lastIdx?" dom-last":"")
      +(i===lastIdx&&animateSeq?" dom-placed":"")
      +(isEnd&&pulseEnds.includes(isEnd)?" dom-end-pulse":""),
      'data-dom-board="'+i+'"'+(isEnd?' data-dom-end="'+isEnd+'"':"")
-     +' style="transform:translate3d('+q.x.toFixed(1)+'px,'+q.y.toFixed(1)+'px,0);width:'+q.w.toFixed(1)+'px;height:'+q.h.toFixed(1)+'px"');
+     +' style="transform:translate3d('+q.x.toFixed(1)+'px,'+q.y.toFixed(1)+'px,0);width:'+q.w.toFixed(1)+'px;height:'+q.h.toFixed(1)+'px"',openHalf);
   }).join("");
  }else{dominoEndPos={};boardEl.innerHTML='<div class="dom-board-empty">🎲</div>';}
  gc("dominoMyHand").innerHTML=myHand.map(t=>{
