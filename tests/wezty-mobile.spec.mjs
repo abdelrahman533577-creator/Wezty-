@@ -576,7 +576,7 @@ function dominoState(overrides = {}) {
   };
 }
 
-test('Domino renders board, hidden opponent backs, score and turn; both-ends tile asks which end', async ({ page }) => {
+test('Domino renders board, hidden opponent backs, score and turn; drag tile to an end, tap-end fallback', async ({ page }) => {
   await openWezty(page);
   await openDomino(page);
 
@@ -598,10 +598,28 @@ test('Domino renders board, hidden opponent backs, score and turn; both-ends til
   await expect(page.locator('#dominoStatus')).toContainText('ما تطابقش الطرفين');
   await expect(page.locator('#dominoBoard [data-dom-board]')).toHaveCount(3);
 
-  // 6|5 matches both ends (6 left, 5 right): choice appears, play left.
-  await page.locator('[data-dom-tile="6-5"]').tap();
-  await expect(page.locator('#dominoChoice')).toHaveClass(/show/);
-  await page.locator('#dominoPlayLeft').tap();
+  // No left/right choice buttons anymore.
+  await expect(page.locator('#dominoChoice')).toHaveCount(0);
+  // 6|5 matches both ends (6 left, 5 right): drag it onto the left end.
+  const tileBox = await page.locator('[data-dom-tile="6-5"]').boundingBox();
+  const leftBox = await page.locator('#dominoBoard [data-dom-end="left"]').boundingBox();
+  await page.evaluate(([x0, y0, x1, y1]) => {
+    const btn = document.querySelector('[data-dom-tile="6-5"]');
+    const fire = (type, x, y) => btn.dispatchEvent(new PointerEvent(type, {
+      bubbles: true, pointerId: 7, clientX: x, clientY: y, isPrimary: true,
+    }));
+    fire('pointerdown', x0, y0);
+    fire('pointermove', (x0 + x1) / 2, (y0 + y1) / 2);
+    fire('pointermove', x1, y1);
+  }, [tileBox.x + tileBox.width / 2, tileBox.y + tileBox.height / 2,
+      leftBox.x + leftBox.width / 2, leftBox.y + leftBox.height / 2]);
+  await expect(page.locator('.dom-drag-clone')).toHaveCount(1);
+  await expect(page.locator('#dominoBoard [data-dom-end="left"]')).toHaveClass(/dom-end-target/);
+  await page.evaluate(([x1, y1]) => {
+    document.querySelector('[data-dom-tile="6-5"]').dispatchEvent(new PointerEvent('pointerup', {
+      bubbles: true, pointerId: 7, clientX: x1, clientY: y1, isPrimary: true,
+    }));
+  }, [leftBox.x + leftBox.width / 2, leftBox.y + leftBox.height / 2]);
   await expect(page.locator('#dominoBoard [data-dom-board]')).toHaveCount(4);
   await expect(page.locator('#dominoBoard [data-dom-board="0"]')).toHaveAttribute('aria-label', 'قطعة 5 و 6');
   await expect(page.locator('#dominoMyHand [data-dom-tile]')).toHaveCount(6);
@@ -746,4 +764,80 @@ test('Domino guest preview sees her side but cannot play or write', async ({ pag
   const after = await getDominoState(page);
   expect(after.moveSeq).toBe(before.moveSeq);
   expect(after.roundId).toBe(before.roundId);
+});
+
+test('Domino long chain snakes to fit: both open ends fully inside the board, no scrolling', async ({ page }) => {
+  await openWezty(page);
+  // 16-tile chain like his screenshot (ends were clipped at screen edges).
+  const chain = [[6,5],[5,5],[5,4],[4,4],[4,3],[3,3],[3,2],[2,2],[2,1],[1,1],[1,0],[0,0],[0,6],[6,4],[4,2],[2,0]];
+  await setDominoState(page, dominoState({
+    board: chain, hands: { admin: [[6, 0], [1, 4]], viewer: [[3, 6]] },
+    boneyard: Array.from({ length: 11 }, (_, i) => [i % 7, (i + 2) % 7]),
+  }));
+  await openDomino(page);
+  await expect(page.locator('#dominoBoard [data-dom-board]')).toHaveCount(16);
+  const fit = await page.evaluate(() => {
+    const board = document.getElementById('dominoBoard').getBoundingClientRect();
+    const tiles = [...document.querySelectorAll('#dominoBoard [data-dom-board]')];
+    const boxes = tiles.map((t) => t.getBoundingClientRect());
+    return {
+      allInside: boxes.every((b) => b.left >= board.left - 1 && b.right <= board.right + 1
+        && b.top >= board.top - 1 && b.bottom <= board.bottom + 1),
+      noScroll: document.getElementById('dominoBoard').scrollWidth
+        <= document.getElementById('dominoBoard').clientWidth + 1,
+      rows: new Set(boxes.map((b) => Math.round(b.top / 10))).size,
+    };
+  });
+  expect(fit.allInside).toBe(true);
+  expect(fit.noScroll).toBe(true);
+  expect(fit.rows).toBeGreaterThan(1); // wrapped into a snake, not one clipped row
+  await page.screenshot({ path: process.env.HOME + '/workspace/wezty-domino-preview3.png' });
+});
+
+test('Domino invalid drag flies back; tap both-ends tile then tap pulsing end plays it', async ({ page }) => {
+  await openWezty(page);
+  await openDomino(page);
+  // Drag 6|5 to empty space below the board: nothing plays, tile returns.
+  const tileBox = await page.locator('[data-dom-tile="6-5"]').boundingBox();
+  await page.evaluate(([x0, y0]) => {
+    const btn = document.querySelector('[data-dom-tile="6-5"]');
+    const fire = (type, x, y) => btn.dispatchEvent(new PointerEvent(type, {
+      bubbles: true, pointerId: 9, clientX: x, clientY: y, isPrimary: true,
+    }));
+    fire('pointerdown', x0, y0);
+    fire('pointermove', x0 - 90, y0 + 30);
+    fire('pointerup', x0 - 90, y0 + 30);
+  }, [tileBox.x + tileBox.width / 2, tileBox.y + tileBox.height / 2]);
+  await page.waitForTimeout(600);
+  await expect(page.locator('#dominoBoard [data-dom-board]')).toHaveCount(3);
+  await expect(page.locator('.dom-drag-clone, .dom-fly-clone')).toHaveCount(0);
+
+  // Tap fallback: select the both-ends tile, both ends pulse, tap right end.
+  await page.locator('[data-dom-tile="6-5"]').tap();
+  await expect(page.locator('#dominoBoard .dom-end-pulse')).toHaveCount(2);
+  await page.locator('#dominoBoard [data-dom-end="right"]').tap();
+  await expect(page.locator('#dominoBoard [data-dom-board]')).toHaveCount(4);
+  const state = await getDominoState(page);
+  expect(state.board[3]).toBe('5-6');
+});
+
+test('Domino draw flies a tile from the pile into the hand; winner gets gold confetti inside Domino only', async ({ page }) => {
+  await openWezty(page);
+  await setDominoState(page, dominoState({
+    hands: { admin: [[0, 1]], viewer: [[3, 3]] }, boneyard: [[0, 6], [1, 1]],
+  }));
+  await openDomino(page);
+  await page.locator('#dominoDraw').tap();
+  await expect(page.locator('.dom-fly-clone')).toHaveCount(1);
+  await expect(page.locator('#dominoMyHand [data-dom-tile]')).toHaveCount(2);
+  await expect(page.locator('#dominoMyHand .dom-drawn')).toHaveCount(1);
+
+  // Win the round: gold confetti appears inside the domino board wrap only.
+  await setDominoState(page, dominoState());
+  await page.locator('#dominoGame [data-center-back]').tap();
+  await page.locator('#openDomino').tap();
+  await page.locator('[data-dom-tile="6-1"]').tap();
+  await expect(page.locator('#dominoStatus')).toContainText('كسب الجولة');
+  await expect(page.locator('#dominoBoardWrap .dom-confetti i')).toHaveCount(70);
+  await expect(page.locator('#foodMemory .dom-confetti')).toHaveCount(0);
 });
