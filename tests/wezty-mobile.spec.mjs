@@ -786,12 +786,28 @@ test('Domino long chain snakes to fit: both open ends fully inside the board, no
       noScroll: document.getElementById('dominoBoard').scrollWidth
         <= document.getElementById('dominoBoard').clientWidth + 1,
       rows: new Set(boxes.map((b) => Math.round(b.top / 10))).size,
+      // Connected chain: consecutive tiles in a row touch (<=2px seam),
+      // and stacked rows sit directly on each other (<=6px).
+      maxSeam: Math.max(...boxes.slice(1).map((b, i) => {
+        const a = boxes[i];
+        const sameRow = Math.abs(a.top - b.top) < a.height / 2;
+        return sameRow ? Math.abs(Math.max(a.left, b.left) - Math.min(a.right, b.right)) : 0;
+      })),
+      maxRowGap: (() => {
+        const tops = [...new Set(boxes.map((b) => Math.round(b.top)))].sort((x, y) => x - y);
+        const heights = tops.map((t) => Math.max(...boxes.filter((b) => Math.round(b.top) === t).map((b) => b.height)));
+        return Math.max(...tops.slice(1).map((t, i) => t - (tops[i] + heights[i])));
+      })(),
     };
   });
   expect(fit.allInside).toBe(true);
   expect(fit.noScroll).toBe(true);
   expect(fit.rows).toBeGreaterThan(1); // wrapped into a snake, not one clipped row
-  await page.screenshot({ path: process.env.HOME + '/workspace/wezty-domino-preview3.png' });
+  expect(fit.maxSeam).toBeLessThanOrEqual(2); // tiles touch end to end
+  expect(fit.maxRowGap).toBeLessThanOrEqual(6); // rows stacked tight
+  // Open-end halves glow gold (one per chain end).
+  await expect(page.locator('#dominoBoard .dom-half.dom-open')).toHaveCount(2);
+  await page.screenshot({ path: process.env.HOME + '/workspace/wezty-domino-preview4.png' });
 });
 
 test('Domino invalid drag flies back; tap both-ends tile then tap pulsing end plays it', async ({ page }) => {
