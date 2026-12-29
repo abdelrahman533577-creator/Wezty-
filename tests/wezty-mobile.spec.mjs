@@ -793,6 +793,9 @@ test('Domino long chain snakes to fit: both open ends fully inside the board, no
         const sameRow = Math.abs(a.top - b.top) < a.height / 2;
         return sameRow ? Math.abs(Math.max(a.left, b.left) - Math.min(a.right, b.right)) : 0;
       })),
+      // Elongated classic tiles: length ~2x width (board + hand).
+      ratios: boxes.map((b) => Math.max(b.width, b.height) / Math.min(b.width, b.height)),
+      handRatio: (() => { const h = document.querySelector('#dominoMyHand [data-dom-tile]').getBoundingClientRect(); return h.width / h.height; })(),
       maxRowGap: (() => {
         const tops = [...new Set(boxes.map((b) => Math.round(b.top)))].sort((x, y) => x - y);
         const heights = tops.map((t) => Math.max(...boxes.filter((b) => Math.round(b.top) === t).map((b) => b.height)));
@@ -804,10 +807,12 @@ test('Domino long chain snakes to fit: both open ends fully inside the board, no
   expect(fit.noScroll).toBe(true);
   expect(fit.rows).toBeGreaterThan(1); // wrapped into a snake, not one clipped row
   expect(fit.maxSeam).toBeLessThanOrEqual(2); // tiles touch end to end
-  expect(fit.maxRowGap).toBeLessThanOrEqual(6); // rows stacked tight
+  expect(fit.maxRowGap).toBeLessThanOrEqual(30); // elongated 2:1 tiles + full-length doubles set row pitch
+  for (const r of fit.ratios) { expect(r).toBeGreaterThan(1.9); expect(r).toBeLessThan(2.1); }
+  expect(fit.handRatio).toBeGreaterThan(1.9);
   // Open-end halves glow gold (one per chain end).
   await expect(page.locator('#dominoBoard .dom-half.dom-open')).toHaveCount(2);
-  await page.screenshot({ path: process.env.HOME + '/workspace/wezty-domino-preview4.png' });
+  await page.screenshot({ path: process.env.HOME + '/workspace/wezty-domino-preview5.png' });
 });
 
 test('Domino invalid drag flies back; tap both-ends tile then tap pulsing end plays it', async ({ page }) => {

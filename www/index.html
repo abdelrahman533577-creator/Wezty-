@@ -948,7 +948,7 @@ h3{font-size:16px!important;margin:2px 0 4px!important}
 @keyframes domTurnPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
 .dom-label{text-align:center;font-size:12px;font-weight:800;color:var(--wezty-muted,#e3c8d4);margin:4px 0 3px}
 .dom-backs{display:flex;justify-content:center;gap:4px;flex-wrap:wrap;min-height:30px}
-.dom-back{width:17px;height:28px;border-radius:4px;border:1px solid #d9a05b88;background:linear-gradient(150deg,#5a3348,#3a2136);display:flex;align-items:center;justify-content:center;color:#e8b4c8;font-size:9px;box-shadow:0 2px 6px #0006}
+.dom-back{width:15px;height:30px;border-radius:4px;border:1px solid #d9a05b88;background:linear-gradient(150deg,#5a3348,#3a2136);display:flex;align-items:center;justify-content:center;color:#e8b4c8;font-size:9px;box-shadow:0 2px 6px #0006}
 .dom-layout{display:flex;gap:6px;align-items:stretch;flex:1;min-height:0}
 .dom-board-wrap{flex:1;min-width:0;margin:0;padding:8px 4px;background:linear-gradient(180deg,rgba(24,12,20,.55),rgba(24,12,20,.42));border-radius:14px;border-top:1px solid var(--wezty-border,#e8a7c333);border-bottom:1px solid var(--wezty-border,#e8a7c333);position:relative;overflow:hidden;display:flex;flex-direction:column}
 .dom-pile-strip{flex:0 0 46px;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 2px;border:1px solid var(--wezty-border,#e8a7c355);border-radius:12px;background:rgba(255,255,255,.05);color:var(--wezty-text,#fff6ee);font-family:inherit;font-weight:800;font-size:12px;cursor:pointer}
@@ -964,9 +964,9 @@ h3{font-size:16px!important;margin:2px 0 4px!important}
 .dom-ends{display:flex;justify-content:space-between;font-size:11px;font-weight:800;color:var(--wezty-muted,#e3c8d4);padding:0 6px}
 .dom-ends b{color:#f0c987}
 .dom-tile{flex:0 0 auto;display:flex;background:linear-gradient(160deg,#fffaf0,#f3e3c8);border:1px solid #c99a5b;border-radius:6px;box-shadow:0 3px 8px #0007,inset 0 1px 0 #fff;position:relative}
-.dom-tile.board{position:absolute;left:0;top:0;width:62px;height:34px;transition:transform .3s ease;will-change:transform;contain:layout style}
+.dom-tile.board{position:absolute;left:0;top:0;width:64px;height:32px;transition:transform .3s ease;will-change:transform;contain:layout style}
 .dom-tile.board.double{flex-direction:column}
-.dom-tile.hand{width:58px;height:32px;cursor:grab;padding:0;font-family:inherit;transition:transform .15s ease,box-shadow .15s ease;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.dom-tile.hand{width:64px;height:32px;cursor:grab;padding:0;font-family:inherit;transition:transform .15s ease,box-shadow .15s ease;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .dom-half{flex:1;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);padding:3px;box-sizing:border-box}
 .dom-half+.dom-half{border-inline-start:1px solid #c99a5b88}
 .dom-tile.board.double .dom-half+.dom-half{border-inline-start:0;border-top:1px solid #c99a5b88}
@@ -4411,8 +4411,9 @@ function dominoMaybeAutoPass(st){
 /* Snake layout: one connected chain — tiles touch end to end (1px seam),
    rows sit directly on each other and alternate direction, anchored to
    the block edges so each row starts under the previous row's end (his
-   2026-12-29 screenshot had tiles floating apart with big gaps). Doubles
-   stay crosswise but only take half a slot, so neighbours touch them too.
+   2026-12-29 screenshot had tiles floating apart with big gaps). Tiles keep classic elongated 2:1 proportions (his correction:
+   the tile itself مطوّلة, not wide/squarish); doubles stay crosswise
+   full-length but only take half a slot, so neighbours touch them too.
    Tiles shrink as the chain grows; both open ends always fit, no scroll. */
 function dominoLayoutBoard(board,boardEl){
  const W=Math.max(200,(boardEl.clientWidth||320)-8),H=Math.max(160,(boardEl.clientHeight||300)-8);
@@ -4426,10 +4427,10 @@ function dominoLayoutBoard(board,boardEl){
    curW+=cur.length?gap+w:w;cur.push(i);
   }
   if(cur.length)rows.push({idx:cur,w:curW});
-  const rowH=L*.72,totalH=rows.length*rowH+(rows.length-1)*gap;
+  const rowH=L*.78,totalH=rows.length*rowH+(rows.length-1)*gap+L*.22;/* +double overhang */
   return{rows,rowH,totalH,blockW:Math.max(...rows.map(r=>r.w))};
  }
- let L=76,best=pack(L);
+ let L=96,best=pack(L);
  while(L>28&&best.totalH>H){L-=2;best=pack(L);}
  const scale=Math.min(1,H/best.totalH,W/best.blockW);
  const sL=L*scale,sGap=gap*scale,rowH=best.rowH*scale;
@@ -4441,9 +4442,9 @@ function dominoLayoutBoard(board,boardEl){
   let cursor=rev?xBlock+blockW:xBlock;
   for(const i of row.idx){
    const t=board[i],dbl=t[0]===t[1];
-   const w=(dbl?sL/2:sL),h=dbl?rowH:sL*.68;
+   const w=(dbl?sL/2:sL),h=dbl?sL:sL/2;
    if(rev)cursor-=w;
-   out[i]={x:cursor,y:y0+r*(rowH+sGap)+(rowH-h)/2,w,h,rev,dbl,L:sL};
+   out[i]={x:cursor,y:y0+sL*.11+r*(rowH+sGap)+(rowH-h)/2,w,h,rev,dbl,L:sL};
    cursor+=rev?-sGap:w+sGap;
   }
  });
