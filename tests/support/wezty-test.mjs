@@ -73,6 +73,19 @@ function fakeSeed() {
         resolving: false,
         updatedAtMs: now,
       },
+      'shared_pets/domino': {
+        version: 1, roundId: 'fake-domino-round', roundNumber: 2, phase: 'playing',
+        hands: {
+          admin: [[6, 5], [5, 5], [0, 6], [3, 3], [2, 4], [1, 4], [0, 1]],
+          viewer: [[4, 4], [2, 2], [1, 1], [0, 0], [2, 6], [1, 5], [3, 4]],
+        },
+        boneyard: [[0, 2], [0, 3], [0, 4], [0, 5], [1, 2], [1, 3], [1, 6], [2, 3], [2, 5], [4, 5], [4, 6]],
+        board: [[6, 6], [6, 3], [3, 5]],
+        turn: 'admin', starter: 'viewer', consecutivePasses: 0,
+        scores: { admin: 12, viewer: 8 }, winner: null, winReason: null, roundPoints: 0,
+        moveSeq: 9, lastMove: { by: 'viewer', type: 'play', tile: [3, 5], end: 'right', atMs: now },
+        startedBy: 'viewer', updatedAtMs: now,
+      },
       'wezty_photos_text/main': { pinnedPhotoId: null },
     },
     collections: {
