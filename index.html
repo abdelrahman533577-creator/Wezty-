@@ -937,6 +937,59 @@ h3{font-size:16px!important;margin:2px 0 4px!important}
 .food-cell:disabled{cursor:default}
 .food-score{display:flex;justify-content:center;gap:22px;flex-wrap:wrap;font-weight:800;margin-top:8px}
 .timeline-page{max-width:560px;margin:0 auto;padding:18px 16px 110px;text-align:right}
+
+/* ===== Domino (2026-12-29): two-player double-six, Amber Candle ivory
+   tiles, no cards — board and hands sit on the theme background. ===== */
+.dom-score{text-align:center;font-weight:800;font-size:14px;margin-top:4px;color:var(--wezty-text,#fff6ee)}
+.dom-score small{display:block;font-weight:700;font-size:11px;color:var(--wezty-muted,#e3c8d4);margin-top:2px}
+.dom-turn{display:flex;justify-content:center;margin:10px 0 2px}
+.dom-turn span{border:1px solid var(--wezty-border,#e8a7c366);border-radius:999px;padding:5px 18px;font-weight:800;font-size:14px;color:var(--wezty-text,#fff6ee)}
+.dom-turn.mine span{background:linear-gradient(135deg,#d88aa5,#c0698c);color:#fff;border-color:transparent;animation:domTurnPulse 1.6s ease-in-out infinite}
+@keyframes domTurnPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+.dom-label{text-align:center;font-size:12px;font-weight:800;color:var(--wezty-muted,#e3c8d4);margin:12px 0 6px}
+.dom-backs{display:flex;justify-content:center;gap:4px;flex-wrap:wrap;min-height:30px}
+.dom-back{width:17px;height:28px;border-radius:4px;border:1px solid #d9a05b88;background:linear-gradient(150deg,#5a3348,#3a2136);display:flex;align-items:center;justify-content:center;color:#e8b4c8;font-size:9px;box-shadow:0 2px 6px #0006}
+.dom-board-wrap{margin:4px -4px 0;padding:14px 6px 10px;border-top:1px solid var(--wezty-border,#e8a7c333);border-bottom:1px solid var(--wezty-border,#e8a7c333);position:relative;overflow:hidden}
+.dom-board{display:flex;align-items:center;gap:3px;overflow-x:auto;overflow-y:hidden;padding:8px 4px;min-height:58px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.dom-board::-webkit-scrollbar{display:none}
+.dom-board-empty{margin:auto;color:var(--wezty-muted,#e3c8d4);font-size:12px;font-weight:700;text-align:center}
+.dom-ends{display:flex;justify-content:space-between;font-size:11px;font-weight:800;color:var(--wezty-muted,#e3c8d4);padding:0 6px}
+.dom-ends b{color:#f0c987}
+.dom-tile{flex:0 0 auto;display:flex;background:linear-gradient(160deg,#fffaf0,#f3e3c8);border:1px solid #c99a5b;border-radius:6px;box-shadow:0 3px 8px #0007,inset 0 1px 0 #fff;position:relative}
+.dom-tile.board{width:48px;height:26px}
+.dom-tile.board.double{width:26px;height:48px;flex-direction:column}
+.dom-tile.hand{width:58px;height:32px;cursor:pointer;padding:0;font-family:inherit;transition:transform .15s ease,box-shadow .15s ease}
+.dom-half{flex:1;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);padding:3px;box-sizing:border-box}
+.dom-half+.dom-half{border-inline-start:1px solid #c99a5b88}
+.dom-tile.board.double .dom-half+.dom-half{border-inline-start:0;border-top:1px solid #c99a5b88}
+.dom-pip{width:5px;height:5px;border-radius:50%;margin:auto;background:transparent}
+.dom-pip.on{background:radial-gradient(circle at 35% 30%,#7a4a3a,#3d2118);box-shadow:inset 0 1px 1px #0009}
+.dom-tile.dom-last{outline:2px solid #f0c987;outline-offset:1px;box-shadow:0 0 14px #f0c98799,0 3px 8px #0007}
+.dom-tile.dom-placed{animation:domPlace .55s cubic-bezier(.2,1.6,.4,1)}
+@keyframes domPlace{0%{transform:translateY(-26px) scale(1.35) rotate(-6deg);opacity:0}60%{transform:translateY(3px) scale(1.06) rotate(2deg);opacity:1}100%{transform:none;opacity:1}}
+.dom-tile.playable{box-shadow:0 0 0 2px #e8a7c3,0 0 14px #e8a7c388,0 3px 8px #0007}
+.dom-tile.playable:active{transform:translateY(-4px)}
+.dom-tile.selected{transform:translateY(-8px);outline:2px solid #f0c987;outline-offset:1px}
+.dom-tile.dim{opacity:.45}
+.dom-tile.shake{animation:domShake .35s ease}
+@keyframes domShake{0%,100%{transform:none}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.dom-hand{display:flex;flex-wrap:wrap;justify-content:center;gap:7px;padding:4px 2px 2px}
+.dom-actions{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:12px}
+.dom-btn{border:1px solid var(--wezty-border,#e8a7c366);border-radius:999px;padding:7px 16px;background:var(--wezty-soft,rgba(49,27,67,.72));color:var(--wezty-text,#fff6ee);font-size:13px;font-weight:800;cursor:pointer;font-family:inherit}
+.dom-btn.primary{background:linear-gradient(135deg,#d88aa5,#c0698c);color:#fff;border-color:transparent}
+.dom-btn:disabled{opacity:.4;cursor:default}
+.dom-choice{display:none;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:10px}
+.dom-choice.show{display:flex}
+.dom-pile{display:inline-flex;align-items:center;gap:7px}
+.dom-pile-stack{position:relative;width:16px;height:23px;display:inline-block}
+.dom-pile-stack i{position:absolute;inset:0;border-radius:4px;border:1px solid #d9a05b88;background:linear-gradient(150deg,#5a3348,#3a2136)}
+.dom-pile-stack i:nth-child(2){transform:translate(3px,-3px)}
+.dom-pile-stack i:nth-child(3){transform:translate(6px,-6px)}
+.dom-hearts{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.dom-hearts span{position:absolute;bottom:-10px;animation:domHeartUp 1.8s ease-out forwards}
+@keyframes domHeartUp{to{transform:translateY(-190px) rotate(24deg);opacity:0}}
+@media (prefers-reduced-motion:reduce){.dom-tile.dom-placed,.dom-tile.shake,.dom-turn.mine span,.dom-hearts span{animation:none!important}}
+
 .timeline-entry{border-inline-start:2px solid var(--wezty-border,#e8a7c366);padding:4px 16px 18px;position:relative}
 .timeline-entry:before{content:"💗";position:absolute;inset-inline-start:-11px;top:2px;font-size:15px}
 .timeline-date{font-weight:800;color:#f6c9d8}
@@ -968,6 +1021,7 @@ h3{font-size:16px!important;margin:2px 0 4px!important}
     <button class="center-game-card" id="openOpenWhen" type="button"><span>💌</span><strong>افتحي لما...</strong><small>رسايل مني ليكي، افتحي اللي يناسب حالتك</small></button>
     <button class="center-game-card" id="openNumberHub" type="button"><span>🔢</span><strong>Guess the Number</strong><small>كل واحد يخمن الرقم السري للتاني</small></button>
     <button class="center-game-card" id="openFoodMemory" type="button"><span>🍓</span><strong>ذاكرة الأكل</strong><small>من 16 ل100 مربع... مين يفتكر أماكن الأكل أكثر؟</small></button>
+    <button class="center-game-card" id="openDomino" type="button"><span>🎲</span><strong>الدومينو</strong><small>٧ قطع لكل واحد... مين يخلّص قطعه الأول؟</small></button>
    </div>
   </div>
 
@@ -1019,6 +1073,38 @@ h3{font-size:16px!important;margin:2px 0 4px!important}
    <div id="foodMemoryBoard" class="food-memory-board" aria-label="لوحة ذاكرة الأكل"></div>
    <button id="foodMemoryNew" class="center-back" type="button" style="margin-top:16px">لعبة جديدة ↻</button>
   </div>
+
+  <div id="dominoGame" class="center-hidden">
+   <button class="center-back" type="button" data-center-back>خروج ← مركز الألعاب</button>
+   <div class="center-kicker">🎲 DOMINO</div>
+   <h2 class="center-title">الدومينو</h2>
+   <p class="center-subtitle">٧ قطع لكل واحد والباقي في الكومة. حط قطعة تطابق طرف من الطرفين، ولو وقفت اسحب من الكومة لحد ما تلاقي قطعة تنفع. اللي يخلّص قطعه الأول يكسب نقط اللي فاضل مع التاني 🏆</p>
+   <div class="dom-score" id="dominoScore">الماتش: عبدالرحمن 💙 0 — 0 💗 وزه</div>
+   <div class="dom-turn" id="dominoTurn"><span>جاري تحميل اللعبة...</span></div>
+   <div id="dominoStatus" class="center-status" role="status">جاري تحميل اللعبة...</div>
+   <div class="dom-label" id="dominoOppLabel">قطع الطرف التاني</div>
+   <div class="dom-backs" id="dominoOppHand" aria-label="عدد قطع الطرف التاني"></div>
+   <div class="dom-board-wrap" id="dominoBoardWrap">
+    <div class="dom-ends" id="dominoEnds" dir="ltr"><span>⬅️ <b>—</b></span><span><b>—</b> ➡️</span></div>
+    <div class="dom-board" id="dominoBoard" dir="ltr" aria-label="سلسلة الدومينو"></div>
+   </div>
+   <div class="dom-choice" id="dominoChoice">
+    <button class="dom-btn primary" type="button" id="dominoPlayLeft">حطها شمال ⬅️</button>
+    <button class="dom-btn primary" type="button" id="dominoPlayRight">حطها يمين ➡️</button>
+    <button class="dom-btn" type="button" id="dominoChoiceCancel">إلغاء</button>
+   </div>
+   <div class="dom-label" id="dominoMyLabel">قطعك</div>
+   <div class="dom-hand" id="dominoMyHand" aria-label="قطعك"></div>
+   <div class="dom-actions">
+    <button class="dom-btn" type="button" id="dominoDraw" disabled><span class="dom-pile"><span class="dom-pile-stack" aria-hidden="true"><i></i><i></i><i></i></span><span id="dominoDrawText">اسحب من الكومة</span></span></button>
+    <button class="dom-btn" type="button" id="dominoPass" disabled>عدّي الدور ⏭️</button>
+   </div>
+   <div class="dom-actions">
+    <button class="dom-btn primary" type="button" id="dominoNewRound">ابدأوا الدومينو 🎲</button>
+    <button class="dom-btn" type="button" id="dominoNewMatch">ماتش جديد (تصفير النقط)</button>
+   </div>
+  </div>
+
 
  </main>
 </section>
@@ -3416,7 +3502,7 @@ document.getElementById("weztyBackupBtn")?.addEventListener("click",async()=>{
  if(currentWeztyRole!=="admin")return;
  status.textContent="جاري تجهيز النسخة...";
  try{
-  const paths=[["wezty_admin","content"],["read_scores","current"],["shared_pets","miss_you_hearts"],["shared_pets","app_opens"],["shared_pets","open_when_opens"],["shared_pets","timeline"],["shared_pets","food_memory"]];
+  const paths=[["wezty_admin","content"],["read_scores","current"],["shared_pets","miss_you_hearts"],["shared_pets","app_opens"],["shared_pets","open_when_opens"],["shared_pets","timeline"],["shared_pets","food_memory"],["shared_pets","domino"]];
   const data={exportedAt:new Date().toISOString(),docs:{},photosMeta:(typeof photosState!=="undefined"?photosState:[]).map(p=>({id:p.id,caption:p.caption||"",hearts:p.hearts||0,addedBy:p.addedBy||"",createdAtMs:p.createdAtMs||0,type:p.type||"photo"}))};
   for(const [c,id] of paths){
    try{const snap=await getDoc(doc(db,c,id));data.docs[c+"/"+id]=snap.exists()?snap.data():null;}catch(e){data.docs[c+"/"+id]="error";}
@@ -3614,7 +3700,7 @@ function gcEscape(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":"&
    present, its backButton listener is used instead (no history push,
    so back is never handled twice). All fail-safe: any error leaves
    normal navigation and login untouched. */
-const WEZTY_GAME_PANELS=["numberGame","heartCatch","missHeartsPage","openWhenPage","foodMemory"];
+const WEZTY_GAME_PANELS=["numberGame","heartCatch","missHeartsPage","openWhenPage","foodMemory","dominoGame"];
 const weztyAppPlugin=(()=>{try{const p=window.Capacitor?.Plugins?.App;return p&&typeof p.addListener==="function"?p:null}catch(e){return null}})();
 let weztyBackStack=[],weztyNavFromBack=false;
 function weztyPushBack(entry){
@@ -3684,6 +3770,7 @@ document.querySelectorAll(".nav-btn").forEach(btn=>btn.addEventListener("click",
  if(target&&current&&target!==current)weztyPushBack({type:"page",from:current,to:target});
 }));
 function showGameCenterPanel(panel){
+ if(panel!=="dominoGame"&&typeof stopDominoListener==="function")stopDominoListener();
  const wasOpen=weztyOpenGamePanel();
  ["gameCenterHome",...WEZTY_GAME_PANELS].forEach(id=>gc(id)?.classList.add("center-hidden"));
  gc(panel)?.classList.remove("center-hidden");
@@ -4139,6 +4226,370 @@ function weztyFoodAnimAfterRender(st,matched,open,done,scores){
  weztyAnimPrevFood={roundId:st.roundId,face,matched:new Set(matched)};
  if(done&&scores&&(scores.admin||0)!==(scores.viewer||0))weztyGoldConfettiMaybe(st.roundId||"food-round");
 }
+
+
+/* ===== Domino (2026-12-29): two-player double-six in Games.
+   One shared doc shared_pets/domino (existing rules already allow both
+   accounts, so no rules deploy). Writes only on a move, listener only
+   while the domino panel is open. Guest preview renders as her, locked.
+   Notification: Apps Script checkDomino (your-turn / opponent move). */
+const dominoRef=doc(db,"shared_pets","domino");
+let dominoState=null,dominoUnsub=null,dominoNotice="",dominoSelected=null,dominoBusy=false,dominoSeenSeq=null,dominoHealing=false;
+const DOMINO_PIPS={0:[],1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
+function dominoClone(v){return JSON.parse(JSON.stringify(v));}
+function dominoOther(who){return who==="admin"?"viewer":"admin";}
+function dominoName(who){return who==="admin"?"عبدالرحمن 💙":"وزه 💗";}
+function dominoTileKey(t){return t[0]+"-"+t[1];}
+function dominoAllTiles(){const out=[];for(let a=0;a<=6;a++)for(let b=a;b<=6;b++)out.push([a,b]);return out;}
+function dominoShuffle(list){const a=list.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function dominoPips(hand){return (hand||[]).reduce((s,t)=>s+t[0]+t[1],0);}
+function dominoEnds(st){if(!st||!Array.isArray(st.board)||!st.board.length)return null;return{left:st.board[0][0],right:st.board[st.board.length-1][1]};}
+function dominoPlayableEnds(tile,st){
+ const e=dominoEnds(st);if(!e)return["right"];
+ const out=[];if(tile[0]===e.left||tile[1]===e.left)out.push("left");
+ if(tile[0]===e.right||tile[1]===e.right)out.push("right");return out;
+}
+function dominoHasPlayable(hand,st){return (hand||[]).some(t=>dominoPlayableEnds(t,st).length);}
+function dominoValid(st){
+ return !!(st&&st.hands&&Array.isArray(st.hands.admin)&&Array.isArray(st.hands.viewer)
+  &&Array.isArray(st.boneyard)&&Array.isArray(st.board)
+  &&(st.turn==="admin"||st.turn==="viewer")&&(st.phase==="playing"||st.phase==="roundOver"));
+}
+function dominoDeal(starter,scores,roundNumber,by,moveSeq){
+ const deck=dominoShuffle(dominoAllTiles());
+ const sortHand=h=>h.slice().sort((x,y)=>(y[0]+y[1])-(x[0]+x[1]));
+ return{version:1,roundId:"domino-"+Date.now(),roundNumber:roundNumber||1,phase:"playing",
+  hands:{admin:sortHand(deck.slice(0,7)),viewer:sortHand(deck.slice(7,14))},
+  boneyard:deck.slice(14),board:[],turn:starter,starter:starter,consecutivePasses:0,
+  scores:{admin:(scores&&scores.admin)||0,viewer:(scores&&scores.viewer)||0},
+  winner:null,winReason:null,roundPoints:0,moveSeq:(moveSeq||0)+1,
+  lastMove:{by:by,type:"deal",tile:null,end:null,atMs:Date.now()},
+  startedBy:by,updatedAtMs:Date.now()};
+}
+function dominoFinish(st,winner,reason,points,by){
+ st.phase="roundOver";st.winner=winner;st.winReason=reason;st.roundPoints=points;
+ if(winner==="admin"||winner==="viewer")st.scores[winner]=(st.scores[winner]||0)+points;
+ st.lastMove={by:by,type:"roundEnd",tile:st.lastMove&&st.lastMove.tile||null,
+  end:st.lastMove&&st.lastMove.end||null,atMs:Date.now()};
+ return st;
+}
+/* Pure move appliers: clone in, new state out, throw Error(code) if illegal.
+   Exposed on window.weztyDominoLogic for the Playwright suite. */
+function dominoApplyPlay(prev,who,tile,end){
+ const st=dominoClone(prev);
+ if(st.phase!=="playing")throw new Error("round-over");
+ if(st.turn!==who)throw new Error("not-turn");
+ const idx=st.hands[who].findIndex(t=>dominoTileKey(t)===dominoTileKey(tile));
+ if(idx<0)throw new Error("no-tile");
+ const ends=dominoPlayableEnds(tile,st);
+ if(!ends.length)throw new Error("illegal");
+ const side=ends.includes(end)?end:(ends.length===1?ends[0]:null);
+ if(!side)throw new Error("choose-end");
+ st.hands[who].splice(idx,1);
+ const e=dominoEnds(st);let placed;
+ if(!e){placed=[tile[0],tile[1]];st.board.push(placed);}
+ else if(side==="left"){placed=tile[1]===e.left?[tile[0],tile[1]]:[tile[1],tile[0]];st.board.unshift(placed);}
+ else{placed=tile[0]===e.right?[tile[0],tile[1]]:[tile[1],tile[0]];st.board.push(placed);}
+ st.consecutivePasses=0;st.moveSeq=(st.moveSeq||0)+1;st.updatedAtMs=Date.now();
+ st.lastMove={by:who,type:"play",tile:placed,end:side,atMs:Date.now()};
+ if(!st.hands[who].length){
+  return dominoFinish(st,who,"domino",dominoPips(st.hands[dominoOther(who)]),who);
+ }
+ st.turn=dominoOther(who);return st;
+}
+function dominoApplyDraw(prev,who){
+ const st=dominoClone(prev);
+ if(st.phase!=="playing")throw new Error("round-over");
+ if(st.turn!==who)throw new Error("not-turn");
+ if(dominoHasPlayable(st.hands[who],st))throw new Error("has-playable");
+ if(!st.boneyard.length)throw new Error("pile-empty");
+ const tile=st.boneyard.pop();st.hands[who].push(tile);
+ st.moveSeq=(st.moveSeq||0)+1;st.updatedAtMs=Date.now();
+ st.lastMove={by:who,type:"draw",tile:null,end:null,atMs:Date.now()};
+ return st;
+}
+function dominoApplyPass(prev,who){
+ const st=dominoClone(prev);
+ if(st.phase!=="playing")throw new Error("round-over");
+ if(st.turn!==who)throw new Error("not-turn");
+ if(dominoHasPlayable(st.hands[who],st))throw new Error("has-playable");
+ if(st.boneyard.length)throw new Error("must-draw");
+ st.consecutivePasses=(st.consecutivePasses||0)+1;
+ st.moveSeq=(st.moveSeq||0)+1;st.updatedAtMs=Date.now();
+ st.lastMove={by:who,type:"pass",tile:null,end:null,atMs:Date.now()};
+ if(st.consecutivePasses>=2){
+  const pa=dominoPips(st.hands.admin),pv=dominoPips(st.hands.viewer);
+  if(pa===pv)return dominoFinish(st,"tie","blocked",0,who);
+  return dominoFinish(st,pa<pv?"admin":"viewer","blocked",Math.abs(pa-pv),who);
+ }
+ st.turn=dominoOther(who);return st;
+}
+window.weztyDominoLogic={allTiles:dominoAllTiles,deal:dominoDeal,ends:dominoEnds,
+ playableEnds:dominoPlayableEnds,hasPlayable:dominoHasPlayable,pips:dominoPips,
+ applyPlay:dominoApplyPlay,applyDraw:dominoApplyDraw,applyPass:dominoApplyPass,valid:dominoValid};
+function dominoMyKey(){
+ if(window.weztyViewAsHer)return"viewer";
+ return auth.currentUser&&auth.currentUser.uid===WEZTY_ADMIN_UID?"admin":"viewer";
+}
+function dominoCanAct(){
+ if(window.weztyViewAsHer||!auth.currentUser)return false;
+ const uid=auth.currentUser.uid;
+ return (dominoMyKey()==="admin"&&uid===WEZTY_ADMIN_UID)||(dominoMyKey()==="viewer"&&uid===WEZTY_VIEWER_UID);
+}
+function dominoHalfHtml(n){
+ let cells="";for(let i=0;i<9;i++)cells+='<span class="dom-pip'+(DOMINO_PIPS[n].includes(i)?" on":"")+'"></span>';
+ return '<span class="dom-half">'+cells+"</span>";
+}
+function dominoTileHtml(tile,cls,extra){
+ return '<span class="dom-tile '+cls+(tile[0]===tile[1]?" double":"")+'" '+(extra||"")
+  +' aria-label="قطعة '+tile[0]+" و "+tile[1]+'">'+dominoHalfHtml(tile[0])+dominoHalfHtml(tile[1])+"</span>";
+}
+function dominoSetNotice(msg){dominoNotice=msg||"";renderDomino();}
+function dominoLastMoveText(st){
+ const lm=st&&st.lastMove;if(!lm||!lm.by)return"";
+ const who=dominoName(lm.by),f=lm.by==="viewer";
+ if(lm.type==="play"&&lm.tile)return"آخر حركة: "+who+(f?" لعبت ":" لعب ")+lm.tile[0]+"|"+lm.tile[1];
+ if(lm.type==="draw")return"آخر حركة: "+who+(f?" سحبت":" سحب")+" من الكومة 🂠";
+ if(lm.type==="pass")return"آخر حركة: "+who+(f?" عدّت":" عدّى")+" الدور ⏭️";
+ if(lm.type==="deal")return"جولة جديدة اتوزعت 🎲";
+ return"";
+}
+function renderDomino(){
+ const status=gc("dominoStatus");if(!status)return;
+ const st=dominoValid(dominoState)?dominoState:null;
+ const me=dominoMyKey(),opp=dominoOther(me),guest=!!window.weztyViewAsHer;
+ const scoreEl=gc("dominoScore"),turnEl=gc("dominoTurn");
+ if(!st){
+  scoreEl.innerHTML="الماتش: عبدالرحمن 💙 0 — 0 💗 وزه";
+  turnEl.className="dom-turn";turnEl.innerHTML="<span>لسه مفيش جولة 🎲</span>";
+  status.textContent=dominoNotice||"دوسوا «ابدأوا الدومينو» وكل واحد هياخد ٧ قطع والباقي في الكومة 🎲";
+  gc("dominoOppLabel").textContent="قطع "+dominoName(opp);
+  gc("dominoOppHand").innerHTML="";gc("dominoMyLabel").textContent="قطعك";
+  gc("dominoMyHand").innerHTML="";gc("dominoBoard").innerHTML='<div class="dom-board-empty">السلسلة هتبدأ هنا 🎲</div>';
+  gc("dominoEnds").innerHTML="<span>⬅️ <b>—</b></span><span><b>—</b> ➡️</span>";
+  gc("dominoDraw").disabled=true;gc("dominoPass").disabled=true;
+  gc("dominoDrawText").textContent="اسحب من الكومة";
+  gc("dominoNewRound").textContent="ابدأوا الدومينو 🎲";
+  gc("dominoChoice").classList.remove("show");return;
+ }
+ const myTurn=st.phase==="playing"&&st.turn===me;
+ const myHand=st.hands[me],oppHand=st.hands[opp];
+ const playable=myTurn?myHand.filter(t=>dominoPlayableEnds(t,st).length):[];
+ const stuck=myTurn&&!playable.length;
+ scoreEl.innerHTML="الماتش: عبدالرحمن 💙 "+(st.scores.admin||0)+" — "+(st.scores.viewer||0)
+  +" 💗 وزه<small>الجولة "+(st.roundNumber||1)+" · الكومة فيها "+st.boneyard.length+" قطعة</small>";
+ turnEl.className="dom-turn"+(myTurn&&!guest?" mine":"");
+ turnEl.innerHTML="<span>"+(st.phase==="roundOver"?"الجولة خلصت 🏆"
+  :guest?"دور "+dominoName(st.turn)+" — معاينة بعين وزه 👀"
+  :myTurn?"دورك 🎲 العب قطعة":"دور "+dominoName(st.turn))+"</span>";
+ let msg=dominoNotice;
+ if(!msg){
+  if(st.phase==="roundOver"){
+   if(st.winner==="tie")msg="اتقفلت الجولة وتعادلتوا 🤝 محدش خد نقط. العبوا جولة كمان 🎲";
+   else if(st.winReason==="domino")msg=dominoName(st.winner)+" خلّص قطعه وكسب الجولة 🏆 وخد "+st.roundPoints+" نقطة!";
+   else msg="اتقفلت الجولة 🔒 "+dominoName(st.winner)+" كسب بفرق "+st.roundPoints+" نقطة!";
+  }else if(guest)msg="دي معاينة بعين وزه 👀 اللعب من حسابك انت يا عبدالرحمن.";
+  else if(myTurn&&!st.board.length)msg="انت اللي هتبدأ الجولة 🎲 حط أي قطعة تعجبك.";
+  else if(stuck&&st.boneyard.length)msg="مفيش قطعة عندك تنفع 🙈 اسحب من الكومة لحد ما تلاقي واحدة تنفع.";
+  else if(stuck)msg="مفيش قطعة تنفع والكومة خلصت 🙈 عدّي الدور.";
+  else if(myTurn)msg="القطع اللي بتلمع هي اللي تنفع تتلعب ✨";
+  else msg="استنى "+dominoName(st.turn)+(st.turn==="viewer"?" تلعب":" يلعب")+"... 💗";
+  const last=dominoLastMoveText(st);
+  if(last&&st.phase==="playing")msg=last+" · "+msg;
+ }
+ status.textContent=msg;
+ gc("dominoOppLabel").textContent="قطع "+dominoName(opp)+" ("+oppHand.length+")";
+ gc("dominoOppHand").innerHTML=oppHand.map(()=>'<span class="dom-back" aria-hidden="true">💗</span>').join("")
+  ||'<span style="font-size:12px;font-weight:800">خلّص قطعه 🎉</span>';
+ const e=dominoEnds(st);
+ gc("dominoEnds").innerHTML=e
+  ?"<span>⬅️ الطرف الشمال <b>"+e.left+"</b></span><span>الطرف اليمين <b>"+e.right+"</b> ➡️</span>"
+  :"<span>⬅️ <b>—</b></span><span><b>—</b> ➡️</span>";
+ const lm=st.lastMove;
+ const lastIdx=lm&&lm.type==="play"||lm&&lm.type==="roundEnd"&&lm.tile
+  ?(lm.end==="left"?0:st.board.length-1):-1;
+ const animateSeq=dominoSeenSeq!==null&&(st.moveSeq||0)>dominoSeenSeq
+  &&lm&&(lm.type==="play"||lm.type==="roundEnd")&&lm.tile;
+ gc("dominoBoard").innerHTML=st.board.length
+  ?st.board.map((t,i)=>dominoTileHtml(t,"board"+(i===lastIdx?" dom-last":"")
+     +(i===lastIdx&&animateSeq?" dom-placed":""),'data-dom-board="'+i+'"')).join("")
+  :'<div class="dom-board-empty">السلسلة هتبدأ هنا — أول قطعة من '+dominoName(st.starter||st.turn)+"</div>";
+ const boardEl=gc("dominoBoard");
+ if(lm&&lm.end==="left")boardEl.scrollLeft=0;else boardEl.scrollLeft=boardEl.scrollWidth;
+ gc("dominoMyLabel").textContent=(guest?"قطع وزه 💗":"قطعك")+" ("+myHand.length+")";
+ gc("dominoMyHand").innerHTML=myHand.map(t=>{
+  const can=myTurn&&!guest&&dominoPlayableEnds(t,st).length;
+  const sel=dominoSelected===dominoTileKey(t);
+  return '<button type="button" class="dom-tile hand'+(t[0]===t[1]?" double":"")
+   +(can?" playable":"")+(sel?" selected":"")+(!can&&myTurn&&!guest?" dim":"")
+   +'" data-dom-tile="'+dominoTileKey(t)+'" aria-label="قطعة '+t[0]+" و "+t[1]+'">'
+   +dominoHalfHtml(t[0])+dominoHalfHtml(t[1])+"</button>";
+ }).join("")||'<span style="font-size:13px;font-weight:800">خلّصت قطعك 🎉</span>';
+ const drawBtn=gc("dominoDraw"),passBtn=gc("dominoPass");
+ gc("dominoDrawText").textContent="اسحب من الكومة ("+st.boneyard.length+")";
+ drawBtn.disabled=!(stuck&&st.boneyard.length&&dominoCanAct()&&!dominoBusy);
+ passBtn.disabled=!(stuck&&!st.boneyard.length&&dominoCanAct()&&!dominoBusy);
+ gc("dominoNewRound").textContent=st.phase==="roundOver"?"العبوا جولة كمان 🎲":"جولة جديدة ↻";
+ const selTile=dominoSelected?myHand.find(t=>dominoTileKey(t)===dominoSelected):null;
+ const showChoice=!!(selTile&&myTurn&&e&&e.left!==e.right
+  &&dominoPlayableEnds(selTile,st).length===2);
+ gc("dominoChoice").classList.toggle("show",showChoice);
+ if(showChoice){
+  gc("dominoPlayLeft").textContent="حطها شمال ⬅️ (طرف "+e.left+")";
+  gc("dominoPlayRight").textContent="حطها يمين ➡️ (طرف "+e.right+")";
+ }
+}
+function dominoCelebrate(){
+ const wrap=gc("dominoBoardWrap");if(!wrap)return;
+ if(!gc("gamesPage")?.classList.contains("active")||gc("dominoGame").classList.contains("center-hidden"))return;
+ const layer=document.createElement("div");layer.className="dom-hearts";layer.setAttribute("aria-hidden","true");
+ for(let i=0;i<14;i++){
+  const s=document.createElement("span");s.textContent=i%3?"💗":"✨";
+  s.style.left=(4+Math.random()*92)+"%";s.style.fontSize=(13+Math.random()*13)+"px";
+  s.style.animationDelay=(Math.random()*.5)+"s";layer.appendChild(s);
+ }
+ wrap.appendChild(layer);setTimeout(()=>layer.remove(),2600);
+}
+async function dominoAct(applyFn){
+ if(window.weztyViewAsHer){dominoSetNotice("دي معاينة بعين وزه 👀 اللعب من حسابك انت يا عبدالرحمن.");return;}
+ if(!auth.currentUser){dominoSetNotice("استنى ثانية، حسابك لسه بيفتح... 💗");return;}
+ if(!dominoCanAct()){dominoSetNotice("الحساب ده مش من لاعبي الدومينو 🙈");return;}
+ if(dominoBusy)return;dominoBusy=true;renderDomino();
+ const me=dominoMyKey();let finished=false;
+ try{
+  await runTransaction(db,async tx=>{
+   const snap=await tx.get(dominoRef);
+   if(!snap.exists()||!dominoValid(snap.data()))throw new Error("no-game");
+   const next=applyFn(snap.data(),me);
+   finished=next.phase==="roundOver";
+   tx.set(dominoRef,next);
+  });
+  dominoSelected=null;dominoNotice="";
+  try{weztyInstantPing();}catch(e){}
+  if(finished)setTimeout(dominoCelebrate,350);
+ }catch(err){
+  const code=err&&err.message;
+  if(code==="not-turn")dominoSetNotice("مش دورك دلوقتي، ده دور "+dominoName(dominoState?dominoState.turn:dominoOther(me)));
+  else if(code==="illegal")dominoSetNotice("القطعة دي ما تطابقش أي طرف 🙈 اختار قطعة بتلمع.");
+  else if(code==="has-playable")dominoSetNotice("عندك قطعة تنفع تتلعب، العبها الأول 🎲");
+  else if(code==="must-draw")dominoSetNotice("لسه في قطع في الكومة، اسحب الأول 🂠");
+  else if(code==="pile-empty")dominoSetNotice("الكومة خلصت، عدّي الدور ⏭️");
+  else if(code==="no-game")dominoSetNotice("لسه مفيش جولة. دوسوا «ابدأوا الدومينو» 🎲");
+  else if(code==="round-over")dominoSetNotice("الجولة خلصت خلاص 🏆 العبوا جولة كمان.");
+  else dominoSetNotice("الحركة ما وصلتش، جرب تاني 💗");
+ }finally{dominoBusy=false;renderDomino();}
+}
+async function dominoStartRound(resetScores){
+ if(window.weztyViewAsHer){dominoSetNotice("دي معاينة بعين وزه 👀 اللعب من حسابك انت يا عبدالرحمن.");return;}
+ if(!auth.currentUser){dominoSetNotice("استنى ثانية، حسابك لسه بيفتح... 💗");return;}
+ if(!dominoCanAct()){dominoSetNotice("الحساب ده مش من لاعبي الدومينو 🙈");return;}
+ const st=dominoValid(dominoState)?dominoState:null;
+ if(st&&st.phase==="playing"&&!confirm(resetScores
+   ?"تبدأوا ماتش جديد وتصفّروا النقط؟ الجولة الحالية هتتلغي."
+   :"تبدأوا جولة جديدة؟ الجولة الحالية لسه شغالة وهتتلغي."))return;
+ if(dominoBusy)return;dominoBusy=true;
+ const me=dominoMyKey();
+ try{
+  await runTransaction(db,async tx=>{
+   const snap=await tx.get(dominoRef);
+   const prev=snap.exists()&&dominoValid(snap.data())?snap.data():null;
+   let starter=me;
+   if(prev&&!resetScores){
+    if(prev.winner==="admin"||prev.winner==="viewer")starter=prev.winner;
+    else if(prev.phase==="roundOver")starter=dominoOther(prev.starter||me);
+    else starter=me;
+   }
+   const next=dominoDeal(starter,resetScores?{admin:0,viewer:0}:(prev?prev.scores:null),
+    resetScores?1:((prev&&prev.roundNumber||0)+1),me,prev?prev.moveSeq||0:0);
+   tx.set(dominoRef,next);
+  });
+  dominoSelected=null;dominoNotice="";
+  try{weztyInstantPing();}catch(e){}
+ }catch(err){console.warn("Domino new round:",err);dominoSetNotice("الجولة الجديدة ما اتحفظتش، جرب تاني 💗");}
+ finally{dominoBusy=false;renderDomino();}
+}
+/* Self-heal a round left stuck by a dropped write: empty hand or two
+   passes with phase still playing gets finalized by whoever opens it. */
+async function dominoMaybeHeal(st){
+ if(dominoHealing||!dominoCanAct()||!dominoValid(st)||st.phase!=="playing")return;
+ const empty=!st.hands.admin.length?"admin":(!st.hands.viewer.length?"viewer":null);
+ if(!empty&&(st.consecutivePasses||0)<2)return;
+ dominoHealing=true;
+ try{
+  await runTransaction(db,async tx=>{
+   const snap=await tx.get(dominoRef);if(!snap.exists())return;
+   const cur=snap.data();if(!dominoValid(cur)||cur.phase!=="playing")return;
+   const e2=!cur.hands.admin.length?"admin":(!cur.hands.viewer.length?"viewer":null);
+   if(e2){cur.moveSeq=(cur.moveSeq||0)+1;tx.set(dominoRef,
+     dominoFinish(cur,e2,"domino",dominoPips(cur.hands[dominoOther(e2)]),e2));}
+   else if((cur.consecutivePasses||0)>=2){
+    const pa=dominoPips(cur.hands.admin),pv=dominoPips(cur.hands.viewer);
+    cur.moveSeq=(cur.moveSeq||0)+1;
+    tx.set(dominoRef,pa===pv?dominoFinish(cur,"tie","blocked",0,cur.turn)
+     :dominoFinish(cur,pa<pv?"admin":"viewer","blocked",Math.abs(pa-pv),cur.turn));
+   }
+  });
+ }catch(e){console.warn("Domino heal:",e);}
+ finally{dominoHealing=false;}
+}
+function listenToDomino(){
+ if(dominoUnsub){renderDomino();return;}
+ dominoUnsub=onSnapshot(dominoRef,snap=>{
+  const prevSeq=dominoSeenSeq;
+  dominoState=snap.exists()?snap.data():null;
+  dominoNotice="";
+  if(dominoValid(dominoState)){
+   const seq=dominoState.moveSeq||0;
+   renderDomino();
+   if(prevSeq!==null&&seq>prevSeq&&dominoState.phase==="roundOver")setTimeout(dominoCelebrate,350);
+   dominoSeenSeq=seq;
+   dominoMaybeHeal(dominoState);
+  }else{dominoSeenSeq=null;renderDomino();}
+ },e=>{console.warn("Domino:",e);dominoSetNotice("مش قادر أجيب اللعبة دلوقتي، جرب تاني 💗");});
+}
+function stopDominoListener(){
+ if(dominoUnsub){try{dominoUnsub();}catch(e){}dominoUnsub=null;}
+ dominoSeenSeq=null;dominoSelected=null;
+}
+gc("openDomino")?.addEventListener("click",()=>{showGameCenterPanel("dominoGame");listenToDomino();renderDomino();});
+document.querySelectorAll(".nav-btn").forEach(btn=>btn.addEventListener("click",()=>{
+ if(btn.dataset.page!=="gamesPage")stopDominoListener();
+}));
+gc("dominoMyHand")?.addEventListener("click",event=>{
+ const btn=event.target.closest("[data-dom-tile]");if(!btn)return;
+ if(window.weztyViewAsHer){dominoSetNotice("دي معاينة بعين وزه 👀 اللعب من حسابك انت يا عبدالرحمن.");return;}
+ const st=dominoValid(dominoState)?dominoState:null,me=dominoMyKey();
+ if(!st){dominoSetNotice("لسه مفيش جولة. دوسوا «ابدأوا الدومينو» 🎲");return;}
+ if(st.phase!=="playing"){dominoSetNotice("الجولة خلصت خلاص 🏆 العبوا جولة كمان.");return;}
+ if(st.turn!==me){dominoSetNotice("مش دورك دلوقتي، ده دور "+dominoName(st.turn));return;}
+ const tile=st.hands[me].find(t=>dominoTileKey(t)===btn.dataset.domTile);
+ if(!tile)return;
+ const ends=dominoPlayableEnds(tile,st),e=dominoEnds(st);
+ if(!ends.length){
+  btn.classList.remove("shake");void btn.offsetWidth;btn.classList.add("shake");
+  dominoSetNotice("القطعة "+tile[0]+"|"+tile[1]+" ما تطابقش الطرفين ("+(e?e.left+" و "+e.right:"")+") 🙈");
+  return;
+ }
+ if(ends.length===2&&e&&e.left!==e.right){
+  dominoSelected=dominoTileKey(tile);dominoNotice="القطعة دي تنفع على الطرفين 🎲 اختار تحطها فين:";
+  renderDomino();return;
+ }
+ dominoAct((cur,who)=>dominoApplyPlay(cur,who,tile,ends[0]));
+});
+function dominoPlaySelected(end){
+ const st=dominoValid(dominoState)?dominoState:null,me=dominoMyKey();
+ const tile=st&&dominoSelected?st.hands[me].find(t=>dominoTileKey(t)===dominoSelected):null;
+ if(!tile){dominoSelected=null;renderDomino();return;}
+ dominoAct((cur,who)=>dominoApplyPlay(cur,who,tile,end));
+}
+gc("dominoPlayLeft")?.addEventListener("click",()=>dominoPlaySelected("left"));
+gc("dominoPlayRight")?.addEventListener("click",()=>dominoPlaySelected("right"));
+gc("dominoChoiceCancel")?.addEventListener("click",()=>{dominoSelected=null;dominoNotice="";renderDomino();});
+gc("dominoDraw")?.addEventListener("click",()=>dominoAct((cur,who)=>dominoApplyDraw(cur,who)));
+gc("dominoPass")?.addEventListener("click",()=>dominoAct((cur,who)=>dominoApplyPass(cur,who)));
+gc("dominoNewRound")?.addEventListener("click",()=>dominoStartRound(false));
+gc("dominoNewMatch")?.addEventListener("click",()=>dominoStartRound(true));
+
 
 /* Timeline: admin entries; future entries stay hidden from the viewer (and
    guest preview) until their Africa/Cairo date. Notification by Apps Script. */
@@ -5066,7 +5517,7 @@ html.wezty-doc-hidden #weztyCandleGlow{animation-play-state:paused}
   if(!t||!t.closest)return true;
   if(t.closest('input,textarea,select,[contenteditable="true"]'))return true;
   if(t.closest('.bottom-nav,#weztyAdminPanel,#photosLightbox,#openWhenModal,#weztyAuthGate,#introScreen'))return true;
-  if(t.closest('.food-board,.food-cell,#heartCatchCanvas'))return true;
+  if(t.closest('.food-board,.food-cell,#heartCatchCanvas,#dominoBoard,#dominoMyHand,.dom-tile'))return true;
   var el=t;
   while(el&&el!==document.body){
    if(el.scrollWidth>el.clientWidth+8){var cs=getComputedStyle(el);if(cs.overflowX==='auto'||cs.overflowX==='scroll')return true;}

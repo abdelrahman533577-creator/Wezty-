@@ -869,6 +869,7 @@ function doPost(e) {
   props.setProperty('instant_ping_last_ms', String(now));
   try { checkCallSignal(); } catch (err) {}
   try { checkListenInvite(); } catch (err) {}
+  try { checkDomino(); } catch (err) {}
   try { checkPrivateMessages(); } catch (err) {}
   try { checkChatReactions(); } catch (err) {}
   try { checkReadReceipts(); } catch (err) {}
@@ -882,6 +883,7 @@ function checkWeztyNotifications() {
   var slow = (new Date().getMinutes() % 5 === 0);
   try { checkCallSignal(); } catch (e) { Logger.log('checkCallSignal error: ' + e); }
   try { checkListenInvite(); } catch (e) { Logger.log('checkListenInvite error: ' + e); }
+  try { checkDomino(); } catch (e) { Logger.log('checkDomino error: ' + e); }
   try { checkPrivateMessages(); } catch (e) { Logger.log('checkPrivateMessages error: ' + e); }
   try { checkChatReactions(); } catch (e) { Logger.log('checkChatReactions error: ' + e); }
   try { checkReadReceipts(); } catch (e) { Logger.log('checkReadReceipts error: ' + e); }
@@ -929,7 +931,7 @@ function createMinuteTrigger() {
 
 /** مسح حالة منع التكرار (للاختبار فقط). بعدها ستُعامل الرسائل الحالية كقديمة ولن يُرسل عنها. */
 function resetWeztyState() {
-  ['wezty_last_private_created_at', 'wezty_notified_private_ids', 'wezty_daily_hash', 'wezty_daily_date', 'wezty_daily_index', 'wezty_daily_notified_admin', 'wezty_daily_notified_viewer', 'wezty_game_state', 'wezty_read_notified', 'study_race_seen', 'study_race_section_seen', 'study_race_leader', 'study_race_won_uid', 'miss_hearts_notified_admin', 'miss_hearts_notified_viewer', 'open_when_notified_ids', 'app_opens_notified_last_ms', 'timeline_notified_keys', 'chat_reaction_notified_keys', 'wezty_listen_notified_at']
+  ['wezty_last_private_created_at', 'wezty_notified_private_ids', 'wezty_daily_hash', 'wezty_daily_date', 'wezty_daily_index', 'wezty_daily_notified_admin', 'wezty_daily_notified_viewer', 'wezty_game_state', 'wezty_read_notified', 'study_race_seen', 'study_race_section_seen', 'study_race_leader', 'study_race_won_uid', 'miss_hearts_notified_admin', 'miss_hearts_notified_viewer', 'open_when_notified_ids', 'app_opens_notified_last_ms', 'timeline_notified_keys', 'chat_reaction_notified_keys', 'wezty_listen_notified_at', 'domino_notified_key']
     .forEach(function (k) { props().deleteProperty(k); });
   Logger.log('WEZTY dedupe state cleared.');
 }
@@ -971,4 +973,72 @@ function checkListenInvite() {
     { type: 'listen_invite', from: String(doc.from) },
     LISTEN_RING_CHANNEL_ID);
   if (ok) setProp(seenKey, String(at));
+}
+
+
+/** إشعار الدومينو: لما حركة تخلّي الدور على الطرف التاني، أو جولة
+ *  جديدة تبدأ، أو جولة تخلص. الحالة في shared_pets/domino وكل حركة
+ *  ليها moveSeq بيزيد على طول (حتى عبر الجولات). منع التكرار بمفتاح
+ *  roundId:moveSeq في Script Property، وأول تشغيل يثبّت الحركة
+ *  الموجودة بدون إشعار. السحب من الكومة مش بيبعت إشعار (الدور لسه
+ *  عند نفس اللاعب) لكنه بيعلّم المفتاح كمُبلَّغ عشان ما يتعادش. */
+function checkDomino() {
+  var doc = getDocument('shared_pets/domino');
+  if (!doc || !doc.lastMove || !doc.lastMove.by) return;
+  var key = String(doc.roundId || '') + ':' + String(doc.moveSeq || 0);
+  var seenKey = 'domino_notified_key';
+  var seen = getProp(seenKey, '');
+  if (!seen) {
+    setProp(seenKey, key);
+    Logger.log('Domino: first run, baselined ' + key + ' without notification.');
+    return;
+  }
+  if (seen === key) return;
+  var lm = doc.lastMove;
+  var byUid = lm.by === 'admin' ? ADMIN_UID : VIEWER_UID;
+  var byName = lm.by === 'admin' ? ADMIN_NAME : VIEWER_NAME;
+  var female = lm.by === 'viewer';
+  var recipient = null;
+  var title = 'الدومينو 🎲';
+  var body = '';
+  var scores = doc.scores || {};
+  var scoreText = 'الماتش: ' + ADMIN_NAME + ' ' + Number(scores.admin || 0)
+    + ' — ' + Number(scores.viewer || 0) + ' ' + VIEWER_NAME;
+  if (doc.phase === 'roundOver') {
+    recipient = otherUid(byUid);
+    if (doc.winner === 'tie') {
+      body = 'اتقفلت جولة الدومينو وتعادلتوا 🤝 ' + scoreText + ' — العبوا جولة كمان 🎲';
+    } else {
+      var winnerName = doc.winner === 'admin' ? ADMIN_NAME : VIEWER_NAME;
+      body = (doc.winReason === 'blocked' ? 'اتقفلت الجولة 🔒 ' : '')
+        + winnerName + (doc.winner === 'viewer' ? ' كسبت' : ' كسب')
+        + ' جولة الدومينو وخد' + (doc.winner === 'viewer' ? 'ت' : '') + ' '
+        + Number(doc.roundPoints || 0) + ' نقطة 🏆 ' + scoreText;
+    }
+  } else if (lm.type === 'deal') {
+    recipient = otherUid(byUid);
+    var starterName = doc.starter === 'admin' ? ADMIN_NAME : VIEWER_NAME;
+    body = byName + (female ? ' بدأت' : ' بدأ') + ' جولة دومينو جديدة 🎲 '
+      + starterName + (doc.starter === 'viewer' ? ' هتبدأ' : ' هيبدأ') + ' اللعب. ' + scoreText;
+  } else if ((lm.type === 'play' || lm.type === 'pass') && doc.turn && doc.turn !== lm.by) {
+    recipient = doc.turn === 'admin' ? ADMIN_UID : VIEWER_UID;
+    if (lm.type === 'play' && Array.isArray(lm.tile)) {
+      body = byName + (female ? ' لعبت ' : ' لعب ') + lm.tile[0] + '|' + lm.tile[1]
+        + ' — دورك في الدومينو 🎲';
+    } else {
+      body = byName + (female ? ' عدّت' : ' عدّى') + ' الدور في الدومينو — دورك 🎲';
+    }
+  } else {
+    // سحب من الكومة أو حركة مش محتاجة إشعار: علّمها وخلاص.
+    setProp(seenKey, key);
+    return;
+  }
+  var token = getToken(recipient);
+  if (!token) return; // لا نعلّمها كمُبلَّغ عنها، لنعيد المحاولة في الدقيقة التالية.
+  var ok = sendFcm(token, title, body, {
+    type: 'domino',
+    roundId: String(doc.roundId || ''),
+    moveSeq: String(doc.moveSeq || 0)
+  }, recipient === ADMIN_UID ? HER_CHAT_CHANNEL_ID : CHANNEL_ID);
+  if (ok) setProp(seenKey, key);
 }
