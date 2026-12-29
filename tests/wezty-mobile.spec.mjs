@@ -838,6 +838,46 @@ test('Domino draw flies a tile from the pile into the hand; winner gets gold con
   await page.locator('#openDomino').tap();
   await page.locator('[data-dom-tile="6-1"]').tap();
   await expect(page.locator('#dominoStatus')).toContainText('كسب الجولة');
-  await expect(page.locator('#dominoBoardWrap .dom-confetti i')).toHaveCount(70);
+  await expect(page.locator('#dominoBoardWrap .dom-confetti i')).toHaveCount(40);
   await expect(page.locator('#foodMemory .dom-confetti')).toHaveCount(0);
+});
+
+test('Domino drag stays smooth: transform-only clone, blur off, no layout thrash', async ({ page }) => {
+  await openWezty(page);
+  await openDomino(page);
+  await expect(page.locator('body.wezty-domino-open')).toHaveCount(1);
+  const blur = await page.evaluate(() =>
+    getComputedStyle(document.querySelector('.game-center-page')).backdropFilter);
+  expect(blur === 'none' || blur === '').toBe(true);
+  // Board tiles positioned by transform, never left/top transitions.
+  const tileStyle = await page.evaluate(() => {
+    const t = document.querySelector('#dominoBoard [data-dom-board]');
+    return { transform: t.style.transform, transition: getComputedStyle(t).transitionProperty };
+  });
+  expect(tileStyle.transform).toContain('translate3d');
+  expect(tileStyle.transition).not.toContain('left');
+  // Simulate a fast drag and measure frame gaps.
+  const gaps = await page.evaluate(async () => {
+    const btn = document.querySelector('[data-dom-tile="6-5"]');
+    const r = btn.getBoundingClientRect();
+    const fire = (type, x, y) => btn.dispatchEvent(new PointerEvent(type, {
+      bubbles: true, pointerId: 11, clientX: x, clientY: y, isPrimary: true,
+    }));
+    fire('pointerdown', r.left + 29, r.top + 16);
+    const stamps = [];
+    await new Promise((resolve) => {
+      let i = 0;
+      const step = (t) => {
+        stamps.push(t);
+        fire('pointermove', r.left + 29 + i * 4, r.top + 16 - i * 6);
+        if (++i < 30) requestAnimationFrame(step); else resolve();
+      };
+      requestAnimationFrame(step);
+    });
+    fire('pointerup', r.left + 29, r.top - 160);
+    return stamps.slice(1).map((t, i) => t - stamps[i]);
+  });
+  const sorted = [...gaps].sort((a, b) => a - b);
+  const median = sorted[Math.floor(sorted.length / 2)];
+  expect(median).toBeLessThan(50);
 });
