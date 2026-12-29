@@ -1022,8 +1022,10 @@ function checkDomino() {
       + starterName + (doc.starter === 'viewer' ? ' هتبدأ' : ' هيبدأ') + ' اللعب. ' + scoreText;
   } else if ((lm.type === 'play' || lm.type === 'pass') && doc.turn && doc.turn !== lm.by) {
     recipient = doc.turn === 'admin' ? ADMIN_UID : VIEWER_UID;
-    if (lm.type === 'play' && Array.isArray(lm.tile)) {
-      body = byName + (female ? ' لعبت ' : ' لعب ') + lm.tile[0] + '|' + lm.tile[1]
+    if (lm.type === 'play' && lm.tile) {
+      var tileText = Array.isArray(lm.tile) ? lm.tile[0] + '|' + lm.tile[1]
+        : String(lm.tile).replace('-', '|');
+      body = byName + (female ? ' لعبت ' : ' لعب ') + tileText
         + ' — دورك في الدومينو 🎲';
     } else {
       body = byName + (female ? ' عدّت' : ' عدّى') + ' الدور في الدومينو — دورك 🎲';

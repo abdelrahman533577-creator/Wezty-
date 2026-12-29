@@ -587,7 +587,11 @@ test('Domino renders board, hidden opponent backs, score and turn; both-ends til
   await expect(page.locator('#dominoBoard [data-dom-board]')).toHaveCount(3);
   await expect(page.locator('#dominoBoard .dom-last')).toHaveCount(1);
   await expect(page.locator('#dominoDraw')).toBeDisabled();
-  await expect(page.locator('#dominoPass')).toBeDisabled();
+  await expect(page.locator('#dominoPass')).toHaveCount(0);
+  await expect(page.locator('#dominoGame .center-subtitle')).toHaveCount(0);
+  await expect(page.locator('#dominoMyHand .playable')).toHaveCount(0);
+  await expect(page.locator('#dominoPileTiles .dom-pile-tile')).toHaveCount(11);
+  await expect(page.locator('#dominoDraw')).toContainText('اسحب');
 
   // Illegal tile (2|4 against ends 6 and 5) explains itself, nothing moves.
   await page.locator('[data-dom-tile="2-4"]').tap();
@@ -605,7 +609,7 @@ test('Domino renders board, hidden opponent backs, score and turn; both-ends til
   await expect(page.locator('#dominoStatus')).toContainText('آخر حركة');
   const state = await getDominoState(page);
   expect(state.turn).toBe('viewer');
-  expect(state.board[0]).toEqual([5, 6]);
+  expect(state.board[0]).toEqual('5-6');
   expect(state.hands.admin).toHaveLength(6);
 });
 
@@ -613,7 +617,7 @@ test('Domino deal gives 7/7 with a 14-tile boneyard and the starter plays first'
   await openWezty(page);
   await setDominoState(page, null);
   await openDomino(page);
-  await expect(page.locator('#dominoStatus')).toContainText('ابدأوا الدومينو');
+  await expect(page.locator('#dominoNewRound')).toHaveText('↻');
 
   await page.locator('#dominoNewRound').tap();
   await expect(page.locator('#dominoMyHand [data-dom-tile]')).toHaveCount(7);
@@ -623,8 +627,12 @@ test('Domino deal gives 7/7 with a 14-tile boneyard and the starter plays first'
   expect(dealt.hands.admin).toHaveLength(7);
   expect(dealt.hands.viewer).toHaveLength(7);
   expect(dealt.boneyard).toHaveLength(14);
+  // Stored tiles must be "a-b" strings: Firestore rejects nested arrays,
+  // which is why starting a round failed on the phone.
+  expect(dealt.hands.admin.every((t) => typeof t === 'string')).toBe(true);
+  expect(dealt.boneyard.every((t) => typeof t === 'string')).toBe(true);
   const all = [...dealt.hands.admin, ...dealt.hands.viewer, ...dealt.boneyard]
-    .map((t) => [...t].sort().join('-'));
+    .map((t) => t.split('-').sort().join('-'));
   expect(new Set(all).size).toBe(28);
 
   await page.locator('#dominoMyHand [data-dom-tile]').first().tap();
@@ -639,9 +647,8 @@ test('Domino draw until playable, then play the drawn tile', async ({ page }) =>
     boneyard: [[0, 6], [1, 1]],
   }));
   await openDomino(page);
-  await expect(page.locator('#dominoStatus')).toContainText('اسحب من الكومة');
+  await expect(page.locator('#dominoPileCount')).toHaveText('2');
   await expect(page.locator('#dominoDraw')).toBeEnabled();
-  await expect(page.locator('#dominoPass')).toBeDisabled();
 
   await page.locator('#dominoDraw').tap(); // draws 1|1, still stuck
   await expect(page.locator('#dominoMyHand [data-dom-tile]')).toHaveCount(3);
@@ -661,24 +668,24 @@ test('Domino blocked round: both pass, lower pips win the difference, rematch ke
     hands: { admin: [[0, 1]], viewer: [[0, 2]] }, boneyard: [],
   }));
   await openDomino(page);
-  await expect(page.locator('#dominoPass')).toBeEnabled();
   await expect(page.locator('#dominoDraw')).toBeDisabled();
-  await page.locator('#dominoPass').tap();
+  // No pass button: stuck with an empty boneyard auto-passes.
   await expect(page.locator('#dominoTurn')).toContainText('دور وزه');
 
   // Simulate her pass through the same pure logic, then reopen the panel
   // (listener only lives while domino is open, so reopening resyncs).
   await page.evaluate(() => {
     const store = window.__WEZTY_FAKE_STORE__;
-    const cur = store.docs.get('shared_pets/domino');
-    store.docs.set('shared_pets/domino', window.weztyDominoLogic.applyPass(cur, 'viewer'));
+    const cur = window.weztyDominoLogic.decode(store.docs.get('shared_pets/domino'));
+    store.docs.set('shared_pets/domino',
+      window.weztyDominoLogic.encode(window.weztyDominoLogic.applyPass(cur, 'viewer')));
   });
   await page.locator('#dominoGame [data-center-back]').tap();
   await page.locator('#openDomino').tap();
 
   await expect(page.locator('#dominoStatus')).toContainText('اتقفلت الجولة');
   await expect(page.locator('#dominoScore')).toContainText('عبدالرحمن 💙 11 — 4 💗 وزه');
-  await expect(page.locator('#dominoNewRound')).toContainText('جولة كمان');
+  await expect(page.locator('#dominoNewRound')).toHaveText('↻');
 
   await page.locator('#dominoNewRound').tap();
   await expect(page.locator('#dominoMyHand [data-dom-tile]')).toHaveCount(7);
@@ -731,11 +738,10 @@ test('Domino guest preview sees her side but cannot play or write', async ({ pag
   });
   await openWezty(page);
   await openDomino(page);
-  await expect(page.locator('#dominoStatus')).toContainText('معاينة بعين وزه');
-  await expect(page.locator('#dominoMyLabel')).toContainText('قطع وزه');
+  await expect(page.locator('#dominoTurn')).toContainText('معاينة بعين وزه');
   const before = await getDominoState(page);
   await page.locator('#dominoMyHand [data-dom-tile]').first().tap();
-  await expect(page.locator('#dominoStatus')).toContainText('معاينة بعين وزه');
+  await expect(page.locator('#dominoTurn')).toContainText('معاينة بعين وزه');
   await page.locator('#dominoNewRound').tap();
   const after = await getDominoState(page);
   expect(after.moveSeq).toBe(before.moveSeq);
