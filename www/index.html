@@ -5195,6 +5195,12 @@ function prepareNext(){
 }
 function updateMediaSession(){
  try{
+  /* Native APK: ExoPlayer owns the ONE system media session. Registering
+     a second WebView session here makes HyperOS shade/lock-screen controls
+     bind to the frozen WebView: pause lands, play never resumes, and the
+     song only restarts by re-entering the app. Web session is browser/
+     old-APK only. */
+  if(useNative)return;
   if(!("mediaSession" in navigator))return;
   var song=currentSection&&WEZTY_SONGS[currentSection]?WEZTY_SONGS[currentSection][currentIndex]:null;
   if(song&&window.MediaMetadata){
@@ -5209,6 +5215,7 @@ function updateMediaSession(){
 }
 function setupMediaSession(){
  try{
+  if(useNative)return; /* native session owns notification controls */
   if(!("mediaSession" in navigator)||!navigator.mediaSession.setActionHandler)return;
   navigator.mediaSession.setActionHandler("play",function(){if(useNative){nativePlugin.play()}else{audio.play().catch(function(){})}});
   navigator.mediaSession.setActionHandler("pause",function(){if(useNative){nativePlugin.pause()}else{audio.pause()}});
