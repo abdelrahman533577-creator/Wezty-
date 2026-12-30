@@ -165,6 +165,19 @@ public class PlaybackService extends MediaSessionService {
                 handler.removeCallbacks(ticker);
                 if (isPlaying) {
                     handler.post(ticker);
+                } else if (player != null && player.getCurrentMediaItem() != null) {
+                    // Paused from the shade: Media3 demotes the service out
+                    // of foreground, HyperOS then kills the process and the
+                    // play button can never resume -- the song only came
+                    // back by re-entering the app. Re-promote (delayed, so
+                    // it lands after Media3's demotion) and keep the paused
+                    // queue alive until the user closes it from the dock.
+                    handler.postDelayed(() -> {
+                        if (player != null && !player.isPlaying()
+                                && player.getCurrentMediaItem() != null) {
+                            promoteToForeground();
+                        }
+                    }, 1200);
                 }
                 emitState();
             }
@@ -317,7 +330,14 @@ public class PlaybackService extends MediaSessionService {
             return;
         }
         try {
-            if (player != null) player.play();
+            if (player != null) {
+                if (player.getPlaybackState() == Player.STATE_IDLE
+                        && player.getCurrentMediaItem() != null) {
+                    player.prepare();
+                }
+                player.play();
+                promoteToForeground();
+            }
         } catch (Throwable t) {
             Log.e(TAG, "play failed", t);
         }
@@ -525,7 +545,7 @@ public class PlaybackService extends MediaSessionService {
                 .setSmallIcon(appIconRes())
                 .setCategory(Notification.CATEGORY_TRANSPORT)
                 .setVisibility(Notification.VISIBILITY_PUBLIC)
-                .setOngoing(playing)
+                .setOngoing(true) /* paused queue stays resumable from shade */
                 .setOnlyAlertOnce(true)
                 .setShowWhen(false)
                 .setColor(0xFFC0698C);
