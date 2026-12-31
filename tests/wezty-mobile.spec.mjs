@@ -245,6 +245,20 @@ test('timeline future entries are hidden from viewer and guest until their date'
   await expect(list).not.toContainText('مخفية عن وزه');
 });
 
+test('timeline message accepts a very long entry (100k limit)', async ({ page }) => {
+  await openWezty(page);
+  const box = page.locator('#weztyTimelineMessage');
+  await expect(box).toHaveAttribute('maxlength', '100000');
+  const long = 'كلام طويل أوي يا وزتي 💗 '.repeat(2000); // ~50k chars, far past old 500
+  await box.evaluate((el, v) => { el.value = v; el.dispatchEvent(new Event('input', { bubbles: true })); }, long);
+  expect(await box.evaluate((el) => el.value.length)).toBe(long.length);
+  await expect(page.locator('#weztyTimelineCount')).toContainText('حرف');
+  // Textarea scrolls internally instead of growing the page forever.
+  const style = await box.evaluate((el) => { const cs = getComputedStyle(el); return { maxHeight: cs.maxHeight, overflowY: cs.overflowY }; });
+  expect(style.overflowY).toBe('auto');
+  expect(style.maxHeight).not.toBe('none');
+});
+
 test('heart explosion fires once when both read, then never replays that day', async ({ page }) => {
   await openWezty(page);
   // The fake seed has both reads registered today, so the burst fires on load.
