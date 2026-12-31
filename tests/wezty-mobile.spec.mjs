@@ -914,3 +914,75 @@ test('Domino drag stays smooth: transform-only clone, blur off, no layout thrash
   const median = sorted[Math.floor(sorted.length / 2)];
   expect(median).toBeLessThan(50);
 });
+
+test('open-when advances only on open: same day stays, days unopened do not skip', async ({ page }) => {
+  // Viewer with legacy (date-rotation) history: section 0 last opened at
+  // index 10 long ago, section 3 opened today at index 26.
+  await page.addInitScript(() => {
+    const parts = new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'Africa/Cairo', year: 'numeric', month: '2-digit', day: '2-digit',
+    }).formatToParts(new Date());
+    const v = Object.fromEntries(parts.map((p) => [p.type, p.value]));
+    const today = `${v.year}-${v.month}-${v.day}`;
+    window.__WEZTY_FAKE_SEED__.user = { uid: 'eKw6zaBwDXP5g6wMyhbhoUBXf2D2', email: 'fake-viewer@wezty.test' };
+    window.__WEZTY_FAKE_SEED__.docs['shared_pets/open_when_opens'] = {
+      totalCount: 2,
+      sectionCounts: {},
+      events: [
+        { id: 'old-1', title: 'افتحي لما تكوني زعلانة', sectionIndex: 0, dayIndex: 10, dateKey: '2026-12-15', openedAtMs: 1 },
+        { id: 'old-2', title: 'افتحي لما المذاكرة تتعبك', sectionIndex: 3, dayIndex: 26, dateKey: today, openedAtMs: 2 },
+      ],
+    };
+  });
+  await openWezty(page);
+  await openSection(page, 'gamesPage');
+  await page.locator('#openOpenWhen').tap();
+  const state = () => page.evaluate(() => structuredClone(
+    window.__WEZTY_FAKE_STORE__.docs.get('shared_pets/open_when_opens'),
+  ));
+  const openSectionLetter = async (index) => {
+    await page.locator(`[data-open-when="${index}"]`).tap();
+    await expect(page.locator('#openWhenModal')).toBeVisible();
+    await expect(page.locator('#openWhenModalBody')).not.toHaveText('💌');
+    const body = await page.locator('#openWhenModalBody').textContent();
+    await page.locator('#openWhenClose').tap();
+    return body;
+  };
+
+  // Migration: pending is right after the last seen message (11, not
+  // today's old rotation index), opening advances exactly one step.
+  const first = await openSectionLetter(0);
+  let doc = await state();
+  expect(doc.progress['افتحي لما تكوني زعلانة'].lastOpenedIndex).toBe(11);
+  expect(doc.progress['افتحي لما تكوني زعلانة'].nextIndex).toBe(12);
+  expect(doc.events).toHaveLength(3);
+  // All five sections migrated explicitly, study locked on today's open.
+  expect(Object.keys(doc.progress)).toHaveLength(5);
+  expect(doc.progress['افتحي لما المذاكرة تتعبك'].nextIndex).toBe(27);
+
+  // Reopening the same day shows the same message, no new event/advance.
+  expect(await openSectionLetter(0)).toBe(first);
+  doc = await state();
+  expect(doc.events).toHaveLength(3);
+  expect(doc.progress['افتحي لما تكوني زعلانة'].nextIndex).toBe(12);
+
+  // Section opened today under the old system stays on that message.
+  const study = await openSectionLetter(3);
+  doc = await state();
+  expect(doc.events).toHaveLength(3);
+  expect(doc.progress['افتحي لما المذاكرة تتعبك'].lastOpenedIndex).toBe(26);
+  expect(study.length).toBeGreaterThan(10);
+
+  // Simulate many days passing without opening: the pending message is
+  // still the very next one (12), exactly one step, never skipped.
+  await page.evaluate(() => {
+    const store = window.__WEZTY_FAKE_STORE__.docs.get('shared_pets/open_when_opens');
+    store.progress['افتحي لما تكوني زعلانة'].lastOpenedDateKey = '2020-01-01';
+  });
+  const afterGap = await openSectionLetter(0);
+  expect(afterGap).not.toBe(first);
+  doc = await state();
+  expect(doc.progress['افتحي لما تكوني زعلانة'].lastOpenedIndex).toBe(12);
+  expect(doc.progress['افتحي لما تكوني زعلانة'].nextIndex).toBe(13);
+  expect(doc.events).toHaveLength(4);
+});
