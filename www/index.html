@@ -1042,7 +1042,7 @@ body.wezty-domino-open #weztyCandleGlow{animation-play-state:paused;opacity:.35}
    <div class="center-game-grid">
     <button class="center-game-card" id="openMissHearts" type="button"><span>❤️</span><strong>عداد قلوب وحشتيني</strong><small>كل دوسة قلب توصّل للتاني على طول</small></button>
     <button class="center-game-card" id="openHeartCatch" type="button"><span>💗</span><strong>صيد القلوب</strong><small>قلوب بتقع... اصطاديها واجمعي أكثر</small></button>
-    <button class="center-game-card" id="openOpenWhen" type="button"><span>💌</span><strong>افتحي لما...</strong><small>رسايل مني ليكي، افتحي اللي يناسب حالتك</small></button>
+    <button class="center-game-card" id="openOpenWhen" type="button"><span>💌</span><strong>افتحي لما...</strong><small>رسالة واحدة كل يوم، واللي بعدها تيجي بعد ما تفتحي اللي قبلها</small></button>
     <button class="center-game-card" id="openNumberHub" type="button"><span>🔢</span><strong>Guess the Number</strong><small>كل واحد يخمن الرقم السري للتاني</small></button>
     <button class="center-game-card" id="openFoodMemory" type="button"><span>🍓</span><strong>ذاكرة الأكل</strong><small>من 16 ل100 مربع... مين يفتكر أماكن الأكل أكثر؟</small></button>
     <button class="center-game-card" id="openDomino" type="button"><span>🎲</span><strong>الدومينو</strong><small>٧ قطع لكل واحد... مين يخلّص قطعه الأول؟</small></button>
@@ -1071,7 +1071,7 @@ body.wezty-domino-open #weztyCandleGlow{animation-play-state:paused;opacity:.35}
 
   <div id="openWhenPage" class="center-hidden">
    <button class="center-back" type="button" data-center-back>خروج ← مركز الألعاب</button>
-   <div id="openWhenCard" style="margin-top:18px;position:relative;border-radius:24px;background:linear-gradient(135deg,#ffe3ee,#f3e0ff);padding:22px 16px 24px;text-align:center"><div style="color:#c2185b;font-size:24px;font-weight:800">💌 افتحي لما...</div><div style="color:#8a5a72;font-size:13px;margin-top:2px">رسايل مني ليكي، افتحي اللي يناسب حالتك</div><div id="openWhenList" style="display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:16px"></div></div><div id="openWhenModal" style="display:none;position:fixed;inset:0;z-index:2900;background:rgba(60,10,40,.55);backdrop-filter:blur(4px);align-items:center;justify-content:center;padding:20px;box-sizing:border-box"><div style="background:linear-gradient(160deg,#fff5f9,#ffe9f3);border-radius:28px;max-width:430px;width:100%;padding:30px 24px;text-align:center;box-shadow:0 20px 60px rgba(120,20,80,.35);max-height:86vh;overflow-y:auto;box-sizing:border-box"><div id="openWhenModalEmoji" style="font-size:52px"></div><div id="openWhenModalTitle" style="color:#c2185b;font-size:23px;font-weight:800;margin-top:8px"></div><div id="openWhenModalBody" style="color:#6b4256;font-size:16px;line-height:2;margin-top:14px;white-space:pre-wrap"></div><button id="openWhenClose" type="button" style="margin-top:22px;background:linear-gradient(135deg,#ff5e8a,#e91e63);color:#fff;border:none;border-radius:999px;padding:12px 36px;font-size:15px;font-weight:800;cursor:pointer;font-family:inherit">قفل الرسالة 💗</button></div></div>
+   <div id="openWhenCard" style="margin-top:18px;position:relative;border-radius:24px;background:linear-gradient(135deg,#ffe3ee,#f3e0ff);padding:22px 16px 24px;text-align:center"><div style="color:#c2185b;font-size:24px;font-weight:800">💌 افتحي لما...</div><div style="color:#8a5a72;font-size:13px;margin-top:2px">رسالة واحدة كل يوم، واللي بعدها تيجي بعد ما تفتحي اللي قبلها</div><div id="openWhenList" style="display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:16px"></div></div><div id="openWhenModal" style="display:none;position:fixed;inset:0;z-index:2900;background:rgba(60,10,40,.55);backdrop-filter:blur(4px);align-items:center;justify-content:center;padding:20px;box-sizing:border-box"><div style="background:linear-gradient(160deg,#fff5f9,#ffe9f3);border-radius:28px;max-width:430px;width:100%;padding:30px 24px;text-align:center;box-shadow:0 20px 60px rgba(120,20,80,.35);max-height:86vh;overflow-y:auto;box-sizing:border-box"><div id="openWhenModalEmoji" style="font-size:52px"></div><div id="openWhenModalTitle" style="color:#c2185b;font-size:23px;font-weight:800;margin-top:8px"></div><div id="openWhenModalBody" style="color:#6b4256;font-size:16px;line-height:2;margin-top:14px;white-space:pre-wrap"></div><button id="openWhenClose" type="button" style="margin-top:22px;background:linear-gradient(135deg,#ff5e8a,#e91e63);color:#fff;border:none;border-radius:999px;padding:12px 36px;font-size:15px;font-weight:800;cursor:pointer;font-family:inherit">قفل الرسالة 💗</button></div></div>
   </div>
 
 
@@ -2620,33 +2620,89 @@ let openWhenLetters=owNormalize(defaultOpenWhen);
 function owEscape(t){return String(t||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function owNormalize(list){if(!Array.isArray(list))return[];return list.filter(x=>x&&typeof x.title==="string"&&x.title.trim()).map(x=>{const msgs=Array.isArray(x.messages)?x.messages.filter(m=>typeof m==="string"&&m.trim()):(typeof x.body==="string"&&x.body.trim()?[x.body]:[]);return{emoji:x.emoji||"💌",title:x.title,messages:msgs}}).filter(x=>x.messages.length)}
 function owCairoYmd(){try{const parts=new Intl.DateTimeFormat("en-CA",{timeZone:"Africa/Cairo",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());const p={};parts.forEach(x=>p[x.type]=x.value);return{y:+p.year,m:+p.month,d:+p.day}}catch(e){const now=new Date();return{y:now.getFullYear(),m:now.getMonth()+1,d:now.getDate()}}}
-function owDayIndex(section){const msgs=section&&Array.isArray(section.messages)?section.messages:[];if(!msgs.length)return-1;const t=owCairoYmd();const dayDiff=Math.floor(Date.UTC(t.y,t.m-1,t.d)/86400000)-Math.floor(Date.UTC(2026,11,5)/86400000);return((dayDiff%msgs.length)+msgs.length)%msgs.length}
-function owTodayMessage(section){const msgs=section&&Array.isArray(section.messages)?section.messages:[];const idx=owDayIndex(section);return idx<0?"":msgs[idx]}
-// تسجيل فتح وزه لرسالة افتحي لما عشان يوصل إشعار لعبدالرحمن بالقسم والوقت
-// (Apps Script: checkOpenWhenOpens). الحالة في shared_pets/open_when_opens
-// لأن قواعد Firestore الحالية تسمح للحسابين هناك. التسجيل fail-safe:
-// أي خطأ فيه لا يوقف فتح الرسالة ولا تسجيل الدخول، وفتح الأدمن لا يتسجل.
-function owRecordOpen(letter,sectionIndex){
- try{
-  if(currentWeztyRole!=="viewer"||!auth.currentUser||window.weztyViewAsHer)return;
-  const now=Date.now(),t=owCairoYmd();
-  const event={id:auth.currentUser.uid+"_"+now+"_"+Math.random().toString(36).slice(2,8),emoji:letter.emoji||"💌",title:letter.title||"",sectionIndex:sectionIndex,dayIndex:owDayIndex(letter),dateKey:t.y+"-"+String(t.m).padStart(2,"0")+"-"+String(t.d).padStart(2,"0"),openedAtMs:now,uid:auth.currentUser.uid,role:"viewer"};
-  const ref=doc(db,"shared_pets","open_when_opens");
-  runTransaction(db,async(tx)=>{const snap=await tx.get(ref);const data=snap.exists()?snap.data():{};const events=Array.isArray(data.events)?data.events.slice():[];const totalCount=(typeof data.totalCount==="number"?data.totalCount:events.length)+1;const sectionCounts=(data.sectionCounts&&typeof data.sectionCounts==="object")?Object.assign({},data.sectionCounts):events.reduce((acc,ev)=>{if(ev&&ev.title)acc[ev.title]=(acc[ev.title]||0)+1;return acc;},{});sectionCounts[event.title]=(sectionCounts[event.title]||0)+1;events.push(event);tx.set(ref,{events:events.slice(-100),totalCount:totalCount,sectionCounts:sectionCounts,lastOpenedAtMs:now,updatedAt:serverTimestamp()},{merge:true});}).catch(err=>console.error("WEZTY open-when record:",err));
- }catch(err){console.error("WEZTY open-when record:",err)}
+function owDateKey(){const t=owCairoYmd();return t.y+"-"+String(t.m).padStart(2,"0")+"-"+String(t.d).padStart(2,"0")}
+// تقدم «افتحي لما»: الرسالة لا تتغير بالتقويم. لكل قسم رسالة منتظرة
+// (nextIndex) لا تتقدم إلا عندما تفتحها وزه فعلًا، وبعد فتحها تظل هي
+// رسالة اليوم، والمنتظرة التالية لا تظهر إلا من اليوم التالي. لو لم
+// تفتحها أيامًا تظل المنتظرة نفسها من غير تخطي. الحالة في
+// shared_pets/open_when_opens.progress، وترحيل الحالة القديمة (لفة
+// بالتاريخ) مشتق من آخر فتح مسجل لكل قسم: المنتظرة هي التي بعد آخر
+// رسالة رأتها، فلا تتكرر رسالة ولا تُتخطى رسالة لم ترها.
+let owState=null;
+function owProgressFor(data,letter,sectionIndex){
+ const len=Math.max(1,(letter.messages||[]).length);
+ const stored=(data&&data.progress&&typeof data.progress==="object")?data.progress:{};
+ let prog=stored[letter.title];
+ if(!prog||typeof prog!=="object")prog=Object.values(stored).find(x=>x&&x.sectionIndex===sectionIndex);
+ if(prog&&typeof prog.nextIndex==="number"){
+  return{sectionIndex:sectionIndex,nextIndex:((prog.nextIndex%len)+len)%len,lastOpenedIndex:(typeof prog.lastOpenedIndex==="number"?((prog.lastOpenedIndex%len)+len)%len:null),lastOpenedDateKey:(typeof prog.lastOpenedDateKey==="string"?prog.lastOpenedDateKey:null),openedCount:(typeof prog.openedCount==="number"?prog.openedCount:0)};
+ }
+ const events=(data&&Array.isArray(data.events)?data.events:[]).filter(ev=>ev&&(ev.title===letter.title||ev.sectionIndex===sectionIndex)&&typeof ev.dayIndex==="number");
+ events.sort((a,b)=>((a.openedAtMs||0)-(b.openedAtMs||0))||String(a.dateKey||"").localeCompare(String(b.dateKey||"")));
+ const last=events[events.length-1];
+ if(!last)return{sectionIndex:sectionIndex,nextIndex:0,lastOpenedIndex:null,lastOpenedDateKey:null,openedCount:0};
+ return{sectionIndex:sectionIndex,nextIndex:(last.dayIndex+1)%len,lastOpenedIndex:((last.dayIndex%len)+len)%len,lastOpenedDateKey:(typeof last.dateKey==="string"?last.dateKey:null),openedCount:events.length};
+}
+function owBuildProgress(data){const out={};openWhenLetters.forEach((letter,i)=>{out[letter.title]=owProgressFor(data,letter,i)});return out}
+function owShownIndex(prog){return(prog.lastOpenedDateKey&&prog.lastOpenedDateKey>=owDateKey()&&prog.lastOpenedIndex!==null)?prog.lastOpenedIndex:prog.nextIndex}
+function owNeedsMigration(data){return!(data&&data.progress&&openWhenLetters.every(l=>data.progress[l.title]))}
+// فتح رسالة: يعرض المنتظرة (أو رسالة اليوم لو فتحتها النهاردة)، ولو هي
+// وزه وأول فتح النهاردة يسجل الحدث (لإشعار عبدالرحمن) ويقدم المنتظرة
+// للي بعدها في نفس المعاملة. فتح الأدمن/المعاينة لا يسجل ولا يقدم.
+// أي خطأ في التسجيل لا يوقف عرض الرسالة ولا تسجيل الدخول.
+async function owOpenLetter(letter,sectionIndex){
+ const ref=doc(db,"shared_pets","open_when_opens");
+ let data=owState||{};
+ try{const snap=await getDoc(ref);data=snap.exists()?snap.data():{};owState=data}catch(err){console.error("WEZTY open-when load:",err)}
+ let prog=owProgressFor(data,letter,sectionIndex);
+ let shown=owShownIndex(prog);
+ const today=owDateKey();
+ const isViewer=currentWeztyRole==="viewer"&&auth.currentUser&&!window.weztyViewAsHer;
+ const advancing=isViewer&&!(prog.lastOpenedDateKey&&prog.lastOpenedDateKey>=today);
+ if(isViewer&&(advancing||owNeedsMigration(data))){
+  try{
+   const result=await runTransaction(db,async(tx)=>{
+    const snap=await tx.get(ref);const fresh=snap.exists()?snap.data():{};
+    const progress=owBuildProgress(fresh);
+    const current=progress[letter.title];
+    const freshShown=owShownIndex(current);
+    const freshAdvancing=!(current.lastOpenedDateKey&&current.lastOpenedDateKey>=today);
+    if(!freshAdvancing){
+     // فتحتها النهاردة أصلًا (أو ترحيل فقط): ثبت التقدم من غير حدث جديد
+     tx.set(ref,{progress:progress,updatedAt:serverTimestamp()},{merge:true});
+     return{shown:freshShown,data:Object.assign({},fresh,{progress:progress})};
+    }
+    const now=Date.now();
+    const event={id:auth.currentUser.uid+"_"+now+"_"+Math.random().toString(36).slice(2,8),emoji:letter.emoji||"💌",title:letter.title||"",sectionIndex:sectionIndex,dayIndex:freshShown,dateKey:today,openedAtMs:now,uid:auth.currentUser.uid,role:"viewer"};
+    const events=Array.isArray(fresh.events)?fresh.events.slice():[];
+    const totalCount=(typeof fresh.totalCount==="number"?fresh.totalCount:events.length)+1;
+    const sectionCounts=(fresh.sectionCounts&&typeof fresh.sectionCounts==="object")?Object.assign({},fresh.sectionCounts):{};
+    sectionCounts[event.title]=(sectionCounts[event.title]||0)+1;
+    events.push(event);
+    progress[letter.title]={sectionIndex:sectionIndex,nextIndex:(freshShown+1)%Math.max(1,letter.messages.length),lastOpenedIndex:freshShown,lastOpenedDateKey:today,openedCount:(current.openedCount||0)+1};
+    const nextData=Object.assign({},fresh,{events:events.slice(-100),totalCount:totalCount,sectionCounts:sectionCounts,progress:progress,lastOpenedAtMs:now});
+    tx.set(ref,Object.assign({},nextData,{updatedAt:serverTimestamp()}),{merge:true});
+    return{shown:freshShown,data:nextData};
+   });
+   shown=result.shown;owState=result.data;
+  }catch(err){console.error("WEZTY open-when record:",err)}
+ }
+ return shown;
 }
 function renderOpenWhen(){
  const list=document.getElementById("openWhenList");if(!list)return;
  list.innerHTML=openWhenLetters.map((l,i)=>`<button type="button" data-open-when="${i}" style="background:rgba(255,255,255,.85);color:#c2185b;border:2px solid #f3b8cd;border-radius:999px;padding:10px 18px;font-size:14px;font-weight:800;cursor:pointer;font-family:inherit">${owEscape(l.emoji||"💌")} ${owEscape(l.title)}</button>`).join("");
 }
-document.getElementById("openWhenList").addEventListener("click",event=>{
+document.getElementById("openWhenList").addEventListener("click",async event=>{
  const btn=event.target.closest("[data-open-when]");if(!btn)return;
- const letter=openWhenLetters[Number(btn.dataset.openWhen)];if(!letter)return;
+ const sectionIndex=Number(btn.dataset.openWhen);
+ const letter=openWhenLetters[sectionIndex];if(!letter)return;
  document.getElementById("openWhenModalEmoji").textContent=letter.emoji||"💌";
  document.getElementById("openWhenModalTitle").textContent=letter.title||"";
- document.getElementById("openWhenModalBody").textContent=owTodayMessage(letter);
+ document.getElementById("openWhenModalBody").textContent="💌";
  document.getElementById("openWhenModal").style.display="flex";
- owRecordOpen(letter,Number(btn.dataset.openWhen));
+ const shown=await owOpenLetter(letter,sectionIndex);
+ document.getElementById("openWhenModalBody").textContent=letter.messages[shown]||"";
 });
 document.getElementById("openWhenClose").addEventListener("click",()=>{document.getElementById("openWhenModal").style.display="none";});
 document.getElementById("openWhenModal").addEventListener("click",event=>{if(event.target.id==="openWhenModal")event.target.style.display="none";});
