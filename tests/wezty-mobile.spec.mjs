@@ -269,6 +269,18 @@ test('living candle glows on Amber Candle; black rainbow theme is removed', asyn
   await expect(page.locator('#weztyRainbowLayer')).toHaveCount(0);
 });
 
+test('New Year 2027 theme applies its wallpaper and candle glow', async ({ page }) => {
+  await page.addInitScript(() => {
+    window.__WEZTY_FAKE_SEED__.docs['wezty_admin/content'].theme = 'newYear2027';
+  });
+  await openWezty(page);
+  await expect(page.locator('html')).toHaveAttribute('data-wezty-theme', 'newYear2027');
+  await expect(page.locator('#weztyCandleGlow')).toBeVisible();
+  await expect(page.locator('#weztyThemeSelect option[value="newYear2027"]')).toHaveCount(1);
+  const bg = await page.evaluate(() => document.body.style.background);
+  expect(bg).toContain('data:image/webp');
+});
+
 test('golden confetti falls once when someone wins Food Memory', async ({ page }) => {
   test.setTimeout(120_000);
   // Seed a near-finished board (31 of 32 pairs matched) so one real
